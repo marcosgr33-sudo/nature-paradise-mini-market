@@ -142,9 +142,15 @@ function showGuide() {
       const card = link('', route(id), 'card');
       if (photo || id === 'atm') {
         const image = node('img');
-        image.src = id === 'atm' ? 'https://www.samanain.com/uploads/0000/157/2024/05/13/42.jpg' : './guide/' + photo + '.webp';
+        image.src = id === 'atm' ? 'https://grupopopular.com/Noticias/Documents/2021/agosto/np-cajero/3-GP.jpg' : './guide/' + photo + '.webp';
         image.alt = '';
         image.loading = 'lazy';
+        if (id === 'atm') {
+          image.alt = 'ATM';
+          image.addEventListener('error', () => {
+            image.src = 'https://eldinero.com.do/wp-content/uploads/cajeros-automaticos.jpg';
+          }, {once:true});
+        }
         if (id === 'places') image.alt = 'Salto de Baiguate, Jarabacoa';
         if (id === 'restaurants') image.style.objectPosition = 'center 28%';
         if (id === 'transport') image.className = 'transport-cover';

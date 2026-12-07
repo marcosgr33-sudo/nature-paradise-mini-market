@@ -4,6 +4,10 @@ import * as roomGuide from './room.js?v=xuper-tv';
 import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=portada-clara';
 import {renderTransport} from './transport.js?v=toyota-aeropuerto';
 
+const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
+const atmIntro = ['Descubre los cajeros automáticos (ATMs) ubicados en diferentes puntos de Jarabacoa y conoce su ubicación a través de Google Maps.','Discover ATMs around Jarabacoa and find their locations on Google Maps.','Découvrez les distributeurs automatiques de Jarabacoa et retrouvez leur emplacement sur Google Maps.','Entdecke Geldautomaten in Jarabacoa und finde ihre Standorte auf Google Maps.'];
+sections.splice(sections.findIndex(([id]) => id === 'health') + 1, 0, ['atm', atmTitle, atmIntro]);
+
 const placePhotos = {
   "Salto de Jimenoa I": [
     "place-photos/jimenoa-1.webp",
@@ -162,7 +166,7 @@ function showGuide() {
     const [id,title,description] = section;
     const heading = node('div', '', 'frame subhead');
     heading.append(link('← ' + t(copy.home), route()),node('h1', t(title)));
-    if (id !== 'stay' && id !== 'shops' && id !== 'restaurants' && id !== 'places' && id !== 'tours' && id !== 'transport') heading.append(node('p', t(description)));
+    if (id !== 'atm' && id !== 'stay' && id !== 'shops' && id !== 'restaurants' && id !== 'places' && id !== 'tours' && id !== 'transport') heading.append(node('p', t(description)));
     const list = node('div', '', 'frame item-list');
     switch (id) {
       case 'stay': {
@@ -276,6 +280,22 @@ function showGuide() {
       case 'transport':
         renderTransport(list, {node, link, row, t, language});
         break;
+      case 'atm': {
+        const groups = [["Banco Popular",[[["La Confluencia · Local del banco","La Confluencia · Bank branch","La Confluencia · Agence bancaire","La Confluencia · Bankfiliale"],"Banco Popular Avenida La Confluencia","ChIJI7nMUgAxsI4Rb-PaXrJ1MLY"],[["Junto al Supermercado Jarabacoa y La Tinaja","Next to Supermercado Jarabacoa and La Tinaja","À côté du Supermercado Jarabacoa et de La Tinaja","Neben Supermercado Jarabacoa und La Tinaja"],"Cajero Banco Popular Independencia 39","ChIJB0ooATcwsI4RVq3A4rsMuDM"]]],["Banreservas",[[["La Confluencia · Sucursal principal","La Confluencia · Main branch","La Confluencia · Agence principale","La Confluencia · Hauptfiliale"],"Banreservas La Confluencia","ChIJaXFjIqwxsI4Ry2kA-2r6Ty0"],[["Calle Mario Nelson Galán","Mario Nelson Galán Street","Rue Mario Nelson Galán","Calle Mario Nelson Galán"],"Banreservas Mario Nelson Galan","ChIJhQkoDTcwsI4RqT52ipv7a4k"]]],["Banco BHD",[[["Sucursal · Mario Nelson Galán, esquina El Carmen","Branch · Mario Nelson Galán at El Carmen","Agence · Mario Nelson Galán, angle El Carmen","Filiale · Mario Nelson Galán, Ecke El Carmen"],"Banco BHD Jarabacoa","ChIJU6UneTcwsI4R7jF8ebmdWIQ"],[["Supermercado El Cofre","Supermercado El Cofre","Supermercado El Cofre","Supermercado El Cofre"],"Supermercado El Cofre","ChIJs_-D_TYwsI4RShtJcw_z4cA"]]]];
+        for (const [bank, stops] of groups) {
+          list.append(node('h2', bank));
+          for (const [label, destination, placeId] of stops) {
+            const query = new URLSearchParams({api:'1', destination:destination + ', Jarabacoa, República Dominicana', destination_place_id:placeId});
+            const action = link(t(['Cómo llegar','Get directions','Itinéraire','Route anzeigen']), 'https://www.google.com/maps/dir/?' + query, 'button');
+            action.target = '_blank'; action.rel = 'noopener noreferrer';
+            list.append(row(t(label), [], null, action));
+          }
+        }
+        const note = row(t(['Información importante','Important information','Informations importantes','Wichtige Informationen']), [t(['Consulta con tu propio banco para confirmar en cuáles de estos cajeros puedes retirar dinero con tu tarjeta Visa, Mastercard u otra tarjeta internacional, y qué comisiones podrían aplicarse. Recomendamos retirar en pesos dominicanos (DOP).','Check with your own bank to confirm which of these ATMs support withdrawals with your Visa, Mastercard or other international card, and what fees may apply. We recommend withdrawing Dominican pesos (DOP).','Consultez votre banque pour savoir à quels distributeurs vous pouvez retirer de l’argent avec votre carte Visa, Mastercard ou autre carte internationale, et quels frais peuvent s’appliquer. Nous recommandons les retraits en pesos dominicains (DOP).','Erkundige dich bei deiner Bank, an welchen dieser Geldautomaten du mit deiner Visa-, Mastercard- oder anderen internationalen Karte Geld abheben kannst und welche Gebühren anfallen können. Wir empfehlen Abhebungen in dominikanischen Pesos (DOP).'])]);
+        note.classList.add('room-options');
+        list.append(note);
+        break;
+      }
       case 'health': {
         const call = t(['Llamar al 911', 'Call 911', 'Appeler le 911', '911 anrufen']);
         list.append(row(t(['Emergencias', 'Emergency services', 'Urgences', 'Notruf']), [], null, link(call, 'tel:911', 'button')));

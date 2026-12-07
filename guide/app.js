@@ -140,9 +140,9 @@ function showGuide() {
     const cards = node('div', '', 'cards');
     for (const [id,title,description,photo,coverDescription = description] of sections) {
       const card = link('', route(id), 'card');
-      if (photo) {
+      if (photo || id === 'atm') {
         const image = node('img');
-        image.src = './guide/' + photo + '.webp';
+        image.src = id === 'atm' ? 'https://www.samanain.com/uploads/0000/157/2024/05/13/42.jpg' : './guide/' + photo + '.webp';
         image.alt = '';
         image.loading = 'lazy';
         if (id === 'places') image.alt = 'Salto de Baiguate, Jarabacoa';
@@ -283,7 +283,14 @@ function showGuide() {
       case 'atm': {
         const groups = [["Banco Popular",[[["La Confluencia · Local del banco","La Confluencia · Bank branch","La Confluencia · Agence bancaire","La Confluencia · Bankfiliale"],"Banco Popular Avenida La Confluencia","ChIJI7nMUgAxsI4Rb-PaXrJ1MLY"],[["Junto al Supermercado Jarabacoa y La Tinaja","Next to Supermercado Jarabacoa and La Tinaja","À côté du Supermercado Jarabacoa et de La Tinaja","Neben Supermercado Jarabacoa und La Tinaja"],"Cajero Banco Popular Independencia 39","ChIJB0ooATcwsI4RVq3A4rsMuDM"]]],["Banreservas",[[["La Confluencia · Sucursal principal","La Confluencia · Main branch","La Confluencia · Agence principale","La Confluencia · Hauptfiliale"],"Banreservas La Confluencia","ChIJaXFjIqwxsI4Ry2kA-2r6Ty0"],[["Calle Mario Nelson Galán","Mario Nelson Galán Street","Rue Mario Nelson Galán","Calle Mario Nelson Galán"],"Banreservas Mario Nelson Galan","ChIJhQkoDTcwsI4RqT52ipv7a4k"]]],["Banco BHD",[[["Sucursal · Mario Nelson Galán, esquina El Carmen","Branch · Mario Nelson Galán at El Carmen","Agence · Mario Nelson Galán, angle El Carmen","Filiale · Mario Nelson Galán, Ecke El Carmen"],"Banco BHD Jarabacoa","ChIJU6UneTcwsI4R7jF8ebmdWIQ"],[["Supermercado El Cofre","Supermercado El Cofre","Supermercado El Cofre","Supermercado El Cofre"],"Supermercado El Cofre","ChIJs_-D_TYwsI4RShtJcw_z4cA"]]]];
         for (const [bank, stops] of groups) {
-          list.append(node('h2', bank));
+          const heading = node('h2', bank);
+          const logo = node('img');
+          const domains = {'Banco Popular':'popularenlinea.com','Banreservas':'banreservas.com','Banco BHD':'bhd.com.do'};
+          logo.src = 'https://www.google.com/s2/favicons?sz=128&domain=' + domains[bank];
+          logo.alt = ''; logo.width = 48; logo.height = 48;
+          logo.style.cssText = 'object-fit:contain;vertical-align:middle;margin-inline-end:12px;border-radius:6px';
+          heading.prepend(logo);
+          list.append(heading);
           for (const [label, destination, placeId] of stops) {
             const query = new URLSearchParams({api:'1', destination:destination + ', Jarabacoa, República Dominicana', destination_place_id:placeId});
             const action = link(t(['Cómo llegar','Get directions','Itinéraire','Route anzeigen']), 'https://www.google.com/maps/dir/?' + query, 'button');

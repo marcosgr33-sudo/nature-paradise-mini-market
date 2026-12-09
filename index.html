@@ -121,6 +121,7 @@ function applyLanguage(){
   $('language').setAttribute('aria-label',t('language'));
   for(const [id,key] of [['subtitle','subtitle'],['catalogTab','shop'],['adminTab','admin'],
     ['logout','logout'],['shopContact','buy'],['footerCurrency','footer']])$(id).textContent=t(key);
+  $('shopContact').href='https://wa.me/18497503039?text='+encodeURIComponent('Hola, me gustaría consultar sobre el Mini Market.' + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
   $('search').placeholder=t('search');
   $('search').setAttribute('aria-label',t('search'));
   renderCategories();
@@ -144,7 +145,7 @@ function card(p,admin=false){
   const equivalent=!admin&&rate
     ? `<p class="muted equivalent">≈ ${money(Number(p.price)/rate.dopPerUsd,'USD')}</p>`
     : '';
-  const orderUrl='https://wa.me/18497503039?text='+encodeURIComponent(t('order')+name);
+  const orderUrl='https://wa.me/18497503039?text='+encodeURIComponent(translate('es','order')+p.name + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
   const actions=admin
     ? `<div class="adminrow"><button class="edit">Editar</button>${p.active?`<button class="secondary stock">${available?'Marcar agotado':'Marcar disponible'}</button>`:''}<button class="secondary publish">${p.active?'Retirar del catálogo':'Publicar'}</button><button class="secondary delete-product" type="button">Eliminar producto</button></div>`
     : available

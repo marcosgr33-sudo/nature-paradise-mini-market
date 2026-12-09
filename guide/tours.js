@@ -69,7 +69,7 @@ export function tourCard([titles, descriptions, photo, notice, price, rates], {n
       const radio = node('input');
       radio.type = 'radio';
       radio.name = 'tourRate';
-      radio.value = t(label) + ' · ' + fare;
+      radio.value = label[0] + ' · ' + fixedFare(usd, 'es', dop);
       radio.checked = index === 0;
       option.append(radio, node('span', t(label)), node('strong', fare));
       choices.append(option);
@@ -87,22 +87,12 @@ export function tourCard([titles, descriptions, photo, notice, price, rates], {n
     event.preventDefault();
     date.min = today();
     if (!form.reportValidity()) return;
-    const day = new Intl.DateTimeFormat(language, {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(date.value + 'T12:00:00Z'));
+    const day = new Intl.DateTimeFormat('es-DO', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(date.value + 'T12:00:00Z'));
     const n = Number(count.value);
-    const guests = n + ' ' + (n === 1 ? t(['persona','person','personne','Person']) : t(['personas','people','personnes','Personen']));
-    const message = t(price || rates ? [
-      `Hola, me gustaría agendar «${title}» para ${guests} el ${day}. ¿Me confirmas la disponibilidad?`,
-      `Hello! I’d like to book “${title}” for ${guests} on ${day}. Could you confirm availability?`,
-      `Bonjour, je souhaite réserver « ${title} » pour ${guests} le ${day}. Pouvez-vous confirmer la disponibilité ?`,
-      `Hallo! Ich möchte „${title}“ für ${guests} am ${day} buchen. Ist der Termin verfügbar?`
-    ] : [
-      `Hola, me gustaría saber el precio de «${title}» para ${guests} el ${day}. ¿Hay disponibilidad?`,
-      `Hello! Could you tell me the price and availability of “${title}” for ${guests} on ${day}?`,
-      `Bonjour, quel serait le tarif de « ${title} » pour ${guests} le ${day} ? Y a-t-il de la disponibilité ?`,
-      `Hallo! Wie viel kostet „${title}“ für ${guests} am ${day}? Gibt es noch freie Plätze?`
-    ]);
+    const guests = n + (n === 1 ? ' persona' : ' personas');
+    const message = price || rates ? `Hola, me gustaría agendar «${titles[0]}» para ${guests} el ${day}. ¿Me confirmas la disponibilidad?` : `Hola, me gustaría saber el precio de «${titles[0]}» para ${guests} el ${day}. ¿Hay disponibilidad?`;
     const url = new URL('https://wa.me/18497503039');
-    url.searchParams.set('text', rates ? message + '\n' + form.elements.tourRate.value : message);
+    url.searchParams.set('text', (rates ? message + '\n' + form.elements.tourRate.value : message) + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
     window.open(url.href, '_blank', 'noopener,noreferrer');
   });
   body.append(node('h3', title), node('p', t(descriptions)));

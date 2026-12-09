@@ -1,8 +1,8 @@
-import {tourCard, tourIntro} from './tours.js?v=tarifas';
+import {tourCard, tourIntro} from './tours.js?v=whatsapp-es';
 import {reviewLink} from './review.js';
 import * as roomGuide from './room.js?v=xuper-tv';
 import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=portada-clara';
-import {renderTransport} from './transport.js?v=toyota-aeropuerto';
+import {renderTransport} from './transport.js?v=whatsapp-es';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
 const atmIntro = ['Descubre los cajeros automáticos (ATMs) ubicados en diferentes puntos de Jarabacoa y conoce su ubicación a través de Google Maps.','Discover ATMs around Jarabacoa and find their locations on Google Maps.','Découvrez les distributeurs automatiques de Jarabacoa et retrouvez leur emplacement sur Google Maps.','Entdecke Geldautomaten in Jarabacoa und finde ihre Standorte auf Google Maps.'];

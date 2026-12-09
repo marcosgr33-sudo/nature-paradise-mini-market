@@ -22,9 +22,9 @@ const rentals = [
   {name: ['Alquiler de motocicleta', 'Motorcycle rental', 'Location de moto', 'Motorradvermietung'], photo: 'renta-moto', detail: ['Incluye un casco protector.', 'A helmet is included.', 'Un casque est fourni.', 'Ein Helm ist inbegriffen.'], min: 1500, max: 1800}
 ];
 
-function whatsapp(message) {
+function whatsapp(message, language) {
   const url = new URL('https://wa.me/18497503039');
-  url.searchParams.set('text', message);
+  url.searchParams.set('text', message + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
   return url.href;
 }
 
@@ -71,13 +71,8 @@ export function renderTransport(list, {node, link, row, t, language}) {
 
   list.append(node('h2', t(['Traslados locales', 'Local rides', 'Trajets locaux', 'Fahrten vor Ort'])));
   for (const ride of rides) {
-    const message = t([
-      'Hola, me gustaría solicitar ' + (ride.photo ? 'un taxi' : 'un mototaxi') + ' en Jarabacoa. ¿Me ayudan a coordinarlo?',
-      'Hello, I’d like to request a ' + (ride.photo ? 'taxi' : 'motorcycle taxi') + ' in Jarabacoa. Could you help arrange it?',
-      'Bonjour, je voudrais demander un ' + (ride.photo ? 'taxi' : 'moto-taxi') + ' à Jarabacoa. Pouvez-vous m’aider à organiser le trajet ?',
-      'Hallo, ich möchte in Jarabacoa ein ' + (ride.photo ? 'Taxi' : 'Motorradtaxi') + ' anfragen. Könnt ihr mir bei der Organisation helfen?'
-    ]);
-    const button = link(t(ride.button), whatsapp(message), 'button transport-wa');
+    const message = 'Hola, me gustaría solicitar ' + (ride.photo ? 'un taxi' : 'un mototaxi') + ' en Jarabacoa. ¿Me ayudan a coordinarlo?';
+    const button = link(t(ride.button), whatsapp(message, language), 'button transport-wa');
     addWhatsAppIcon(button, node);
     const card = row(t(ride.name), [t(['Te ayudamos a coordinar tu traslado.', 'We can help arrange your ride.', 'Nous vous aidons à organiser votre trajet.', 'Wir helfen dir, die Fahrt zu organisieren.'])], null, button);
     addPhoto(card, ride.photo ? 'taxi-montana' : 'mototaxi');
@@ -110,12 +105,7 @@ export function renderTransport(list, {node, link, row, t, language}) {
     'Indiquez-nous l’aéroport, la date et le nombre de passagers. Nous vous communiquerons le tarif à l’avance pour que vous puissiez le comparer aux options proposées à l’aéroport.',
     'Nenne uns den Flughafen, das Reisedatum und die Anzahl der Reisenden. Du erhältst vorab ein Angebot und kannst es mit den Preisen am Flughafen vergleichen.'
   ])));
-  const contact = link(t(['Chatear con el anfitrión', 'Chat with your host', 'Discuter avec votre hôte', 'Mit dem Gastgeber chatten']), whatsapp(t([
-    'Hola, quisiera consultar la disponibilidad y el precio de un traslado al aeropuerto o desde el aeropuerto.',
-    'Hello, could you tell me the availability and fare for an airport transfer?',
-    'Bonjour, je souhaiterais connaître les disponibilités et le tarif d’un transfert aéroport.',
-    'Hallo, ich möchte nach der Verfügbarkeit und dem Preis für einen Flughafentransfer fragen.'
-  ])), 'button transport-wa');
+  const contact = link(t(['Chatear con el anfitrión', 'Chat with your host', 'Discuter avec votre hôte', 'Mit dem Gastgeber chatten']), whatsapp('Hola, quisiera consultar la disponibilidad y el precio de un traslado al aeropuerto o desde el aeropuerto.', language), 'button transport-wa');
   addWhatsAppIcon(contact, node);
   airport.append(contact);
   list.append(airport);
@@ -168,17 +158,14 @@ function rentalForm(rental, {node, t, language}) {
     start.min = today();
     updateEstimate();
     if (!form.reportValidity()) return;
-    const date = new Intl.DateTimeFormat(language, {dateStyle: 'long', timeZone: 'UTC'});
+    const date = new Intl.DateTimeFormat('es-DO', {dateStyle: 'long', timeZone: 'UTC'});
     const from = date.format(new Date(start.value));
     const to = date.format(new Date(end.value));
-    const name = t(rental.name);
-    const message = t([
-      `Hola, quisiera solicitar «${name}» del ${from} al ${to}. ¿Me confirman la disponibilidad y el precio?`,
-      `Hello, I’d like to request “${name}” from ${from} to ${to}. Can you confirm availability and the price?`,
-      `Bonjour, je souhaite demander « ${name} » du ${from} au ${to}. Pouvez-vous confirmer la disponibilité et le tarif ?`,
-      `Hallo, ich möchte „${name}“ vom ${from} bis ${to} anfragen. Könnt ihr Verfügbarkeit und Preis bestätigen?`
-    ]);
-    window.open(whatsapp(message + '\n' + estimate.textContent), '_blank', 'noopener,noreferrer');
+    const name = rental.name[0];
+    const message = `Hola, quisiera solicitar «${name}» del ${from} al ${to}. ¿Me confirman la disponibilidad y el precio?`;
+    const days = dayCount();
+    const total = 'Total estimado (' + days + (days === 1 ? ' día' : ' días') + ') · ' + formatRange(rental.min * days, rental.max * days, 'es');
+    window.open(whatsapp(message + '\n' + total, language), '_blank', 'noopener,noreferrer');
   });
   return form;
 }

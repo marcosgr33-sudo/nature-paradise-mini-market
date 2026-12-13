@@ -46,8 +46,11 @@ const placePhotos = {
 };
 
 const promoPage = ['promo',
-  ['Vuelve al Paraíso','Return to Paradise','Retour au paradis','Zurück ins Paradies'],
-  ['Reúne 3 tarjetas y disfruta de 2 noches gratis en la habitación que elijas.','Collect 3 cards and enjoy 2 free nights in the room of your choice.','Réunissez 3 cartes et profitez de 2 nuits offertes dans la chambre de votre choix.','Sammle 3 Karten und genieße 2 Gratisnächte im Zimmer deiner Wahl.']
+  Array(4).fill('Nature Paradise Rewards'),
+  ['Volver tiene su recompensa. Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en la habitación que elijas.',
+   'Stay twice and enjoy a free night on your third visit in the room of your choice.',
+   'Après deux séjours, profitez d’une nuit offerte lors de votre troisième visite dans la chambre de votre choix.',
+   'Nach zwei Aufenthalten schenken wir dir bei deinem dritten Besuch eine Nacht im Zimmer deiner Wahl.']
 ];
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
@@ -55,7 +58,7 @@ const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
 else if (promo) {
-  document.querySelector('.entry-name').textContent = '3 tarjetas, 2 noches gratis · 3 cards, 2 free nights';
+  document.querySelector('.entry-name').textContent = 'Nature Paradise Rewards';
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 } else {
   const footer = document.createElement('p');
@@ -191,29 +194,35 @@ function showGuide() {
         ig.style.overflowWrap = 'anywhere';
         ig.style.maxWidth = '100%';
         list.append(
-          row(t(['1. Reúne 3 tarjetas','1. Collect 3 cards','1. Réunissez 3 cartes','1. Sammle 3 Karten']),[t([
-            'Recibe una tarjeta por cada estancia de al menos 2 noches pagadas. Las tarjetas son personales e intransferibles. Guarda las originales con la fecha y la firma del anfitrión.',
-            'Get one card per stay of at least 2 paid nights. Cards are personal and non-transferable. Keep the originals dated and signed by your host.',
-            'Recevez une carte par séjour d’au moins 2 nuits payées. Les cartes sont personnelles et non transférables. Conservez les originaux datés et signés par votre hôte.',
-            'Pro Aufenthalt mit mindestens 2 bezahlten Nächten erhältst du eine Karte. Die Karten sind persönlich und nicht übertragbar. Bewahre die Originale mit Datum und Unterschrift deines Gastgebers auf.'
+          row(t(['1. Guarda tu tarjeta en cada visita','1. Keep your card each time','1. Gardez votre carte à chaque visite','1. Bewahre bei jedem Besuch deine Karte auf']),[t([
+            'En cada una de tus dos estancias, reserva al menos 2 noches pagadas. Recibirás una tarjeta Nature Paradise Passport por estancia. Guárdala con la fecha y la firma del anfitrión.',
+            'Book at least 2 paid nights on each of two separate stays. Keep the Nature Paradise Passport card your host dates and signs for you on each stay.',
+            'Réservez au moins 2 nuits payantes lors de chacun de vos deux séjours. Conservez la carte Nature Paradise Passport datée et signée par votre hôte à chaque séjour.',
+            'Buche für zwei getrennte Aufenthalte jeweils mindestens 2 bezahlte Nächte. Bewahre die Nature Paradise Passport-Karte auf, die du bei jedem Aufenthalt mit Datum und Unterschrift erhältst.'
           ])]),
-          row(t(['2. Repite estos pasos con cada tarjeta','2. Repeat these steps for every card','2. Répétez ces étapes pour chaque carte','2. Wiederhole diese Schritte für jede Karte']),[t([
-            'Cada vez que recibas una tarjeta, sigue nuestra cuenta de Instagram si aún no lo haces, publica una historia nueva de esa estancia y etiquétanos. Menciona que participas en «Vuelve al Paraíso». Cada tarjeta requiere una historia distinta. Guarda una captura o consérvala en tu archivo de historias.',
-            'Each time you receive a card, follow us on Instagram if you don’t already, post a new Story about that stay and tag us. Mention that you’re taking part in Return to Paradise. Each card requires a different Story. Save a screenshot or keep it in your Stories Archive.',
-            'Chaque fois que vous recevez une carte, suivez-nous sur Instagram si ce n’est pas déjà fait, publiez une nouvelle story de ce séjour et identifiez-nous. Mentionnez votre participation à « Retour au paradis ». Chaque carte nécessite une story différente. Gardez une capture d’écran ou archivez votre story.',
-            'Folge uns bei jeder Karte auf Instagram, sofern du uns noch nicht folgst. Poste für jeden Aufenthalt eine neue Story, markiere uns und erwähne deine Teilnahme an „Zurück ins Paradies“. Jede Karte erfordert eine eigene Story. Speichere einen Screenshot oder behalte die Story in deinem Archiv.'
+          row(t(['2. Comparte cada estancia','2. Share each stay','2. Partagez chaque séjour','2. Teile jeden Aufenthalt']),[t([
+            'Síguenos en Instagram. En cada visita, publica una historia nueva de tu estancia, etiquétanos y menciona que participas en Nature Paradise Rewards. Guarda las dos historias en tu archivo o haz capturas de pantalla.',
+            'Follow us on Instagram. On each visit, post a new Story about your stay, tag us and mention that you’re taking part in Nature Paradise Rewards. Save both Stories in your archive or take screenshots.',
+            'Suivez-nous sur Instagram. À chaque séjour, publiez une nouvelle story, identifiez-nous et mentionnez votre participation à Nature Paradise Rewards. Archivez les deux stories ou faites des captures d’écran.',
+            'Folge uns auf Instagram. Poste bei jedem Aufenthalt eine neue Story, markiere uns und erwähne deine Teilnahme an Nature Paradise Rewards. Archiviere beide Storys oder speichere Screenshots.'
           ])],null,ig),
-          row(t(['3. Elige tu habitación','3. Choose your room','3. Choisissez votre chambre','3. Wähle dein Zimmer']),[t([
-            'Escríbenos con las fechas y la habitación que prefieras. Presenta tus 3 tarjetas originales y muéstranos las 3 historias para canjear tus 2 noches gratis. Si tu habitación no está disponible, puedes elegir otras fechas.',
-            'Message us with your dates and your choice of room. Show us your 3 original cards and all 3 Stories to claim 2 free nights. If your chosen room is unavailable, you can pick other dates.',
-            'Écrivez-nous en indiquant vos dates et la chambre de votre choix. Présentez vos 3 cartes originales et vos 3 stories pour profiter de 2 nuits offertes. Si la chambre est indisponible, vous pouvez choisir d’autres dates.',
-            'Schreib uns deine Wunschtermine und dein Wunschzimmer. Zeig uns deine 3 Originalkarten und deine 3 Storys für 2 Gratisnächte. Ist dein Wunschzimmer belegt, kannst du andere Termine wählen.'
+          row(t(['3. Elige tu habitación para la tercera visita','3. Choose your room for your third visit','3. Choisissez votre chambre pour votre troisième visite','3. Wähle dein Zimmer für den dritten Besuch']),[t([
+            'Escríbenos con la fecha y la habitación que prefieras. Presenta tus dos tarjetas originales y muéstranos las dos historias para canjear tu noche gratis. Si la habitación está ocupada, puedes elegir otra fecha.',
+            'Message us with your preferred date and room. Show us both original cards and both Stories to claim your free night. If your room is booked, you can choose another date.',
+            'Indiquez-nous la date et la chambre souhaitées. Présentez vos deux cartes originales et vos deux stories pour bénéficier de votre nuit offerte. Si la chambre est occupée, vous pouvez choisir une autre date.',
+            'Schreib uns deinen Wunschtermin und dein Wunschzimmer. Zeig uns beide Originalkarten und beide Storys für deine Gratisnacht. Falls dein Zimmer belegt ist, kannst du einen anderen Termin wählen.'
+          ])]),
+          row(t(['¿Te quedas una noche más?','One more night in the mountains?','Envie de rester une nuit de plus ?','Noch eine Nacht in den Bergen?']),[t([
+            'Al canjear tu noche gratis, puedes añadir una noche más a esa misma estancia con un 15 % de descuento. Pídela al confirmar tus fechas.',
+            'When you redeem your free night, you can add one more night to the same stay at 15% off. Ask us when you confirm your dates.',
+            'Lors de votre réservation, prolongez votre séjour d’une nuit en plus de la nuit offerte et bénéficiez de 15 % de réduction sur cette nuit supplémentaire.',
+            'Wenn du deine Gratisnacht einlöst, kannst du den Aufenthalt um eine weitere Nacht mit 15 % Rabatt verlängern. Frag uns bei der Terminbestätigung.'
           ])]),
           row(t(['Requisitos y condiciones','Requirements and terms','Conditions de participation','Teilnahmebedingungen']),[t([
-            'Cada tarjeta es válida durante 12 meses desde su fecha de emisión. Las 3 deben estar vigentes al canjearlas. Las noches gratis se disfrutan de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma tus fechas con nosotros antes de viajar.',
-            'Each card is valid for 12 months from the date of issue. All 3 must be valid at redemption. Free nights are available Sunday through Thursday, outside peak season and subject to availability. Confirm your dates with us before travelling.',
-            'Chaque carte est valable 12 mois à compter de sa date d’émission. Les 3 cartes doivent être valides au moment de l’échange. Les nuits offertes sont valables du dimanche au jeudi, hors haute saison et selon les disponibilités. Confirmez vos dates avec nous avant de voyager.',
-            'Jede Karte gilt ab Ausstellung 12 Monate. Bei der Einlösung müssen alle 3 Karten gültig sein. Die Gratisnächte gelten von Sonntag bis Donnerstag außerhalb der Hochsaison und je nach Verfügbarkeit. Lass dir deine Termine vor der Reise bestätigen.'
+            'Las tarjetas son personales e intransferibles. Cada una dura 12 meses desde su emisión y ambas deben estar vigentes al canjearlas. La noche gratis se puede disfrutar de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma la fecha con nosotros antes de viajar.',
+            'Cards are personal and non-transferable. Each is valid for 12 months from issue and both must be valid at redemption. The free night is available Sunday through Thursday, outside peak season and subject to availability. Confirm your date with us before travelling.',
+            'Les cartes sont personnelles et non transférables. Chacune est valable 12 mois après son émission. Les deux doivent être valides au moment de l’échange. La nuit offerte est valable du dimanche au jeudi, hors haute saison et selon les disponibilités. Confirmez votre date avec nous avant de voyager.',
+            'Die Karten sind persönlich und nicht übertragbar. Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein. Die Gratisnacht gilt von Sonntag bis Donnerstag außerhalb der Hochsaison und je nach Verfügbarkeit. Lass dir den Termin vor der Reise bestätigen.'
           ]),t([
             'Nature Paradise Jarabacoa organiza esta promoción. Instagram no la patrocina, avala ni administra.',
             'Nature Paradise Jarabacoa runs this offer. Instagram does not sponsor, endorse or administer it.',
@@ -455,7 +464,7 @@ function showGuide() {
     'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
   ])), review);
   if (!promo) {
-    const offer = link(t(['Promoción 3x2free', '3x2free promotion', 'Promotion 3x2free', 'Aktion 3x2free']), route('promo'));
+    const offer = link('Nature Paradise Rewards', route('promo'));
     offer.style.textDecoration = 'underline';
     document.querySelector('#guide footer').prepend(invitation, offer);
   }

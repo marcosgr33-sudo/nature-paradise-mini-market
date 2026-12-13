@@ -45,11 +45,19 @@ const placePhotos = {
   ]
 };
 
+if (!sections.some(([id]) => id === 'promo')) sections.splice(2, 0, ['promo',
+  ['Vuelve al Paraíso','Return to Paradise','Retour au paradis','Zurück ins Paradies'],
+  ['Reúne 3 tarjetas y disfruta de 2 noches gratis en la habitación que elijas.','Collect 3 cards and enjoy 2 free nights in the room of your choice.','Réunissez 3 cartes et profitez de 2 nuits offertes dans la chambre de votre choix.','Sammle 3 Karten und genieße 2 Gratisnächte im Zimmer deiner Wahl.']
+]);
 const params = new URLSearchParams(location.search);
+const promo = params.get('section') === 'promo';
 const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
-else {
+else if (promo) {
+  document.querySelector('.entry-name').textContent = '3 tarjetas, 2 noches gratis · 3 cards, 2 free nights';
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
+} else {
   const footer = document.createElement('p');
   footer.append(reviewLink('es'));
   document.querySelector('.entry-panel').append(footer);
@@ -118,6 +126,7 @@ function showGuide() {
   document.documentElement.lang = language;
   document.title = (section ? t(section[1]) + ' | ' : '') + t(copy.title) + ' | Jarabacoa';
   get('home-link').href = route();
+  if (promo) get('language-link').href = './guia.html?section=promo';
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
   for (const [id,title] of [[null,copy.home],...sections]) {
@@ -175,6 +184,45 @@ function showGuide() {
     if (id !== 'atm' && id !== 'stay' && id !== 'shops' && id !== 'restaurants' && id !== 'places' && id !== 'tours' && id !== 'transport') heading.append(node('p', t(description)));
     const list = node('div', '', 'frame item-list');
     switch (id) {
+      case 'promo': {
+        const ig = link('@natureparadisejarabacoa', 'https://www.instagram.com/natureparadisejarabacoa/', 'button');
+        ig.target = '_blank';
+        ig.rel = 'noopener';
+        ig.style.overflowWrap = 'anywhere';
+        ig.style.maxWidth = '100%';
+        list.append(
+          row(t(['1. Reúne 3 tarjetas','1. Collect 3 cards','1. Réunissez 3 cartes','1. Sammle 3 Karten']),[t([
+            'Recibe una tarjeta por cada estancia de al menos 2 noches pagadas. Las tarjetas son personales e intransferibles. Guarda las originales con la fecha y la firma del anfitrión.',
+            'Get one card per stay of at least 2 paid nights. Cards are personal and non-transferable. Keep the originals dated and signed by your host.',
+            'Recevez une carte par séjour d’au moins 2 nuits payées. Les cartes sont personnelles et non transférables. Conservez les originaux datés et signés par votre hôte.',
+            'Pro Aufenthalt mit mindestens 2 bezahlten Nächten erhältst du eine Karte. Die Karten sind persönlich und nicht übertragbar. Bewahre die Originale mit Datum und Unterschrift deines Gastgebers auf.'
+          ])]),
+          row(t(['2. Comparte tu estancia','2. Share your stay','2. Partagez votre séjour','2. Teile deinen Aufenthalt']),[t([
+            'Síguenos en Instagram, comparte una historia de tu estancia y etiquétanos en ella. Menciona que participas en la promoción «Vuelve al Paraíso». Puedes guardar una captura para mostrárnosla si la historia ya no está visible.',
+            'Follow us on Instagram, share a Story about your stay and tag us in it. Mention that you’re taking part in the Return to Paradise promotion. You can save a screenshot to show us once the Story expires.',
+            'Suivez-nous sur Instagram, publiez une story de votre séjour et identifiez-nous. Précisez que vous participez à l’offre « Retour au paradis ». Vous pouvez conserver une capture d’écran pour nous la montrer après expiration de la story.',
+            'Folge uns auf Instagram, teile eine Story über deinen Aufenthalt und markiere uns darin. Erwähne, dass du an der Aktion „Zurück ins Paradies“ teilnimmst. Du kannst uns einen Screenshot zeigen, wenn die Story abgelaufen ist.'
+          ])],null,ig),
+          row(t(['3. Elige tu habitación','3. Choose your room','3. Choisissez votre chambre','3. Wähle dein Zimmer']),[t([
+            'Escríbenos con las fechas y la habitación que prefieras. Presenta tus 3 tarjetas originales y muéstranos la historia para canjear tus 2 noches gratis. Si tu habitación no está disponible, puedes elegir otras fechas.',
+            'Message us with your dates and your choice of room. Show us your 3 original cards and your Story to claim 2 free nights. If your chosen room is unavailable, you can pick other dates.',
+            'Écrivez-nous en indiquant vos dates et la chambre de votre choix. Présentez vos 3 cartes originales et votre story pour profiter de 2 nuits offertes. Si la chambre est indisponible, vous pouvez choisir d’autres dates.',
+            'Schreib uns deine Wunschtermine und dein Wunschzimmer. Zeig uns deine 3 Originalkarten und deine Story für 2 Gratisnächte. Ist dein Wunschzimmer belegt, kannst du andere Termine wählen.'
+          ])]),
+          row(t(['Condiciones','Terms','Conditions','Bedingungen']),[t([
+            'Cada tarjeta es válida durante 12 meses desde su fecha de emisión. Las 3 deben estar vigentes al canjearlas. Las noches gratis se disfrutan de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma tus fechas con nosotros antes de viajar.',
+            'Each card is valid for 12 months from the date of issue. All 3 must be valid at redemption. Free nights are available Sunday through Thursday, outside peak season and subject to availability. Confirm your dates with us before travelling.',
+            'Chaque carte est valable 12 mois à compter de sa date d’émission. Les 3 cartes doivent être valides au moment de l’échange. Les nuits offertes sont valables du dimanche au jeudi, hors haute saison et selon les disponibilités. Confirmez vos dates avec nous avant de voyager.',
+            'Jede Karte gilt ab Ausstellung 12 Monate. Bei der Einlösung müssen alle 3 Karten gültig sein. Die Gratisnächte gelten von Sonntag bis Donnerstag außerhalb der Hochsaison und je nach Verfügbarkeit. Lass dir deine Termine vor der Reise bestätigen.'
+          ]),t([
+            'Nature Paradise Jarabacoa organiza esta promoción. Instagram no la patrocina, avala ni administra.',
+            'Nature Paradise Jarabacoa runs this offer. Instagram does not sponsor, endorse or administer it.',
+            'Nature Paradise Jarabacoa organise cette offre. Instagram ne la parraine pas, ne la soutient pas et ne la gère pas.',
+            'Nature Paradise Jarabacoa veranstaltet diese Aktion. Instagram sponsert, unterstützt oder verwaltet sie nicht.'
+          ])])
+        );
+        break;
+      }
       case 'stay': {
         const shortcuts = node('nav', '', 'stay-shortcuts');
         shortcuts.setAttribute('aria-label', t(title));
@@ -394,7 +442,7 @@ function showGuide() {
     'Comment s’est passé votre séjour à Nature Paradise ? Donnez-nous une note et partagez votre expérience.',
     'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
   ])), review);
-  document.querySelector('#guide footer').prepend(invitation);
+  if (!promo) document.querySelector('#guide footer').prepend(invitation);
   get('entry').hidden = true;
   get('guide').hidden = false;
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());

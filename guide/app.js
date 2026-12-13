@@ -209,7 +209,7 @@ function showGuide() {
             'Écrivez-nous en indiquant vos dates et la chambre de votre choix. Présentez vos 3 cartes originales et votre story pour profiter de 2 nuits offertes. Si la chambre est indisponible, vous pouvez choisir d’autres dates.',
             'Schreib uns deine Wunschtermine und dein Wunschzimmer. Zeig uns deine 3 Originalkarten und deine Story für 2 Gratisnächte. Ist dein Wunschzimmer belegt, kannst du andere Termine wählen.'
           ])]),
-          row(t(['Condiciones','Terms','Conditions','Bedingungen']),[t([
+          row(t(['Requisitos y condiciones','Requirements and terms','Conditions de participation','Teilnahmebedingungen']),[t([
             'Cada tarjeta es válida durante 12 meses desde su fecha de emisión. Las 3 deben estar vigentes al canjearlas. Las noches gratis se disfrutan de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma tus fechas con nosotros antes de viajar.',
             'Each card is valid for 12 months from the date of issue. All 3 must be valid at redemption. Free nights are available Sunday through Thursday, outside peak season and subject to availability. Confirm your dates with us before travelling.',
             'Chaque carte est valable 12 mois à compter de sa date d’émission. Les 3 cartes doivent être valides au moment de l’échange. Les nuits offertes sont valables du dimanche au jeudi, hors haute saison et selon les disponibilités. Confirmez vos dates avec nous avant de voyager.',
@@ -221,6 +221,18 @@ function showGuide() {
             'Nature Paradise Jarabacoa veranstaltet diese Aktion. Instagram sponsert, unterstützt oder verwaltet sie nicht.'
           ])])
         );
+        const google = reviewLink(language);
+        google.className = 'button';
+        const terms = list.lastElementChild;
+        const feedback = node('div');
+        feedback.style.cssText = 'border-top:1px solid var(--line);margin-top:1rem;padding-top:.5rem';
+        feedback.append(node('p', t([
+          'Opcional · Cuéntanos en Google cómo fue tu estancia. La reseña no es necesaria para participar ni para recibir las noches gratis.',
+          'Optional · Tell us about your stay on Google. A review is not required to participate or claim your free nights.',
+          'Facultatif · Racontez votre séjour sur Google. Aucun avis n’est nécessaire pour participer ou obtenir vos nuits offertes.',
+          'Freiwillig · Berichte auf Google von deinem Aufenthalt. Für die Teilnahme und die Gratisnächte ist keine Bewertung erforderlich.'
+        ])), google);
+        terms.append(feedback);
         break;
       }
       case 'stay': {

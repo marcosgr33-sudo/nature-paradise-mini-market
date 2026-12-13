@@ -193,6 +193,12 @@ function showGuide() {
         ig.rel = 'noopener';
         ig.style.overflowWrap = 'anywhere';
         ig.style.maxWidth = '100%';
+        list.append(node('p', t([
+          '¿Ya tienes tu primera tarjeta y publicaste tu historia? ¡Solo te falta una estancia más de al menos 2 noches pagadas y una nueva historia para ganar tu noche gratis!',
+          'Already have your first card and shared your Story? One more stay of at least 2 paid nights and a new Story will earn you a free night!',
+          'Vous avez déjà votre première carte et publié votre story ? Encore un séjour d’au moins 2 nuits payantes et une nouvelle story pour gagner votre nuit offerte !',
+          'Du hast schon deine erste Karte und deine Story geteilt? Noch ein Aufenthalt mit mindestens 2 bezahlten Nächten und eine neue Story, dann hast du dir deine Gratisnacht verdient!'
+        ]), 'host-note'));
         list.append(
           row(t(['1. Guarda tu tarjeta en cada visita','1. Keep your card each time','1. Gardez votre carte à chaque visite','1. Bewahre bei jedem Besuch deine Karte auf']),[t([
             'En cada una de tus dos estancias, reserva al menos 2 noches pagadas. Recibirás una tarjeta Nature Paradise Passport por estancia. Guárdala con la fecha y la firma del anfitrión.',
@@ -232,16 +238,29 @@ function showGuide() {
         );
         const google = reviewLink(language);
         google.className = 'button';
-        const terms = list.lastElementChild;
-        const feedback = node('div');
-        feedback.style.cssText = 'border-top:1px solid var(--line);margin-top:1rem;padding-top:.5rem';
-        feedback.append(node('p', t([
-          '¿Cómo fue tu estancia en Nature Paradise? Cuéntanos tu experiencia.',
-          'How was your stay at Nature Paradise? Share your experience.',
-          'Comment s’est passé votre séjour à Nature Paradise ? Partagez votre expérience.',
-          'Wie war dein Aufenthalt im Nature Paradise? Teile deine Erfahrungen.'
-        ])), google);
-        terms.append(feedback);
+        const feedback = row(t(['¿Cómo fue tu estancia?', 'How was your stay?', 'Comment s’est passé votre séjour ?', 'Wie war dein Aufenthalt?']), [t([
+          'Elige dónde reservaste para compartir tu experiencia. Las reseñas no afectan tu noche gratis.',
+          'Choose how you booked to share your experience. Reviews do not affect your free night.',
+          'Choisissez votre mode de réservation pour partager votre expérience. Les avis ne changent rien à votre nuit offerte.',
+          'Wähle deinen Buchungsweg, um deine Erfahrung zu teilen. Bewertungen haben keinen Einfluss auf deine Gratisnacht.'
+        ])]);
+        const trips = link(t(['Abrir mis viajes en Airbnb','Open my Airbnb trips','Mes voyages sur Airbnb','Meine Reisen auf Airbnb']), 'https://www.airbnb.com/trips', 'button');
+        trips.target = '_blank';
+        trips.rel = 'noopener';
+        for (const [labels, instructions, button] of [
+          [['Reservé por Airbnb','I booked on Airbnb','J’ai réservé sur Airbnb','Ich habe über Airbnb gebucht'],
+           ['Después de la salida, selecciona tu viaje en Airbnb para dejar tu reseña.', 'After checkout, select your trip on Airbnb to leave a review.', 'Après votre départ, sélectionnez votre voyage sur Airbnb pour laisser un avis.', 'Wähle nach dem Check-out deine Reise auf Airbnb aus, um eine Bewertung zu schreiben.'], trips],
+          [['Reservé directamente con Nature Paradise','I booked directly with Nature Paradise','J’ai réservé directement auprès de Nature Paradise','Ich habe direkt bei Nature Paradise gebucht'],
+           ['Cuéntanos en Google Maps cómo fue tu visita.', 'Share your experience on Google Maps.', 'Racontez votre séjour sur Google Maps.', 'Teile deine Erfahrung auf Google Maps.'], google]
+        ]) {
+          const option = node('details');
+          option.style.cssText = 'margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem';
+          const choice = node('summary', t(labels));
+          choice.style.cssText = 'cursor:pointer;font-weight:650';
+          option.append(choice, node('p', t(instructions)), button);
+          feedback.append(option);
+        }
+        list.append(feedback);
         break;
       }
       case 'stay': {

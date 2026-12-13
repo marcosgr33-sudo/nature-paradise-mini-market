@@ -60,10 +60,6 @@ if (index >= 0) showGuide();
 else if (promo) {
   document.querySelector('.entry-name').textContent = 'Nature Paradise Rewards';
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
-} else {
-  const footer = document.createElement('p');
-  footer.append(reviewLink('es'));
-  document.querySelector('.entry-panel').append(footer);
 }
 
 function showGuide() {
@@ -196,8 +192,6 @@ function showGuide() {
         const trips = link(t(['Mis viajes en Airbnb','My Airbnb trips','Mes voyages sur Airbnb','Meine Reisen auf Airbnb']), 'https://www.airbnb.com/trips', 'button');
         trips.target = '_blank';
         trips.rel = 'noopener';
-        const google = reviewLink(language);
-        google.className = 'button';
         list.append(node('p', t([
           'Para ganar tu noche gratis debes completar todos los pasos en cada una de tus dos estancias. Necesitas poder evaluar ambas reservas en Airbnb. Comparte tu experiencia real, sea cual sea tu calificación.',
           'Complete all steps on each of your two stays to earn your free night. Both bookings must be eligible for review on Airbnb. Share your honest experience, whatever your rating.',
@@ -217,19 +211,13 @@ function showGuide() {
             'Après chaque départ, ouvrez la réservation sur Airbnb et publiez votre avis.',
             'Öffne nach jedem Check-out die Buchung auf Airbnb und veröffentliche deine Bewertung.'
           ])],null,trips),
-          row(t(['3. Comparte tu experiencia en Google','3. Review us on Google','3. Publiez un avis sur Google','3. Bewerte uns auf Google']),[t([
-            'Publica tu reseña en Google Maps tras la primera visita. Después de la segunda, actualiza esa misma reseña con tu nueva experiencia.',
-            'Post a Google Maps review after your first stay. After your second stay, update that review with your latest experience.',
-            'Publiez votre avis sur Google Maps après le premier séjour. Après le second, actualisez ce même avis avec votre nouvelle expérience.',
-            'Bewerte uns nach dem ersten Aufenthalt auf Google Maps. Ergänze nach dem zweiten Aufenthalt dieselbe Bewertung um deine neuen Erfahrungen.'
-          ])],null,google),
-          row(t(['4. Síguenos y etiquétanos en Instagram','4. Follow and tag us on Instagram','4. Suivez-nous et identifiez-nous sur Instagram','4. Folge uns und markiere uns auf Instagram']),[t([
+          row(t(['3. Síguenos y etiquétanos en Instagram','3. Follow and tag us on Instagram','3. Suivez-nous et identifiez-nous sur Instagram','3. Folge uns und markiere uns auf Instagram']),[t([
             'Síguenos en Instagram. En cada visita, publica una historia nueva de tu estancia y etiquétanos. Guarda las dos historias en tu archivo o haz capturas de pantalla.',
             'Follow us on Instagram. On each visit, post a new Story about your stay and tag us. Save both Stories in your archive or take screenshots.',
             'Suivez-nous sur Instagram. À chaque séjour, publiez une nouvelle story et identifiez-nous. Archivez les deux stories ou faites des captures d’écran.',
             'Folge uns auf Instagram. Poste bei jedem Aufenthalt eine neue Story und markiere uns. Archiviere beide Storys oder speichere Screenshots.'
           ])],null,ig),
-          row(t(['5. Elige tu habitación para la tercera visita','5. Choose your room for your third visit','5. Choisissez votre chambre pour votre troisième visite','5. Wähle dein Zimmer für den dritten Besuch']),[t([
+          row(t(['4. Elige tu habitación para la tercera visita','4. Choose your room for your third visit','4. Choisissez votre chambre pour votre troisième visite','4. Wähle dein Zimmer für den dritten Besuch']),[t([
             'Escríbenos con la fecha y la habitación que prefieras. Presenta tus dos tarjetas originales y muéstranos las dos historias para canjear tu noche gratis. Si la habitación está ocupada, puedes elegir otra fecha.',
             'Message us with your preferred date and room. Show us both original cards and both Stories to claim your free night. If your room is booked, you can choose another date.',
             'Indiquez-nous la date et la chambre souhaitées. Présentez vos deux cartes originales et vos deux stories pour bénéficier de votre nuit offerte. Si la chambre est occupée, vous pouvez choisir une autre date.',
@@ -465,19 +453,22 @@ function showGuide() {
     }
     content.append(heading,list);
   }
-  const invitation = node('div');
-  const review = reviewLink(language);
-  review.className = 'button';
-  invitation.append(node('p', t([
-    '¿Cómo fue tu estadía en Nature Paradise? Califícanos y cuéntanos tu experiencia.',
-    'How was your stay at Nature Paradise? Leave a rating and tell us about your experience.',
-    'Comment s’est passé votre séjour à Nature Paradise ? Donnez-nous une note et partagez votre expérience.',
-    'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
-  ])), review);
+  if (!section) {
+    const invitation = node('div');
+    const review = reviewLink(language);
+    review.className = 'button';
+    invitation.append(node('p', t([
+      '¿Cómo fue tu estadía en Nature Paradise? Califícanos y cuéntanos tu experiencia.',
+      'How was your stay at Nature Paradise? Leave a rating and tell us about your experience.',
+      'Comment s’est passé votre séjour à Nature Paradise ? Donnez-nous une note et partagez votre expérience.',
+      'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
+    ])), review);
+    document.querySelector('#guide footer').append(invitation);
+  }
   if (!promo) {
     const offer = link('Nature Paradise Rewards', route('promo'));
     offer.style.textDecoration = 'underline';
-    document.querySelector('#guide footer').prepend(invitation, offer);
+    document.querySelector('#guide footer').prepend(offer);
   }
   get('entry').hidden = true;
   get('guide').hidden = false;

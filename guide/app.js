@@ -197,17 +197,17 @@ function showGuide() {
             'Recevez une carte par séjour d’au moins 2 nuits payées. Les cartes sont personnelles et non transférables. Conservez les originaux datés et signés par votre hôte.',
             'Pro Aufenthalt mit mindestens 2 bezahlten Nächten erhältst du eine Karte. Die Karten sind persönlich und nicht übertragbar. Bewahre die Originale mit Datum und Unterschrift deines Gastgebers auf.'
           ])]),
-          row(t(['2. Comparte tu estancia','2. Share your stay','2. Partagez votre séjour','2. Teile deinen Aufenthalt']),[t([
-            'Síguenos en Instagram, comparte una historia de tu estancia y etiquétanos en ella. Menciona que participas en la promoción «Vuelve al Paraíso». Puedes guardar una captura para mostrárnosla si la historia ya no está visible.',
-            'Follow us on Instagram, share a Story about your stay and tag us in it. Mention that you’re taking part in the Return to Paradise promotion. You can save a screenshot to show us once the Story expires.',
-            'Suivez-nous sur Instagram, publiez une story de votre séjour et identifiez-nous. Précisez que vous participez à l’offre « Retour au paradis ». Vous pouvez conserver une capture d’écran pour nous la montrer après expiration de la story.',
-            'Folge uns auf Instagram, teile eine Story über deinen Aufenthalt und markiere uns darin. Erwähne, dass du an der Aktion „Zurück ins Paradies“ teilnimmst. Du kannst uns einen Screenshot zeigen, wenn die Story abgelaufen ist.'
+          row(t(['2. Repite estos pasos con cada tarjeta','2. Repeat these steps for every card','2. Répétez ces étapes pour chaque carte','2. Wiederhole diese Schritte für jede Karte']),[t([
+            'Cada vez que recibas una tarjeta, sigue nuestra cuenta de Instagram si aún no lo haces, publica una historia nueva de esa estancia y etiquétanos. Menciona que participas en «Vuelve al Paraíso». Cada tarjeta requiere una historia distinta. Guarda una captura o consérvala en tu archivo de historias.',
+            'Each time you receive a card, follow us on Instagram if you don’t already, post a new Story about that stay and tag us. Mention that you’re taking part in Return to Paradise. Each card requires a different Story. Save a screenshot or keep it in your Stories Archive.',
+            'Chaque fois que vous recevez une carte, suivez-nous sur Instagram si ce n’est pas déjà fait, publiez une nouvelle story de ce séjour et identifiez-nous. Mentionnez votre participation à « Retour au paradis ». Chaque carte nécessite une story différente. Gardez une capture d’écran ou archivez votre story.',
+            'Folge uns bei jeder Karte auf Instagram, sofern du uns noch nicht folgst. Poste für jeden Aufenthalt eine neue Story, markiere uns und erwähne deine Teilnahme an „Zurück ins Paradies“. Jede Karte erfordert eine eigene Story. Speichere einen Screenshot oder behalte die Story in deinem Archiv.'
           ])],null,ig),
           row(t(['3. Elige tu habitación','3. Choose your room','3. Choisissez votre chambre','3. Wähle dein Zimmer']),[t([
-            'Escríbenos con las fechas y la habitación que prefieras. Presenta tus 3 tarjetas originales y muéstranos la historia para canjear tus 2 noches gratis. Si tu habitación no está disponible, puedes elegir otras fechas.',
-            'Message us with your dates and your choice of room. Show us your 3 original cards and your Story to claim 2 free nights. If your chosen room is unavailable, you can pick other dates.',
-            'Écrivez-nous en indiquant vos dates et la chambre de votre choix. Présentez vos 3 cartes originales et votre story pour profiter de 2 nuits offertes. Si la chambre est indisponible, vous pouvez choisir d’autres dates.',
-            'Schreib uns deine Wunschtermine und dein Wunschzimmer. Zeig uns deine 3 Originalkarten und deine Story für 2 Gratisnächte. Ist dein Wunschzimmer belegt, kannst du andere Termine wählen.'
+            'Escríbenos con las fechas y la habitación que prefieras. Presenta tus 3 tarjetas originales y muéstranos las 3 historias para canjear tus 2 noches gratis. Si tu habitación no está disponible, puedes elegir otras fechas.',
+            'Message us with your dates and your choice of room. Show us your 3 original cards and all 3 Stories to claim 2 free nights. If your chosen room is unavailable, you can pick other dates.',
+            'Écrivez-nous en indiquant vos dates et la chambre de votre choix. Présentez vos 3 cartes originales et vos 3 stories pour profiter de 2 nuits offertes. Si la chambre est indisponible, vous pouvez choisir d’autres dates.',
+            'Schreib uns deine Wunschtermine und dein Wunschzimmer. Zeig uns deine 3 Originalkarten und deine 3 Storys für 2 Gratisnächte. Ist dein Wunschzimmer belegt, kannst du andere Termine wählen.'
           ])]),
           row(t(['Requisitos y condiciones','Requirements and terms','Conditions de participation','Teilnahmebedingungen']),[t([
             'Cada tarjeta es válida durante 12 meses desde su fecha de emisión. Las 3 deben estar vigentes al canjearlas. Las noches gratis se disfrutan de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma tus fechas con nosotros antes de viajar.',

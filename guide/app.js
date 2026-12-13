@@ -227,10 +227,10 @@ function showGuide() {
         const feedback = node('div');
         feedback.style.cssText = 'border-top:1px solid var(--line);margin-top:1rem;padding-top:.5rem';
         feedback.append(node('p', t([
-          'Opcional · Cuéntanos en Google cómo fue tu estancia. La reseña no es necesaria para participar ni para recibir las noches gratis.',
-          'Optional · Tell us about your stay on Google. A review is not required to participate or claim your free nights.',
-          'Facultatif · Racontez votre séjour sur Google. Aucun avis n’est nécessaire pour participer ou obtenir vos nuits offertes.',
-          'Freiwillig · Berichte auf Google von deinem Aufenthalt. Für die Teilnahme und die Gratisnächte ist keine Bewertung erforderlich.'
+          '¿Cómo fue tu estancia en Nature Paradise? Cuéntanos tu experiencia.',
+          'How was your stay at Nature Paradise? Share your experience.',
+          'Comment s’est passé votre séjour à Nature Paradise ? Partagez votre expérience.',
+          'Wie war dein Aufenthalt im Nature Paradise? Teile deine Erfahrungen.'
         ])), google);
         terms.append(feedback);
         break;

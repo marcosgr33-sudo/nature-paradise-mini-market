@@ -199,10 +199,10 @@ function showGuide() {
         const google = reviewLink(language);
         google.className = 'button';
         list.append(node('p', t([
-          'Para ganar tu noche gratis debes completar todos los pasos en cada una de tus dos estancias. Necesitas poder evaluar ambas reservas en Airbnb. En cada reseña, indica que participas en una promoción para obtener una noche gratis. Comparte tu experiencia real, sea cual sea tu calificación.',
-          'Complete all steps on each of your two stays to earn your free night. Both bookings must be eligible for review on Airbnb. In each review, disclose that you are participating in a promotion to earn a free night. Share your honest experience, whatever your rating.',
-          'Pour obtenir votre nuit offerte, suivez toutes les étapes à chacun des deux séjours. Vous devez pouvoir évaluer les deux réservations sur Airbnb. Dans chaque avis, indiquez que vous participez à une offre pour gagner une nuit gratuite. Donnez votre avis sincère, quelle que soit la note.',
-          'Erfülle bei beiden Aufenthalten alle Schritte für deine Gratisnacht. Beide Buchungen müssen auf Airbnb bewertbar sein. Gib in jeder Bewertung an, dass du an einer Aktion für eine Gratisnacht teilnimmst. Schildere deine ehrliche Erfahrung, unabhängig von der Sternezahl.'
+          'Para ganar tu noche gratis debes completar todos los pasos en cada una de tus dos estancias. Necesitas poder evaluar ambas reservas en Airbnb. Comparte tu experiencia real, sea cual sea tu calificación.',
+          'Complete all steps on each of your two stays to earn your free night. Both bookings must be eligible for review on Airbnb. Share your honest experience, whatever your rating.',
+          'Pour obtenir votre nuit offerte, suivez toutes les étapes à chacun des deux séjours. Vous devez pouvoir évaluer les deux réservations sur Airbnb. Donnez votre avis sincère, quelle que soit la note.',
+          'Erfülle bei beiden Aufenthalten alle Schritte für deine Gratisnacht. Beide Buchungen müssen auf Airbnb bewertbar sein. Schildere deine ehrliche Erfahrung, unabhängig von der Sternezahl.'
         ]), 'host-note'));
         list.append(
           row(t(['1. Guarda tu tarjeta en cada visita','1. Keep your card each time','1. Gardez votre carte à chaque visite','1. Bewahre bei jedem Besuch deine Karte auf']),[t([
@@ -224,10 +224,10 @@ function showGuide() {
             'Bewerte uns nach dem ersten Aufenthalt auf Google Maps. Ergänze nach dem zweiten Aufenthalt dieselbe Bewertung um deine neuen Erfahrungen.'
           ])],null,google),
           row(t(['4. Síguenos y etiquétanos en Instagram','4. Follow and tag us on Instagram','4. Suivez-nous et identifiez-nous sur Instagram','4. Folge uns und markiere uns auf Instagram']),[t([
-            'Síguenos en Instagram. En cada visita, publica una historia nueva de tu estancia, etiquétanos y menciona que participas en Nature Paradise Rewards. Guarda las dos historias en tu archivo o haz capturas de pantalla.',
-            'Follow us on Instagram. On each visit, post a new Story about your stay, tag us and mention that you’re taking part in Nature Paradise Rewards. Save both Stories in your archive or take screenshots.',
-            'Suivez-nous sur Instagram. À chaque séjour, publiez une nouvelle story, identifiez-nous et mentionnez votre participation à Nature Paradise Rewards. Archivez les deux stories ou faites des captures d’écran.',
-            'Folge uns auf Instagram. Poste bei jedem Aufenthalt eine neue Story, markiere uns und erwähne deine Teilnahme an Nature Paradise Rewards. Archiviere beide Storys oder speichere Screenshots.'
+            'Síguenos en Instagram. En cada visita, publica una historia nueva de tu estancia y etiquétanos. Guarda las dos historias en tu archivo o haz capturas de pantalla.',
+            'Follow us on Instagram. On each visit, post a new Story about your stay and tag us. Save both Stories in your archive or take screenshots.',
+            'Suivez-nous sur Instagram. À chaque séjour, publiez une nouvelle story et identifiez-nous. Archivez les deux stories ou faites des captures d’écran.',
+            'Folge uns auf Instagram. Poste bei jedem Aufenthalt eine neue Story und markiere uns. Archiviere beide Storys oder speichere Screenshots.'
           ])],null,ig),
           row(t(['5. Elige tu habitación para la tercera visita','5. Choose your room for your third visit','5. Choisissez votre chambre pour votre troisième visite','5. Wähle dein Zimmer für den dritten Besuch']),[t([
             'Escríbenos con la fecha y la habitación que prefieras. Presenta tus dos tarjetas originales y muéstranos las dos historias para canjear tu noche gratis. Si la habitación está ocupada, puedes elegir otra fecha.',

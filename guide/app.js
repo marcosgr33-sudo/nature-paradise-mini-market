@@ -45,10 +45,10 @@ const placePhotos = {
   ]
 };
 
-if (!sections.some(([id]) => id === 'promo')) sections.splice(2, 0, ['promo',
+const promoPage = ['promo',
   ['Vuelve al Paraíso','Return to Paradise','Retour au paradis','Zurück ins Paradies'],
   ['Reúne 3 tarjetas y disfruta de 2 noches gratis en la habitación que elijas.','Collect 3 cards and enjoy 2 free nights in the room of your choice.','Réunissez 3 cartes et profitez de 2 nuits offertes dans la chambre de votre choix.','Sammle 3 Karten und genieße 2 Gratisnächte im Zimmer deiner Wahl.']
-]);
+];
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
 const language = params.get('lang');
@@ -66,7 +66,7 @@ else if (promo) {
 function showGuide() {
   const get = id => document.getElementById(id);
   const t = values => values[index];
-  const section = sections.find(([id]) => id === params.get('section') && id !== 'market');
+  const section = promo ? promoPage : sections.find(([id]) => id === params.get('section') && id !== 'market');
   const route = id => id === 'market'
     ? './mini-market/?lang=' + language
     : './guia.html?lang=' + language + (id ? '&section=' + id : '');
@@ -454,7 +454,11 @@ function showGuide() {
     'Comment s’est passé votre séjour à Nature Paradise ? Donnez-nous une note et partagez votre expérience.',
     'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
   ])), review);
-  if (!promo) document.querySelector('#guide footer').prepend(invitation);
+  if (!promo) {
+    const offer = link(t(['Promoción 3x2free', '3x2free promotion', 'Promotion 3x2free', 'Aktion 3x2free']), route('promo'));
+    offer.style.textDecoration = 'underline';
+    document.querySelector('#guide footer').prepend(invitation, offer);
+  }
   get('entry').hidden = true;
   get('guide').hidden = false;
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());

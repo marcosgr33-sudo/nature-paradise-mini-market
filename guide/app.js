@@ -46,8 +46,8 @@ const placePhotos = {
 };
 
 const promoPage = ['promo',
-  Array(4).fill('Nature Paradise Rewards'),
-  ['Volver tiene su recompensa. Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en la habitación que elijas.',
+  ['Volver tiene premio', 'A little thank-you for coming back', 'Votre fidélité récompensée', 'Wiederkommen lohnt sich'],
+  ['Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en la habitación que elijas.',
    'Stay twice and enjoy a free night on your third visit in the room of your choice.',
    'Après deux séjours, profitez d’une nuit offerte lors de votre troisième visite dans la chambre de votre choix.',
    'Nach zwei Aufenthalten schenken wir dir bei deinem dritten Besuch eine Nacht im Zimmer deiner Wahl.']
@@ -58,7 +58,7 @@ const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
 else if (promo) {
-  document.querySelector('.entry-name').textContent = 'Nature Paradise Rewards';
+  document.querySelector('.entry-name').textContent = '★ Nature Paradise';
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 }
 
@@ -466,8 +466,23 @@ function showGuide() {
     document.querySelector('#guide footer').append(invitation);
   }
   if (!promo) {
-    const offer = link('Nature Paradise Rewards', route('promo'));
-    offer.style.textDecoration = 'underline';
+    const offer = link('', route('promo'), 'return-pass');
+    const seal = node('span', '★', 'pass-star');
+    seal.setAttribute('aria-hidden', 'true');
+    const message = node('span', '', 'pass-message');
+    message.append(
+      node('span', t(['Programa de fidelidad','Guest rewards','Programme de fidélité','Treueprogramm']), 'pass-label'),
+      node('strong', t(promoPage[1]), 'pass-title'),
+      node('span', t([
+        'Alójate dos veces, al menos dos noches cada vez, y disfruta de una noche gratis en tu tercera visita.',
+        'Stay at least two nights on each of two visits and enjoy a free night on your third.',
+        'Après deux séjours d’au moins deux nuits chacun, profitez d’une nuit offerte à votre troisième visite.',
+        'Bleib zweimal für jeweils mindestens zwei Nächte. Beim dritten Besuch schenken wir dir eine Nacht.'
+      ]), 'pass-detail')
+    );
+    const action = node('span', t(['Cómo participar','How to join','Comment participer','So geht’s']), 'pass-action');
+    action.append(node('span','→'));
+    offer.append(seal, message, action);
     document.querySelector('#guide footer').prepend(offer);
   }
   get('entry').hidden = true;

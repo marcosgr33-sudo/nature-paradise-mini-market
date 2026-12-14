@@ -212,3 +212,55 @@ h3{font-size:1.18rem}
   .pass-detail{font-size:.95rem}
   .return-pass::before{background-size:auto 44%;opacity:.36}
 }
+
+/* Loyalty page */
+.reward-top,.reward-body{max-width:980px}
+.reward-top>a{display:inline-flex;align-items:center;min-height:54px;font-weight:650;text-decoration:none}
+.reward-cover{border-radius:26px;overflow:hidden;padding:clamp(2rem,6vw,4.2rem) clamp(1.4rem,5vw,3.6rem);background:linear-gradient(95deg,#052f29fa,#0a4034db 39%,#0b413313 93%),url('./jarabacoa-cascade.webp') center 54%/cover;color:#fffaf0;outline:1px solid #ffd68788;outline-offset:-10px}
+.reward-label,.reward-when{font-size:.72rem;text-transform:uppercase;letter-spacing:.115em;font-weight:750;color:#ffd98b}
+.reward-cover h1{color:#ffdf9b;font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.02;margin:.8rem 0 1rem;max-width:13ch;text-wrap:balance}
+.reward-cover p{font-size:1.1rem;max-width:39ch;text-wrap:pretty}
+.reward-body{padding-bottom:2rem}
+.reward-body h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+.reward-intro{max-width:62ch;margin:2rem auto 1.5rem;text-align:center}
+.reward-intro p,.reward-extra p{margin-top:.55rem}
+.reward-steps{padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;list-style:none}
+.reward-steps>li{position:relative;padding:1.5rem;background:#fffefa;border:1px solid #dedecb;border-radius:20px;box-shadow:0 5px 18px #15392908;overflow-wrap:anywhere}
+.reward-num{display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:#135444;color:#fff5ce;font:bold 1.25rem Georgia,serif;vertical-align:middle;margin-right:.7rem}
+.reward-when{color:#226250;letter-spacing:.07em}
+.reward-steps>li:nth-child(3) .reward-num{background:#f8d48b;color:#593308}
+.reward-steps>li:nth-child(3) .reward-when{color:#975410}
+.reward-steps h3{margin:.9rem 0 .45rem;font-size:1.23rem;line-height:1.2}
+.reward-steps p{color:#46594e}
+.reward-ig{display:inline-block;color:#185845;font-weight:700;padding-top:.6rem}
+.reward-steps>li:last-child{grid-column:1/-1;background:linear-gradient(115deg,#103a32,#1c5744);color:#fffdf0;padding:clamp(1.4rem,4vw,2.4rem)}
+.reward-steps>li:last-child .reward-num{background:#ffdc8e;color:#10392e}
+.reward-steps>li:last-child .reward-when{color:#ffdc8e}
+.reward-steps>li:last-child h3{font:500 clamp(1.7rem,4vw,2.3rem)/1.15 Georgia,serif}
+.reward-steps>li:last-child p{color:#eef6e9;max-width:78ch}
+.reward-proofs{padding:1rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1.4rem;list-style:none;margin:.8rem 0;border-block:1px solid #ffffff38}
+.reward-proofs li{display:flex;gap:.6rem}
+.reward-proofs li:before{content:'✓';color:#ffdc8e;font-weight:bold}
+.reward-choose{display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1rem;margin-top:1rem}
+.reward-choose label{grid-column:1/-1;font-weight:650}
+.reward-choose select,.reward-wa{border:0;border-radius:12px;padding:.78rem 1rem;min-height:50px;font:inherit;color:#10382b;background:#fffef5;min-width:0;width:100%}
+.reward-wa{display:flex;justify-content:center;align-items:center;text-align:center;text-decoration:none;background:#ffda89;font-weight:750;gap:.55rem}
+.reward-wa:hover{background:#ffedbd}
+.reward-wa img{width:24px;filter:brightness(.25)}
+.reward-extra,.reward-terms{border-radius:20px;margin-top:1.1rem;padding:clamp(1.3rem,4vw,2.2rem)}
+.reward-extra{display:flex;gap:1.5rem;align-items:center;background:linear-gradient(105deg,#ffdc8b,#fff0c9);color:#59330e;border:1px solid #ecc677}
+.reward-extra strong{font:600 clamp(2.45rem,5vw,3.6rem)/1 Georgia,serif;white-space:nowrap;color:#87450c}
+.reward-terms{background:#e2eee4;border:1px solid #c3d9c9;color:#153d31}
+.reward-terms ul{padding-left:1.15rem;margin:1rem 0 0}
+.reward-terms li{margin-top:.55rem;padding-left:.3rem}
+.reward-terms li::marker{color:#28795d}
+@media(max-width:700px){
+.reward-cover{background-image:linear-gradient(90deg,#052f29f5,#0a403495),url('./jarabacoa-cascade.webp')}
+.reward-cover p{font-size:1rem}
+.reward-steps,.reward-proofs,.reward-choose{grid-template-columns:minmax(0,1fr)}
+.reward-steps>li,.reward-steps>li:last-child{padding:1.2rem}
+.reward-extra{display:block}
+.reward-extra strong{display:block;margin-bottom:.9rem}
+.reward-when{font-size:.66rem}
+.reward-choose select{margin-bottom:.5rem}
+}

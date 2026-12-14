@@ -616,10 +616,10 @@ function showGuide() {
       const panel = node('div','','home-rewards');
       const help = node('div','','card-help');
       const prompt = node('p',t([
-        '¿Pagaste dos noches o más y no recibiste tu tarjeta de fidelidad?',
-        'Paid for two nights or more and didn’t receive your loyalty card?',
-        'Vous avez payé au moins deux nuits et vous n’avez pas reçu votre carte de fidélité ?',
-        'Du hast mindestens zwei Nächte bezahlt und deine Treuekarte nicht erhalten?'
+        '¿Reservaste por dos noches o más y no has recibido tu tarjeta de fidelidad?',
+        'Have you booked a stay of two nights or more and haven’t received your loyalty card yet?',
+        'Vous avez réservé au moins deux nuits et vous n’avez pas encore reçu votre carte de fidélité ?',
+        'Du hast mindestens zwei Nächte gebucht und deine Treuekarte noch nicht erhalten?'
       ]));
       const requestText = '¡Hola! Mi estancia es de dos noches o más y no recibí mi tarjeta del programa de fidelidad. ¿Podrían entregármela, por favor?';
       const request = link(t(['Solicítala aquí','Request it here','Demandez-la ici','Hier anfordern']),

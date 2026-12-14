@@ -298,3 +298,32 @@ h3{font-size:1.18rem}
 .guide-social{font-size:clamp(.68rem,3.15vw,.8rem)}
 .guide-social:before{height:18px;width:18px;margin-right:.3rem}
 }
+
+.reward-cover{display:grid;grid-template-columns:1fr .82fr;align-items:center;gap:2rem}
+.reward-cover h1{font-size:clamp(2.3rem,5.5vw,3.85rem)}
+.passport-preview{background:none;border:none;cursor:zoom-in;color:white;padding:0;font:inherit;text-align:center;min-width:0}
+.passport-preview img,.passport-large img{display:block;width:100%;border-radius:12px;box-shadow:0 10px 32px #051e1db3;border:1px solid #f9dfa5}
+.passport-preview img{transform:rotate(3deg)}
+.passport-preview span,.passport-large button{display:inline-block;background:#fff4d8;color:#133d31;font:bold .9rem system-ui;border:0;border-radius:24px;padding:.6rem 1.1rem;margin-top:1.25rem}
+.passport-large{max-width:min(90vw,840px);padding:0;text-align:center;background:transparent;border:0;overflow:visible}
+.passport-large img{max-height:76vh;object-fit:contain;box-shadow:none;border:0}
+.passport-large::backdrop{background:#001e1bd9}
+.passport-large button{cursor:pointer}
+.reward-steps>li:last-child .reward-originals{background:#fff1c9;color:#45310a;padding:.85rem 1rem;border-radius:10px;margin:1.2rem 0}
+.reward-steps h4{font-size:1.08rem;margin:1.25rem 0 .5rem;color:#ffe3a7}
+.reward-choose{gap:.8rem 1rem}
+.reward-choose>*{min-width:0}
+.reward-choose .reward-rooms,.reward-choose>label[for],.reward-choose select,.reward-choose small,.reward-error,.reward-wa{grid-column:1/-1}
+.reward-choose .reward-rooms{justify-self:start;padding-inline:1rem}
+.reward-date{font-weight:650;display:block}
+.reward-date input{display:block;min-width:0;max-width:100%;width:100%;height:50px;appearance:none;background:#fffef5;color:#10382b;font:inherit;font-weight:400;padding:.7rem;border:none;border-radius:12px;margin-top:.45rem}
+.reward-choose small{font-size:.9rem}
+.reward-error:empty{display:none}
+.reward-error{padding:.65rem 1rem;background:#fff2db;color:#87361b;border-radius:10px}
+.reward-wa{cursor:pointer}
+@media(max-width:740px){
+.reward-cover{grid-template-columns:1fr;gap:1.5rem;background-image:linear-gradient(105deg,#052f29f2,#0a403499),url('./jarabacoa-cascade.webp')}
+.passport-preview{width:min(90%,295px);margin:auto}
+.passport-preview img{transform:rotate(2deg)}
+.reward-choose .reward-rooms{justify-self:stretch}
+}

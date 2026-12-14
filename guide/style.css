@@ -349,3 +349,8 @@ h3{font-size:1.18rem}
 .card-request:hover{background:#1a7755}
 .home-review{font-size:.9rem;text-align:center}
 @media(max-width:800px){.card-help{flex-direction:column;text-align:center;gap:.75rem;padding:1rem}.card-help p{max-width:40ch}}
+
+.private-photos { display:grid; grid-template-columns: 1.85fr 1fr; gap:.4rem; }
+.private-photos a { display:block; padding:0; min-width:0; }
+.private-photos a img { height:100%; object-fit:cover; }
+

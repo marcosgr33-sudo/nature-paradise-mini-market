@@ -439,17 +439,34 @@ function showGuide() {
         options.append(galleryTitle);
         const backToClaim = () => link('← '+t(['Volver y elegir dormitorio','Back to room selection','Retour au choix de la chambre','Zurück zur Zimmerwahl']),route('promo')+'#canje','room-return');
         if(params.get('from')==='promo') options.append(backToClaim());
-        for (const [file, name] of [['shared', 'A · Twins / B · Japonesa / C · Fresca'], ['sunset', 'Sunset'], ['fresas', 'Breeze']]) {
+        for (const [file, name, sizes] of [
+          ['shared', 'A · Twins / B · Japonesa / C · Fresca', [[1024,1536]]],
+          ['sunset', 'Sunset', [[1448,1086],[1086,1448]]],
+          ['breeze', 'Breeze', [[1078,823],[1099,1638]]]
+        ]) {
           const figure = node('figure', '', 'room-photo');
-          const image = node('img');
-          image.src = './guide/' + file + '.webp';
-          image.alt = name;
-          image.loading = 'lazy';
-          image.width = 1024;
-          image.height = 1536;
           const caption = node('figcaption');
           caption.append(node('strong', name), node('br'), t(file === 'shared' ? roomGuide.sharedCaption : roomGuide.privateCaption));
-          figure.append(caption, image);
+          figure.append(caption);
+          const photos = node('div', '', file === 'shared' ? '' : 'private-photos');
+          sizes.forEach(([w,h], i) => {
+            const suffix = file === 'shared' ? '' : i ? '-bath' : '-room';
+            const label = i ? t(['Baño privado','Private bathroom','Salle de bain privée','Privatbad']) : t(['Dormitorio','Bedroom','Chambre','Schlafzimmer']);
+            const image = node('img');
+            image.src = './guide/' + file + suffix + '.webp';
+            image.alt = file === 'shared' ? name : name + ' · ' + label;
+            image.width = w;
+            image.height = h;
+            image.loading = 'lazy';
+            if (file === 'shared') photos.append(image);
+            else {
+              const full = node('a');
+              full.href = image.src;
+              full.append(image);
+              photos.append(full);
+            }
+          });
+          figure.append(photos);
           options.append(figure);
         }
         if(params.get('from')==='promo') options.append(backToClaim());
@@ -664,3 +681,4 @@ function showGuide() {
   if (['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());
 }
+

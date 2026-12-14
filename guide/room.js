@@ -1,34 +1,34 @@
 export const title = ['Dormitorio y baño', 'Bedroom and bathroom', 'Chambre et salle de bain', 'Zimmer und Bad'];
 export const privateBath = {
   "title": [
-    "¿Prefieres una habitación con baño privado?",
+    "¿Prefieres un dormitorio con baño privado?",
     "Would you prefer a room with a private bathroom?",
     "Vous préférez une chambre avec salle de bain privative ?",
     "Lieber ein Zimmer mit eigenem Bad?"
   ],
   "paragraphs": [
     [
-      "En Nature Paradise contamos con cinco habitaciones. Tres comparten baño y las otras dos tienen baño y entrada privados, ideales para parejas que buscan más privacidad. En tu reserva de Airbnb puedes ver qué incluye la tuya.",
+      "En Nature Paradise contamos con cinco dormitorios. Tres comparten baño y los otros dos tienen baño y entrada privados, ideales para parejas que buscan más privacidad. En tu reserva de Airbnb puedes ver qué incluye la tuya.",
       "Nature Paradise has five rooms. Three share a bathroom. The other two each have a private bathroom and entrance, ideal for couples who would like more privacy. Your Airbnb reservation lists what your room includes.",
       "Nature Paradise compte cinq chambres. Trois partagent une salle de bain. Les deux autres disposent chacune d’une salle de bain et d’une entrée privatives, idéales pour les couples qui souhaitent plus d’intimité. Votre réservation Airbnb précise les équipements de votre chambre.",
       "Nature Paradise hat fünf Zimmer. Drei teilen sich ein Bad. Die anderen zwei haben jeweils ein eigenes Bad und einen eigenen Eingang, ideal für Paare, die sich mehr Privatsphäre wünschen. Was dein Zimmer bietet, steht in deiner Airbnb-Buchung."
     ],
     [
-      "El cambio a una habitación con baño privado tiene un costo adicional. Contáctanos para saber si la habitación que te gusta está disponible para tus fechas y cuánto costaría el cambio.",
+      "El cambio a un dormitorio con baño privado tiene un costo adicional. Contáctanos para saber si el dormitorio que te gusta está disponible para tus fechas y cuánto costaría el cambio.",
       "There is an extra charge to switch to a room with a private bathroom. Contact us to find out whether the room you like is available for your dates and how much the change would cost.",
       "Le changement pour une chambre avec salle de bain privative entraîne un supplément. Contactez-nous pour connaître la disponibilité de la chambre qui vous plaît aux dates de votre séjour et le montant du supplément.",
       "Der Wechsel in ein Zimmer mit eigenem Bad kostet extra. Frag uns, ob dein Wunschzimmer für deine Reisedaten frei ist und wie hoch der Aufpreis wäre."
     ]
   ],
   "note": [
-    "No tienes que cancelar tu reserva. Solo cambiamos tu habitación.",
+    "No tienes que cancelar tu reserva. Solo cambiamos tu dormitorio.",
     "You do not need to cancel your reservation. We simply change your room.",
     "Vous gardez votre réservation. Nous changeons simplement votre chambre.",
     "Du musst deine Buchung nicht stornieren. Wir ändern nur dein Zimmer."
   ]
 };
 
-export const sharedCaption = ["A, B y C comparten baño. La habitación C incluye aire acondicionado.", "A, B and C share a bathroom. Room C includes air conditioning.", "A, B et C partagent une salle de bain. La chambre C est climatisée.", "A, B und C teilen sich ein Bad. Zimmer C hat eine Klimaanlage."];
+export const sharedCaption = ["A, B y C comparten baño. El dormitorio C incluye aire acondicionado.", "A, B and C share a bathroom. Room C includes air conditioning.", "A, B et C partagent une salle de bain. La chambre C est climatisée.", "A, B und C teilen sich ein Bad. Zimmer C hat eine Klimaanlage."];
 export const privateCaption = ["Entrada privada, baño privado, aire acondicionado y Smart TV.", "Private entrance, private bathroom, air conditioning and smart TV.", "Entrée et salle de bain privatives, climatisation et télévision connectée.", "Eigener Eingang, eigenes Bad, Klimaanlage und Smart-TV."];
 
 export const groups = [
@@ -36,18 +36,18 @@ export const groups = [
     heading: ['Tu dormitorio', 'Your bedroom', 'Votre chambre', 'Dein Zimmer'],
     items: [
       ['📋', ['Al llegar', 'On arrival', 'À votre arrivée', 'Bei der Ankunft'],
-        ['Revisa tu habitación. Si encuentras algo roto o manchado, avísanos enseguida.', 'Check your room. If anything is broken or stained, let us know right away.', 'Vérifiez votre chambre. Si vous remarquez un dégât ou une tache, prévenez-nous aussitôt.', 'Schau dich im Zimmer um. Melde uns Schäden oder Flecken bitte gleich.']],
+        ['Revisa tu dormitorio. Si encuentras algo roto o manchado, avísanos enseguida.', 'Check your room. If anything is broken or stained, let us know right away.', 'Vérifiez votre chambre. Si vous remarquez un dégât ou une tache, prévenez-nous aussitôt.', 'Schau dich im Zimmer um. Melde uns Schäden oder Flecken bitte gleich.']],
       ['🛏️', ['Sábanas y toallas blancas', 'White sheets and towels', 'Draps et serviettes blancs', 'Weiße Bettwäsche und Handtücher'],
         ['Si se manchan, avísanos cuanto antes para que podamos tratar la mancha. Si no sale, se cobrará el costo de la pieza.', 'Tell us as soon as possible about any stains so we can treat them. If a stain cannot be removed, you will be charged for the item.', 'Signalez-nous rapidement toute tache pour que nous puissions la traiter. Si elle ne part pas, le linge concerné vous sera facturé.', 'Gib uns bei Flecken möglichst schnell Bescheid, damit wir sie behandeln können. Lässt sich ein Fleck nicht entfernen, berechnen wir den Ersatz.']],
-      ['🚭', ['Habitación libre de humo', 'Smoke-free room', 'Chambre non-fumeur', 'Rauchfreies Zimmer'],
-        ['Por favor, no fumes en la habitación. Si el humo obliga a lavar las cortinas, ese lavado tendrá un cargo adicional.', 'Please do not smoke in the room. If smoke makes it necessary to wash the curtains, an extra cleaning charge applies.', 'Merci de ne pas fumer dans la chambre. Si la fumée impose un lavage des rideaux, ce lavage sera facturé en supplément.', 'Bitte rauche nicht im Zimmer. Müssen die Vorhänge wegen Rauch gewaschen werden, fallen zusätzliche Reinigungskosten an.']],
+      ['🚭', ['Dormitorio libre de humo', 'Smoke-free room', 'Chambre non-fumeur', 'Rauchfreies Zimmer'],
+        ['Por favor, no fumes en el dormitorio. Si el humo obliga a lavar las cortinas, ese lavado tendrá un cargo adicional.', 'Please do not smoke in the room. If smoke makes it necessary to wash the curtains, an extra cleaning charge applies.', 'Merci de ne pas fumer dans la chambre. Si la fumée impose un lavage des rideaux, ce lavage sera facturé en supplément.', 'Bitte rauche nicht im Zimmer. Müssen die Vorhänge wegen Rauch gewaschen werden, fallen zusätzliche Reinigungskosten an.']],
       ['🎛️', ['Control del portón', 'Gate remote', 'Télécommande du portail', 'Fernbedienung für das Tor'],
         ['Para abrir el portón al entrar o salir, presiona el primer botón, marcado con la letra A.', 'To open the gate when entering or leaving, press the first button, marked A.', 'Pour ouvrir le portail à l’entrée ou à la sortie, appuyez sur le premier bouton, marqué A.', 'Drücke beim Ein- oder Ausfahren die erste Taste (A), um das Tor zu öffnen.']],
       ['❄️', ['Aire acondicionado, si tu dormitorio lo incluye', 'Air conditioning, if included', 'Climatisation, si votre chambre en est équipée', 'Klimaanlage, falls vorhanden'],
         ["Por el tamaño del dormitorio, te recomendamos ajustar el aire entre 20 y 24 °C para dormir. Por favor, apágalo cuando estés en la cocina, en otra área común o fuera de la propiedad.", "Given the size of the bedroom, we recommend setting the air conditioning to 20–24 °C (68–75 °F) for sleeping. Please turn it off when you are in the kitchen, in another shared area or away from the property.", "Compte tenu de la taille de la chambre, nous recommandons un réglage entre 20 et 24 °C pour dormir. Éteignez la climatisation lorsque vous êtes dans la cuisine, dans un autre espace commun ou hors de la propriété.", "Für die Größe des Zimmers empfehlen wir zum Schlafen 20 bis 24 °C. Schalte die Klimaanlage bitte aus, wenn du in der Küche, in einem anderen Gemeinschaftsbereich oder außer Haus bist."]],
       ['📶', ['Wi-Fi', 'Wi-Fi', 'Wi-Fi', 'WLAN'],
         ['El nombre de la red y la contraseña están en el chat de tu reserva de Airbnb.', 'Find the network name and password in your Airbnb booking messages.', 'Le nom du réseau et le mot de passe figurent dans la messagerie de votre réservation Airbnb.', 'Netzwerkname und Passwort findest du im Airbnb-Chat zu deiner Buchung.']],
-      ["📺",["Xuper TV","Xuper TV","Xuper TV","Xuper TV"],["Si tu habitación tiene Smart TV, encontrarás esta aplicación en el televisor. Puedes ver gratis más de 3,000 canales de distintos países, además de películas y series.","If your room has a smart TV, you’ll find this app on the TV. Watch more than 3,000 channels from different countries, plus movies and series, for free.","Si votre chambre dispose d’une télévision connectée, vous y trouverez cette application. Regardez gratuitement plus de 3 000 chaînes de différents pays, ainsi que des films et des séries.","Wenn dein Zimmer einen Smart-TV hat, findest du diese App auf dem Fernseher. Du kannst kostenlos über 3.000 Sender aus verschiedenen Ländern sowie Filme und Serien ansehen."]],
+      ["📺",["Xuper TV","Xuper TV","Xuper TV","Xuper TV"],["Si tu dormitorio tiene Smart TV, encontrarás esta aplicación en el televisor. Puedes ver gratis más de 3,000 canales de distintos países, además de películas y series.","If your room has a smart TV, you’ll find this app on the TV. Watch more than 3,000 channels from different countries, plus movies and series, for free.","Si votre chambre dispose d’une télévision connectée, vous y trouverez cette application. Regardez gratuitement plus de 3 000 chaînes de différents pays, ainsi que des films et des séries.","Wenn dein Zimmer einen Smart-TV hat, findest du diese App auf dem Fernseher. Du kannst kostenlos über 3.000 Sender aus verschiedenen Ländern sowie Filme und Serien ansehen."]],
       ['🔋', ['Electricidad e inversor', 'Backup power', 'Électricité de secours', 'Strom bei einem Netzausfall'],
         ["Si se corta la electricidad local, nuestro inversor mantiene el suministro básico y sigue habiendo agua caliente para la ducha. El aire acondicionado, la nevera, la lavadora y la piscina quedan fuera de ese suministro.", "During a local power outage, our inverter supplies basic power and hot water is still available for showers. The air conditioning, refrigerator, washing machine and pool do not run on this backup supply.", "En cas de coupure du réseau local, notre onduleur assure une alimentation de base et l’eau chaude reste disponible pour la douche. La climatisation, le réfrigérateur, le lave-linge et la piscine ne sont pas alimentés par ce système.", "Bei einem örtlichen Stromausfall sichert unser Wechselrichter die Grundversorgung. Zum Duschen gibt es weiterhin warmes Wasser. Klimaanlage, Kühlschrank, Waschmaschine und Pool werden nicht mit Ersatzstrom versorgt."]],
       ['🤝', ['Cuidado y limpieza', 'Keeping spaces clean', 'Propreté des lieux', 'Sauberkeit'],

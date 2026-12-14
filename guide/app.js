@@ -251,20 +251,22 @@ function showGuide() {
           'Follow us and post a new Story each time you stay. Tag us and save a screenshot of each Story showing the tag and date. Also save a screenshot showing you follow us.',
           'Suivez-nous et publiez une nouvelle story à chaque séjour. Identifiez-nous et gardez une capture de chaque story avec la mention et la date visibles. Gardez aussi une capture montrant que vous nous suivez.',
           'Folge uns und poste bei jedem Aufenthalt eine neue Story. Markiere uns und speichere von jeder Story einen Screenshot mit Datum und Markierung. Halte auch per Screenshot fest, dass du uns folgst.'],twice).append(insta);
-        const claim = step(['Elige tu dormitorio y solicita tu noche gratis','Choose your room and request your free night','Choisissez votre chambre et demandez votre nuit offerte','Wähle dein Zimmer und frage deine Gratisnacht an'],[
-          'Mira las fotos de nuestros dormitorios. Elige el que prefieras, selecciona tus fechas y pulsa «Solicitar por WhatsApp». Adjunta las capturas que se indican abajo.',
-          'View our room photos, choose your room and dates, then tap “Request via WhatsApp”. Attach the screenshots listed below.',
-          'Regardez les photos, choisissez votre chambre et vos dates, puis appuyez sur « Demander sur WhatsApp ». Joignez les captures indiquées ci-dessous.',
-          'Sieh dir unsere Zimmerfotos an, wähle Zimmer und Reisedaten und tippe auf „Per WhatsApp anfragen“. Füge die unten aufgeführten Screenshots hinzu.'],
+        const claim = step(['Prepara tu próxima visita','Plan your next visit','Préparez votre prochaine visite','Plane deinen nächsten Besuch'],[
+          'Tómate tu tiempo para elegir cuándo volver. Cuando tengas tus fechas, reúne las fotos y capturas de la lista, elige tu dormitorio y selecciona la llegada y la salida. Pulsa «Solicitar por WhatsApp» y adjunta las imágenes en el chat. Te confirmaremos la disponibilidad por ese medio.',
+          'Take your time choosing when to return. When you’re ready, gather the photos and screenshots below, choose your room and select your arrival and departure dates. Tap “Request via WhatsApp” and attach the images in the chat. We’ll confirm availability there.',
+          'Prenez le temps de choisir quand revenir. Rassemblez les photos et captures ci-dessous, puis choisissez votre chambre et vos dates d’arrivée et de départ. Appuyez sur « Demander sur WhatsApp » et joignez les images à votre message. Nous vous confirmerons la disponibilité dans la conversation.',
+          'Wähle in Ruhe, wann du wiederkommen möchtest. Stelle die unten aufgeführten Fotos und Screenshots zusammen und wähle dein Zimmer sowie An- und Abreisedatum. Tippe auf „Per WhatsApp anfragen“ und füge die Bilder im Chat hinzu. Dort bestätigen wir dir die Verfügbarkeit.'],
           ['Después de la segunda estancia','After your second stay','Après votre deuxième séjour','Nach dem zweiten Aufenthalt']);
-        const originals=node('p',t([
-          'Trae las dos tarjetas de bienvenida originales, con fecha y firma, y entrégalas en recepción al llegar. No envíes fotos de las tarjetas.',
-          'Bring both original, dated and signed welcome cards to reception when you arrive. Do not send photos of the cards.',
-          'Apportez vos deux cartes originales datées et signées à la réception à votre arrivée. N’envoyez pas de photos des cartes.',
-          'Gib beide Originalkarten mit Datum und Unterschrift bei der Ankunft an der Rezeption ab. Schicke keine Fotos der Karten.']),'reward-originals');
+        const originals=node('p','','reward-originals');
+        originals.append(node('strong',t(['Para el check-in','At check-in','À votre arrivée','Beim Check-in'])),node('br'),t([
+          'Trae las dos tarjetas de bienvenida originales, ambas con fecha y firma. Entrégalas al hacer el check-in de tu noche gratis.',
+          'Bring both original welcome cards, each dated and signed. Hand them in when you check in for your free night.',
+          'Apportez les deux cartes de bienvenue originales, datées et signées. Remettez-les lors de votre enregistrement pour la nuit offerte.',
+          'Bring beide Willkommenskarten im Original mit Datum und Unterschrift mit. Gib sie beim Check-in für deine Gratisnacht ab.']));
         const proofTitle=node('h4',t(['Envía por WhatsApp','Send via WhatsApp','À envoyer par WhatsApp','Per WhatsApp senden']));
         const proofs=node('ul','','reward-proofs');
         for (const line of [
+          ['2 fotos de las tarjetas de bienvenida (una de cada tarjeta, con fecha y firma visibles)','2 photos of your welcome cards (one per card, showing the date and signature)','2 photos des cartes de bienvenue (une par carte, avec la date et la signature visibles)','2 Fotos der Willkommenskarten (eines pro Karte mit sichtbarem Datum und sichtbarer Unterschrift)'],
           ['1 reseña de Airbnb (captura de pantalla)','1 Airbnb review (screenshot)','1 avis Airbnb (capture d’écran)','1 Airbnb-Bewertung (Screenshot)'],
           ['1 reseña de Google (captura de pantalla)','1 Google review (screenshot)','1 avis Google (capture d’écran)','1 Google-Bewertung (Screenshot)'],
           ['2 historias de Instagram con fecha y nuestra etiqueta (captura de pantalla de cada una)','2 Instagram Stories showing the date and our tag (one screenshot each)','2 stories Instagram avec la date et notre mention (une capture d’écran par story)','2 Instagram-Storys mit Datum und unserer Markierung (je ein Screenshot)'],
@@ -339,7 +341,7 @@ function showGuide() {
           window.open('https://wa.me/18497503039?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
         };
         form.append(gallery,label,select,arrival.field,departure.field,hint,error,wa);
-        claim.append(originals,proofTitle,proofs,form);
+        claim.append(proofTitle,proofs,form,originals);
         const extra=node('aside','','reward-extra');
         extra.append(node('h2',t(['¿Te quedas un poco más?','Want to stay a little longer?','Envie de prolonger votre séjour ?','Noch etwas länger bleiben?'])),node('p',t([
           'Añade una o dos noches seguidas a tu noche gratis. Cada descuento se aplica a la tarifa de esa noche. Solicítalo al confirmar tu reserva.',

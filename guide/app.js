@@ -184,63 +184,108 @@ function showGuide() {
     const list = node('div', '', 'frame item-list');
     switch (id) {
       case 'promo': {
-        const ig = link('@natureparadisejarabacoa', 'https://www.instagram.com/natureparadisejarabacoa/', 'button');
-        ig.target = '_blank';
-        ig.rel = 'noopener';
-        ig.style.overflowWrap = 'anywhere';
-        ig.style.maxWidth = '100%';
-        const trips = link(t(['Mis viajes en Airbnb','My Airbnb trips','Mes voyages sur Airbnb','Meine Reisen auf Airbnb']), 'https://www.airbnb.com/trips', 'button');
-        trips.target = '_blank';
-        trips.rel = 'noopener';
-        list.append(node('p', t([
-          'Para ganar tu noche gratis debes completar todos los pasos en cada una de tus dos estancias. Necesitas poder evaluar ambas reservas en Airbnb. Comparte tu experiencia real, sea cual sea tu calificación.',
-          'Complete all steps on each of your two stays to earn your free night. Both bookings must be eligible for review on Airbnb. Share your honest experience, whatever your rating.',
-          'Pour obtenir votre nuit offerte, suivez toutes les étapes à chacun des deux séjours. Vous devez pouvoir évaluer les deux réservations sur Airbnb. Donnez votre avis sincère, quelle que soit la note.',
-          'Erfülle bei beiden Aufenthalten alle Schritte für deine Gratisnacht. Beide Buchungen müssen auf Airbnb bewertbar sein. Schildere deine ehrliche Erfahrung, unabhängig von der Sternezahl.'
-        ]), 'host-note'));
-        list.append(
-          row(t(['1. Guarda tu tarjeta en cada visita','1. Keep your card each time','1. Gardez votre carte à chaque visite','1. Bewahre bei jedem Besuch deine Karte auf']),[t([
-            'En cada una de tus dos estancias, reserva al menos 2 noches pagadas. Recibirás una tarjeta Nature Paradise Passport por estancia. Guárdala con la fecha y la firma del anfitrión.',
-            'Book at least 2 paid nights on each of two separate stays. Keep the Nature Paradise Passport card your host dates and signs for you on each stay.',
-            'Réservez au moins 2 nuits payantes lors de chacun de vos deux séjours. Conservez la carte Nature Paradise Passport datée et signée par votre hôte à chaque séjour.',
-            'Buche für zwei getrennte Aufenthalte jeweils mindestens 2 bezahlte Nächte. Bewahre die Nature Paradise Passport-Karte auf, die du bei jedem Aufenthalt mit Datum und Unterschrift erhältst.'
-          ])]),
-          row(t(['2. Deja una reseña en Airbnb','2. Review your stay on Airbnb','2. Laissez un avis sur Airbnb','2. Bewerte deinen Aufenthalt auf Airbnb']),[t([
-            'Después de cada salida, abre la reserva en Airbnb y publica tu reseña.',
-            'After each checkout, open the booking in Airbnb and post your review.',
-            'Après chaque départ, ouvrez la réservation sur Airbnb et publiez votre avis.',
-            'Öffne nach jedem Check-out die Buchung auf Airbnb und veröffentliche deine Bewertung.'
-          ])],null,trips),
-          row(t(['3. Síguenos y etiquétanos en Instagram','3. Follow and tag us on Instagram','3. Suivez-nous et identifiez-nous sur Instagram','3. Folge uns und markiere uns auf Instagram']),[t([
-            'Síguenos en Instagram. En cada visita, publica una historia nueva de tu estancia y etiquétanos. Guarda las dos historias en tu archivo o haz capturas de pantalla.',
-            'Follow us on Instagram. On each visit, post a new Story about your stay and tag us. Save both Stories in your archive or take screenshots.',
-            'Suivez-nous sur Instagram. À chaque séjour, publiez une nouvelle story et identifiez-nous. Archivez les deux stories ou faites des captures d’écran.',
-            'Folge uns auf Instagram. Poste bei jedem Aufenthalt eine neue Story und markiere uns. Archiviere beide Storys oder speichere Screenshots.'
-          ])],null,ig),
-          row(t(['4. Elige tu habitación para la tercera visita','4. Choose your room for your third visit','4. Choisissez votre chambre pour votre troisième visite','4. Wähle dein Zimmer für den dritten Besuch']),[t([
-            'Escríbenos con la fecha y la habitación que prefieras. Presenta tus dos tarjetas originales y muéstranos las dos historias para canjear tu noche gratis. Si la habitación está ocupada, puedes elegir otra fecha.',
-            'Message us with your preferred date and room. Show us both original cards and both Stories to claim your free night. If your room is booked, you can choose another date.',
-            'Indiquez-nous la date et la chambre souhaitées. Présentez vos deux cartes originales et vos deux stories pour bénéficier de votre nuit offerte. Si la chambre est occupée, vous pouvez choisir une autre date.',
-            'Schreib uns deinen Wunschtermin und dein Wunschzimmer. Zeig uns beide Originalkarten und beide Storys für deine Gratisnacht. Falls dein Zimmer belegt ist, kannst du einen anderen Termin wählen.'
-          ])]),
-          row(t(['¿Te quedas una noche más?','One more night in the mountains?','Envie de rester une nuit de plus ?','Noch eine Nacht in den Bergen?']),[t([
-            'Al canjear tu noche gratis, puedes añadir una noche más a esa misma estancia con un 15 % de descuento. Pídela al confirmar tus fechas.',
-            'When you redeem your free night, you can add one more night to the same stay at 15% off. Ask us when you confirm your dates.',
-            'Lors de votre réservation, prolongez votre séjour d’une nuit en plus de la nuit offerte et bénéficiez de 15 % de réduction sur cette nuit supplémentaire.',
-            'Wenn du deine Gratisnacht einlöst, kannst du den Aufenthalt um eine weitere Nacht mit 15 % Rabatt verlängern. Frag uns bei der Terminbestätigung.'
-          ])]),
-          row(t(['Requisitos y condiciones','Requirements and terms','Conditions de participation','Teilnahmebedingungen']),[t([
-            'Las tarjetas son personales e intransferibles. Cada una dura 12 meses desde su emisión y ambas deben estar vigentes al canjearlas. La noche gratis se puede disfrutar de domingo a jueves, fuera de temporada alta y según disponibilidad. Confirma la fecha con nosotros antes de viajar.',
-            'Cards are personal and non-transferable. Each is valid for 12 months from issue and both must be valid at redemption. The free night is available Sunday through Thursday, outside peak season and subject to availability. Confirm your date with us before travelling.',
-            'Les cartes sont personnelles et non transférables. Chacune est valable 12 mois après son émission. Les deux doivent être valides au moment de l’échange. La nuit offerte est valable du dimanche au jeudi, hors haute saison et selon les disponibilités. Confirmez votre date avec nous avant de voyager.',
-            'Die Karten sind persönlich und nicht übertragbar. Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein. Die Gratisnacht gilt von Sonntag bis Donnerstag außerhalb der Hochsaison und je nach Verfügbarkeit. Lass dir den Termin vor der Reise bestätigen.'
-          ]),t([
-            'Nature Paradise Jarabacoa organiza esta promoción. Instagram no la patrocina, avala ni administra.',
-            'Nature Paradise Jarabacoa runs this offer. Instagram does not sponsor, endorse or administer it.',
-            'Nature Paradise Jarabacoa organise cette offre. Instagram ne la parraine pas, ne la soutient pas et ne la gère pas.',
-            'Nature Paradise Jarabacoa veranstaltet diese Aktion. Instagram sponsert, unterstützt oder verwaltet sie nicht.'
-          ])])
-        );
+        heading.className = 'frame reward-top';
+        list.className = 'frame reward-body';
+        const cover = node('div', '', 'reward-cover');
+        const badge = node('span', '★  Nature Paradise  ★', 'reward-label');
+        cover.append(badge, heading.querySelector('h1'), heading.querySelector('p'));
+        heading.append(cover);
+        const intro = node('div', '', 'reward-intro');
+        intro.append(node('h2',t(['Cómo ganar tu noche gratis','How to earn your free night','Comment obtenir votre nuit offerte','So bekommst du deine Gratisnacht'])),
+          node('p',t(['Completa estos cinco pasos. Necesitas dos estancias de al menos dos noches pagadas cada una.',
+          'Follow these five steps. You’ll need two stays of at least two paid nights each.',
+          'Suivez ces cinq étapes. Il vous faut deux séjours d’au moins deux nuits payantes chacun.',
+          'Folge diesen fünf Schritten. Du brauchst zwei Aufenthalte mit jeweils mindestens zwei bezahlten Nächten.'])));
+        const steps = node('ol','','reward-steps');
+        list.append(intro, steps);
+        const twice = ['Cada visita','Each stay','À chaque séjour','Bei jedem Aufenthalt'];
+        function step(title, detail, when) {
+          const card = node('li');
+          const num = node('span', String(steps.children.length+1),'reward-num');
+          num.setAttribute('aria-hidden','true');
+          card.append(num,node('span',t(when),'reward-when'),node('h3',t(title)),node('p',t(detail)));
+          steps.append(card);
+          return card;
+        }
+        step(['Guarda la tarjeta con tu nombre','Keep your personalized welcome card','Gardez la carte à votre nom','Bewahre die Karte mit deinem Namen auf'],[
+          'Recibirás una tarjeta de bienvenida de Nature Paradise Jarabacoa por estancia. Guarda las dos originales con tu nombre, la fecha y la firma de recepción.',
+          'You’ll receive one Nature Paradise Jarabacoa welcome card per stay. Keep both originals with your name, the date and a signature from reception.',
+          'À chaque séjour, vous recevrez une carte de bienvenue Nature Paradise Jarabacoa. Gardez les deux originaux portant votre nom, la date et la signature de la réception.',
+          'Pro Aufenthalt erhältst du eine Willkommenskarte von Nature Paradise Jarabacoa. Bewahre beide Originale mit deinem Namen, dem Datum und der Unterschrift der Rezeption auf.'],twice);
+        step(['Déjanos una reseña en Airbnb','Review your stay on Airbnb','Laissez un avis sur Airbnb','Bewerte uns auf Airbnb'],[
+          'Después de cada salida, abre tu reserva en Airbnb y publica tu reseña. Guarda una captura de cada reseña con la fecha visible.',
+          'After each checkout, open your Airbnb reservation and post your review. Save a screenshot of each review showing the date.',
+          'Après chaque départ, ouvrez votre réservation Airbnb et publiez votre avis. Gardez une capture de chaque avis avec la date visible.',
+          'Öffne nach jeder Abreise deine Airbnb-Buchung und veröffentliche deine Bewertung. Speichere jeweils einen Screenshot mit sichtbarem Datum.'],twice);
+        step(['Déjanos una reseña en Google','Leave a Google review','Laissez un avis sur Google','Bewerte uns auf Google'],[
+          'Solo necesitas hacerlo una vez. Guarda una captura de la reseña con la fecha visible.',
+          'You only need to do this once. Save a screenshot of your review with the date visible.',
+          'Un seul avis suffit. Gardez une capture de votre avis avec la date visible.',
+          'Eine Bewertung genügt. Speichere einen Screenshot deiner Bewertung mit sichtbarem Datum.'],
+          ['Una sola vez','Just once','Une seule fois','Nur einmal']);
+        const insta = link('@natureparadisejarabacoa','https://www.instagram.com/natureparadisejarabacoa/','reward-ig');
+        insta.target='_blank';
+        insta.rel='noopener';
+        step(['Síguenos y etiquétanos en Instagram','Follow and tag us on Instagram','Suivez-nous et identifiez-nous sur Instagram','Folge uns und markiere uns auf Instagram'],[
+          'Síguenos y publica una historia nueva en cada estancia. Etiquétanos y guarda una captura de cada historia con la fecha y la etiqueta visibles. Guarda también una captura que muestre que nos sigues.',
+          'Follow us and post a new Story each time you stay. Tag us and save a screenshot of each Story showing the tag and date. Also save a screenshot showing you follow us.',
+          'Suivez-nous et publiez une nouvelle story à chaque séjour. Identifiez-nous et gardez une capture de chaque story avec la mention et la date visibles. Gardez aussi une capture montrant que vous nous suivez.',
+          'Folge uns und poste bei jedem Aufenthalt eine neue Story. Markiere uns und speichere von jeder Story einen Screenshot mit Datum und Markierung. Halte auch per Screenshot fest, dass du uns folgst.'],twice).append(insta);
+        const claim = step(['Elige tu habitación y solicita tu noche gratis','Choose your room and request your free night','Choisissez votre chambre et demandez votre nuit offerte','Wähle dein Zimmer und frage deine Gratisnacht an'],[
+          'Elige aquí tu habitación. Abre WhatsApp, dinos qué fecha prefieres y adjunta las fotos y capturas de esta lista. Puedes ocultar datos personales que no sean necesarios.',
+          'Pick a room below. Open WhatsApp, tell us your preferred date and attach the photos and screenshots listed here. You can hide unrelated personal details.',
+          'Choisissez votre chambre ici. Ouvrez WhatsApp, indiquez la date souhaitée et joignez les photos et captures ci-dessous. Vous pouvez masquer les données personnelles inutiles.',
+          'Wähle hier dein Zimmer. Öffne WhatsApp, nenne uns deinen Wunschtermin und füge die folgenden Fotos und Screenshots an. Nicht benötigte persönliche Angaben kannst du ausblenden.'],
+          ['Después de la segunda estancia','After your second stay','Après le deuxième séjour','Nach dem zweiten Aufenthalt']);
+        const proofs=node('ul','','reward-proofs');
+        for (const line of [
+          ['2 tarjetas de bienvenida firmadas','2 signed welcome cards','2 cartes signées','2 unterschriebene Karten'],
+          ['2 reseñas de Airbnb y 1 de Google','2 Airbnb reviews and 1 Google review','2 avis Airbnb et 1 avis Google','2 Airbnb-Bewertungen und 1 Google-Bewertung'],
+          ['2 historias con fecha y etiqueta','2 dated Stories with our tag','2 stories datées avec notre mention','2 Storys mit Datum und Markierung'],
+          ['1 captura que muestre que nos sigues','1 screenshot showing you follow us','1 capture montrant que vous nous suivez','1 Screenshot, der zeigt, dass du uns folgst']
+        ]) proofs.append(node('li',t(line)));
+        const form=node('div','','reward-choose');
+        const select=node('select');
+        select.id='reward-room';
+        const label=node('label',t(['Habitación de tu elección','Your room of choice','Votre chambre préférée','Dein Wunschzimmer']));
+        label.htmlFor=select.id;
+        for (const name of ['', 'Sunset','Breeze','Fresca','Japonesa','Twins']) {
+          const option=node('option',name||t(['Elige una habitación','Choose a room','Choisir une chambre','Zimmer auswählen']));
+          option.value=name;
+          select.append(option);
+        }
+        const wa=link(t(['Solicitar por WhatsApp','Request via WhatsApp','Demander sur WhatsApp','Per WhatsApp anfragen']),'','reward-wa');
+        const icon=node('img');
+        icon.alt='';icon.src='./guide/whatsapp.svg';wa.prepend(icon);
+        wa.target='_blank';wa.rel='noopener';
+        function updateRoom(){
+          const message=t(['¡Hola! Quiero canjear mi noche gratis.','Hi! I’d like to redeem my free night.','Bonjour, je souhaite profiter de ma nuit offerte.','Hallo, ich möchte meine Gratisnacht einlösen.']);
+          const room=select.value ? ' '+t(['Habitación','Room','Chambre','Zimmer'])+': '+select.value+'.' : '';
+          wa.href='https://wa.me/18497503039?text='+encodeURIComponent(message+room+' '+t(['Fecha preferida','Preferred date','Date souhaitée','Wunschtermin'])+': ');
+        }
+        select.addEventListener('change',updateRoom);
+        updateRoom();
+        form.append(label,select,wa);
+        claim.append(proofs,form);
+        const extra=node('aside','','reward-extra');
+        const note=node('div');
+        note.append(node('h2',t(['¿Te quedas una noche más?','One more night in the mountains?','Une nuit de plus à Jarabacoa ?','Noch eine Nacht in den Bergen?'])),node('p',t([
+          'Al canjear tu noche gratis, añade una noche más a la misma estancia con un 15 % de descuento. Pídelo al confirmar tu reserva.',
+          'Add one more night to the same stay at 15% off when you redeem your free night. Ask us when you confirm your booking.',
+          'Ajoutez une nuit à votre nuit offerte avec 15 % de réduction sur la nuit supplémentaire. Demandez-la lors de la confirmation de votre réservation.',
+          'Verlängere deinen Aufenthalt um eine Nacht und spare 15 % auf diese zusätzliche Nacht. Frag uns bei der Buchungsbestätigung.'])));
+        extra.append(node('strong','−15 %'),note);
+        const terms=node('section','','reward-terms');
+        const bullets=node('ul');
+        for(const line of [
+          ['Las tarjetas son personales e intransferibles.','Cards are personal and non-transferable.','Les cartes sont personnelles et non transférables.','Die Karten sind persönlich und nicht übertragbar.'],
+          ['Cada tarjeta tiene una vigencia de 12 meses desde su emisión. Ambas deben estar vigentes al canjearlas.','Each card is valid for 12 months from issue. Both must be valid at redemption.','Chaque carte est valable 12 mois à compter de sa date d’émission. Les deux doivent être valides lors de l’échange.','Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein.'],
+          ['La noche gratis se disfruta de domingo a jueves, según disponibilidad.','Free nights are available Sunday through Thursday, subject to availability.','La nuit offerte est valable du dimanche au jeudi, selon les disponibilités.','Die Gratisnacht gilt von Sonntag bis Donnerstag, je nach Verfügbarkeit.'],
+          ['No se puede canjear en temporada alta (julio, agosto y diciembre).','Redemption excludes peak season (July, August and December).','La haute saison est exclue (juillet, août et décembre).','Die Hochsaison ist ausgeschlossen (Juli, August und Dezember).'],
+          ['Confirma la fecha y la habitación con nosotros antes de viajar.','Confirm your date and room with us before travelling.','Confirmez la date et la chambre avec nous avant de voyager.','Lass dir vor der Anreise Termin und Zimmer von uns bestätigen.']
+        ])bullets.append(node('li',t(line)));
+        terms.append(node('h2',t(['Requisitos y condiciones','Terms and conditions','Conditions de participation','Teilnahmebedingungen'])),bullets);
+        list.append(extra,terms);
         break;
       }
       case 'stay': {

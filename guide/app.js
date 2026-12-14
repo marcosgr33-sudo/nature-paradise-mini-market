@@ -47,10 +47,10 @@ const placePhotos = {
 
 const promoPage = ['promo',
   ['Volver tiene premio', 'A little thank-you for coming back', 'Votre fidélité récompensée', 'Wiederkommen lohnt sich'],
-  ['Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en el dormitorio que elijas.',
-   'Stay twice and enjoy a free night on your third visit in the room of your choice.',
-   'Après deux séjours, profitez d’une nuit offerte lors de votre troisième visite dans la chambre de votre choix.',
-   'Nach zwei Aufenthalten schenken wir dir bei deinem dritten Besuch eine Nacht im Zimmer deiner Wahl.']
+  ['En tu tercera visita, disfruta de una noche gratis para dos personas en el dormitorio que elijas.',
+   'On your third visit, enjoy a free night for two in the room of your choice.',
+   'Lors de votre troisième visite, profitez d’une nuit offerte pour deux dans la chambre de votre choix.',
+   'Bei deinem dritten Besuch schenken wir dir eine Nacht für zwei Personen im Zimmer deiner Wahl.']
 ];
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
@@ -225,10 +225,10 @@ function showGuide() {
           return card;
         }
         step(['Guarda la tarjeta con tu nombre','Keep your personalized welcome card','Gardez la carte à votre nom','Bewahre die Karte mit deinem Namen auf'],[
-          'Recibirás una tarjeta de bienvenida de Nature Paradise Jarabacoa por estancia. Guarda las dos originales con tu nombre, la fecha y la firma de recepción.',
-          'You’ll receive one Nature Paradise Jarabacoa welcome card per stay. Keep both originals with your name, the date and a signature from reception.',
-          'À chaque séjour, vous recevrez une carte de bienvenue Nature Paradise Jarabacoa. Gardez les deux originaux portant votre nom, la date et la signature de la réception.',
-          'Pro Aufenthalt erhältst du eine Willkommenskarte von Nature Paradise Jarabacoa. Bewahre beide Originale mit deinem Namen, dem Datum und der Unterschrift der Rezeption auf.'],twice);
+          'En cada estancia recibirás una tarjeta de bienvenida de Nature Paradise Jarabacoa con tu nombre, la fecha y la firma del anfitrión. Conserva ambas tarjetas originales.',
+          'You’ll receive one Nature Paradise Jarabacoa welcome card per stay. Keep both originals with your name, the date and your host’s signature.',
+          'À chaque séjour, vous recevrez une carte de bienvenue Nature Paradise Jarabacoa. Gardez les deux originaux portant votre nom, la date et la signature de votre hôte.',
+          'Pro Aufenthalt erhältst du eine Willkommenskarte von Nature Paradise Jarabacoa. Bewahre beide Originale mit deinem Namen, dem Datum und der Unterschrift deines Gastgebers auf.'],twice);
         const once = ['Una sola vez','Just once','Une seule fois','Nur einmal'];
         step(['Déjanos una reseña en Airbnb','Review your stay on Airbnb','Laissez un avis sur Airbnb','Bewerte uns auf Airbnb'],[
           'Después de la salida, abre tu reserva en Airbnb y publica una reseña. Guarda una captura de pantalla con la fecha visible.',
@@ -283,7 +283,7 @@ function showGuide() {
           option.value=name;
           select.append(option);
         }
-        const gallery = link(t(['Ver fotos de los dormitorios','View room photos','Voir les photos des chambres','Zimmerfotos ansehen'])+' →',route('stay')+'&from=promo#habitaciones','reward-rooms');
+        const gallery = link(t(['Ver fotografías de los dormitorios disponibles','View photos of available rooms','Voir les photos des chambres disponibles','Fotos der verfügbaren Zimmer ansehen'])+' →',route('stay')+'&from=promo#habitaciones','reward-rooms');
         form.id='canje';
         const dateField=(id,labels)=>{
           const field=node('label',t(labels),'reward-date');
@@ -332,12 +332,12 @@ function showGuide() {
           if(!form.reportValidity())return;
           const fmt=new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
           const message=[
-            t(['¡Hola! Quisiera solicitar mi noche gratis en Nature Paradise Jarabacoa.','Hello! I’d like to request my free night at Nature Paradise Jarabacoa.','Bonjour, je souhaite demander ma nuit offerte à Nature Paradise Jarabacoa.','Hallo, ich möchte meine Gratisnacht bei Nature Paradise Jarabacoa anfragen.']),
+            t(['¡Hola! Quisiera solicitar mi noche gratis para dos personas en Nature Paradise Jarabacoa.','Hello! I’d like to request my free night for two at Nature Paradise Jarabacoa.','Bonjour, je souhaite demander ma nuit offerte pour deux à Nature Paradise Jarabacoa.','Hallo, ich möchte meine Gratisnacht für zwei Personen bei Nature Paradise Jarabacoa anfragen.']),
             t(['Dormitorio','Room','Chambre','Zimmer'])+': '+select.value,
             t(['Llegada','Arrival','Arrivée','Anreise'])+': '+fmt.format(start.valueAsDate),
             t(['Salida','Departure','Départ','Abreise'])+': '+fmt.format(end.valueAsDate),
             t(['¿Me confirman la disponibilidad?','Could you confirm availability?','Pouvez-vous confirmer la disponibilité ?','Ist das Zimmer verfügbar?'])
-          ].join('\\n');
+          ].join('\n');
           window.open('https://wa.me/18497503039?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
         };
         form.append(gallery,label,select,arrival.field,departure.field,hint,error,wa);
@@ -366,6 +366,7 @@ function showGuide() {
         const terms=node('section','','reward-terms');
         const bullets=node('ul');
         for(const line of [
+          ['El premio incluye una noche de alojamiento para dos personas en un mismo dormitorio.','The reward includes one night for two guests sharing one room.','Le séjour offert comprend une nuit pour deux personnes dans une même chambre.','Die Prämie umfasst eine Übernachtung für zwei Personen in einem gemeinsamen Zimmer.'],
           ['Las tarjetas son personales e intransferibles.','Cards are personal and non-transferable.','Les cartes sont personnelles et non transférables.','Die Karten sind persönlich und nicht übertragbar.'],
           ['Cada tarjeta tiene una vigencia de 12 meses desde su emisión. Ambas deben estar vigentes al canjearlas.','Each card is valid for 12 months from issue. Both must be valid at redemption.','Chaque carte est valable 12 mois à compter de sa date d’émission. Les deux doivent être valides lors de l’échange.','Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein.'],
           ['La noche gratis se disfruta de domingo a viernes, según disponibilidad.','Free nights are available Sunday through Friday, subject to availability.','La nuit offerte est valable du dimanche au vendredi, selon les disponibilités.','Die Gratisnacht gilt von Sonntag bis Freitag, je nach Verfügbarkeit.'],
@@ -613,10 +614,10 @@ function showGuide() {
       node('span', t(['Programa de fidelidad','Guest rewards','Programme de fidélité','Treueprogramm']), 'pass-label'),
       node('strong', t(promoPage[1]), 'pass-title'),
       node('span', t([
-        'Alójate dos veces, al menos dos noches cada vez, y disfruta de una noche gratis en tu tercera visita.',
-        'Stay at least two nights on each of two visits and enjoy a free night on your third.',
-        'Après deux séjours d’au moins deux nuits chacun, profitez d’une nuit offerte à votre troisième visite.',
-        'Bleib zweimal für jeweils mindestens zwei Nächte. Beim dritten Besuch schenken wir dir eine Nacht.'
+        'Tras dos estancias de al menos dos noches cada una, disfruta de una noche gratis para dos en tu tercera visita.',
+        'Stay at least two nights on each of two visits and enjoy a free night for two on your third.',
+        'Après deux séjours d’au moins deux nuits chacun, profitez d’une nuit offerte pour deux à votre troisième visite.',
+        'Bleib zweimal für jeweils mindestens zwei Nächte. Beim dritten Besuch schenken wir dir eine Nacht für zwei.'
       ]), 'pass-detail')
     );
     const action = node('span', t(['Cómo participar','How to join','Comment participer','So geht’s']), 'pass-action');
@@ -630,6 +631,13 @@ function showGuide() {
   social.target='_blank';
   social.rel='noopener';
   bottom.append(footer.querySelector(':scope > span'),social);
+  if (promo) {
+    bottom.classList.add('reward-footer');
+    const place=reviewLink(language);
+    place.textContent=t(['Nature Paradise Jarabacoa en Google Maps','Nature Paradise Jarabacoa on Google Maps','Nature Paradise Jarabacoa sur Google Maps','Nature Paradise Jarabacoa auf Google Maps']);
+    place.className='reward-location';
+    bottom.insertBefore(place,social);
+  }
   footer.append(bottom);
   for(const el of document.querySelectorAll('#guide a[href]')){
     const host=el.hostname;

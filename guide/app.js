@@ -450,7 +450,7 @@ function showGuide() {
           figure.append(caption);
           const photos = node('div', '', file === 'shared' ? '' : 'private-photos');
           sizes.forEach(([w,h], i) => {
-            const suffix = file === 'shared' ? '' : i ? '-bath' : '-room';
+            const suffix = file === 'shared' ? '' : i ? '-bath' : file === 'sunset' ? '-room-ac' : '-room';
             const label = i ? t(['Baño privado','Private bathroom','Salle de bain privée','Privatbad']) : t(['Dormitorio','Bedroom','Chambre','Schlafzimmer']);
             const image = node('img');
             image.src = './guide/' + file + suffix + '.webp';
@@ -681,4 +681,3 @@ function showGuide() {
   if (['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());
 }
-

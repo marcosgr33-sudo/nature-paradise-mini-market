@@ -593,18 +593,6 @@ function showGuide() {
     }
     content.append(heading,list);
   }
-  if (!section) {
-    const invitation = node('div');
-    const review = reviewLink(language);
-    review.className = 'button';
-    invitation.append(node('p', t([
-      '¿Cómo fue tu estadía en Nature Paradise? Califícanos y cuéntanos tu experiencia.',
-      'How was your stay at Nature Paradise? Leave a rating and tell us about your experience.',
-      'Comment s’est passé votre séjour à Nature Paradise ? Donnez-nous une note et partagez votre expérience.',
-      'Wie war dein Aufenthalt im Nature Paradise? Gib uns eine Bewertung und erzähl von deinen Erfahrungen.'
-    ])), review);
-    document.querySelector('#guide footer').append(invitation);
-  }
   if (!promo) {
     const offer = link('', route('promo'), 'return-pass');
     const seal = node('span', '★', 'pass-star');
@@ -623,7 +611,29 @@ function showGuide() {
     const action = node('span', t(['Cómo participar','How to join','Comment participer','So geht’s']), 'pass-action');
     action.append(node('span','→'));
     offer.append(seal, message, action);
-    document.querySelector('#guide footer').prepend(offer);
+    const foot = document.querySelector('#guide footer');
+    if (!section) {
+      const panel = node('div','','home-rewards');
+      const help = node('div','','card-help');
+      const prompt = node('p',t([
+        '¿Pagaste dos noches o más y no recibiste tu tarjeta de fidelidad?',
+        'Paid for two nights or more and didn’t receive your loyalty card?',
+        'Vous avez payé au moins deux nuits et vous n’avez pas reçu votre carte de fidélité ?',
+        'Du hast mindestens zwei Nächte bezahlt und deine Treuekarte nicht erhalten?'
+      ]));
+      const requestText = '¡Hola! Mi estancia es de dos noches o más y no recibí mi tarjeta del programa de fidelidad. ¿Podrían entregármela, por favor?';
+      const request = link(t(['Solicítala aquí','Request it here','Demandez-la ici','Hier anfordern']),
+        'https://wa.me/18497503039?text='+encodeURIComponent(requestText),'card-request');
+      request.target='_blank';
+      request.rel='noopener';
+      const icon=node('img');
+      icon.src='./guide/whatsapp.svg';
+      icon.alt='WhatsApp';
+      request.prepend(icon);
+      help.append(prompt,request);
+      panel.append(offer,help);
+      foot.prepend(panel);
+    } else foot.prepend(offer);
   }
   const footer=document.querySelector('#guide footer');
   const bottom=node('div','','guide-bottom');
@@ -631,7 +641,12 @@ function showGuide() {
   social.target='_blank';
   social.rel='noopener';
   bottom.append(footer.querySelector(':scope > span'),social);
-  if (promo) {
+  if (!section) {
+    bottom.classList.add('reward-footer');
+    const review = reviewLink(language);
+    review.className = 'button home-review';
+    bottom.insertBefore(review, social);
+  } else if (promo) {
     bottom.classList.add('reward-footer');
     const place=reviewLink(language);
     place.textContent=t(['Nature Paradise Jarabacoa en Google Maps','Nature Paradise Jarabacoa on Google Maps','Nature Paradise Jarabacoa sur Google Maps','Nature Paradise Jarabacoa auf Google Maps']);

@@ -441,7 +441,7 @@ function showGuide() {
         if(params.get('from')==='promo') options.append(backToClaim());
         for (const [file, name, sizes] of [
           ['shared', 'A · Twins / B · Japonesa / C · Fresca', [[1024,1536]]],
-          ['sunset', 'Sunset', [[1448,1086],[1086,1448]]],
+          ['sunset', 'Sunset', [[1448,1086],[1086,1448],[1536,1024]]],
           ['breeze', 'Breeze', [[1078,823],[1099,1638]]]
         ]) {
           const figure = node('figure', '', 'room-photo');
@@ -450,8 +450,8 @@ function showGuide() {
           figure.append(caption);
           const photos = node('div', '', file === 'shared' ? '' : 'private-photos');
           sizes.forEach(([w,h], i) => {
-            const suffix = file === 'shared' ? '' : i ? '-bath' : file === 'sunset' ? '-room-ac' : '-room';
-            const label = i ? t(['Baño privado','Private bathroom','Salle de bain privée','Privatbad']) : t(['Dormitorio','Bedroom','Chambre','Schlafzimmer']);
+            const suffix = file === 'shared' ? '' : [file === 'sunset' ? '-room-ac' : '-room', '-bath', '-balcony'][i];
+            const label = i === 2 ? t(['Vista desde el balcón','View from the balcony','Vue depuis le balcon','Blick vom Balkon']) : i ? t(['Baño privado','Private bathroom','Salle de bain privée','Privatbad']) : t(['Dormitorio','Bedroom','Chambre','Schlafzimmer']);
             const image = node('img');
             image.src = './guide/' + file + suffix + '.webp';
             image.alt = file === 'shared' ? name : name + ' · ' + label;

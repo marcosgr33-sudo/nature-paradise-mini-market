@@ -353,4 +353,5 @@ h3{font-size:1.18rem}
 .private-photos { display:grid; grid-template-columns: 1.85fr 1fr; gap:.4rem; }
 .private-photos a { display:block; padding:0; min-width:0; }
 .private-photos a img { height:100%; object-fit:cover; }
-
+.private-photos a:nth-child(3) { grid-column:1 / -1; }
+.private-photos a:nth-child(3) img { height:auto; }

@@ -463,6 +463,11 @@ function showGuide() {
               const full = node('a');
               full.href = image.src;
               full.append(image);
+              if (suffix === '-balcony-blue') {
+                full.classList.add('balcony-preview');
+                full.setAttribute('aria-label', image.alt);
+                full.append(node('span', label));
+              }
               photos.append(full);
             }
           });

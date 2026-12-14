@@ -212,18 +212,21 @@ function showGuide() {
           'You’ll receive one Nature Paradise Jarabacoa welcome card per stay. Keep both originals with your name, the date and a signature from reception.',
           'À chaque séjour, vous recevrez une carte de bienvenue Nature Paradise Jarabacoa. Gardez les deux originaux portant votre nom, la date et la signature de la réception.',
           'Pro Aufenthalt erhältst du eine Willkommenskarte von Nature Paradise Jarabacoa. Bewahre beide Originale mit deinem Namen, dem Datum und der Unterschrift der Rezeption auf.'],twice);
+        const once = ['Una sola vez','Just once','Une seule fois','Nur einmal'];
         step(['Déjanos una reseña en Airbnb','Review your stay on Airbnb','Laissez un avis sur Airbnb','Bewerte uns auf Airbnb'],[
-          'Después de cada salida, abre tu reserva en Airbnb y publica tu reseña. Guarda una captura de cada reseña con la fecha visible.',
-          'After each checkout, open your Airbnb reservation and post your review. Save a screenshot of each review showing the date.',
-          'Après chaque départ, ouvrez votre réservation Airbnb et publiez votre avis. Gardez une capture de chaque avis avec la date visible.',
-          'Öffne nach jeder Abreise deine Airbnb-Buchung und veröffentliche deine Bewertung. Speichere jeweils einen Screenshot mit sichtbarem Datum.'],twice);
+          'Después de la salida, abre tu reserva en Airbnb y publica una reseña. Guarda una captura de pantalla con la fecha visible.',
+          'After checkout, open your Airbnb booking and post one review. Save a screenshot showing the date.',
+          'Après votre départ, ouvrez votre réservation Airbnb et publiez un avis. Gardez une capture d’écran avec la date visible.',
+          'Öffne nach der Abreise deine Airbnb-Buchung und schreibe eine Bewertung. Speichere einen Screenshot mit sichtbarem Datum.'],once);
+        const maps = reviewLink(language);
+        maps.textContent = 'Nature Paradise Jarabacoa';
+        maps.className = 'reward-social';
         step(['Déjanos una reseña en Google','Leave a Google review','Laissez un avis sur Google','Bewerte uns auf Google'],[
-          'Solo necesitas hacerlo una vez. Guarda una captura de la reseña con la fecha visible.',
+          'Solo necesitas hacerlo una vez. Guarda una captura de pantalla de la reseña con la fecha visible.',
           'You only need to do this once. Save a screenshot of your review with the date visible.',
-          'Un seul avis suffit. Gardez une capture de votre avis avec la date visible.',
-          'Eine Bewertung genügt. Speichere einen Screenshot deiner Bewertung mit sichtbarem Datum.'],
-          ['Una sola vez','Just once','Une seule fois','Nur einmal']);
-        const insta = link('@natureparadisejarabacoa','https://www.instagram.com/natureparadisejarabacoa/','reward-ig');
+          'Un seul avis suffit. Gardez une capture d’écran de votre avis avec la date visible.',
+          'Eine Bewertung genügt. Speichere einen Screenshot deiner Bewertung mit sichtbarem Datum.'],once).append(maps);
+        const insta = link('@natureparadisejarabacoa','https://www.instagram.com/natureparadisejarabacoa/','reward-social');
         insta.target='_blank';
         insta.rel='noopener';
         step(['Síguenos y etiquétanos en Instagram','Follow and tag us on Instagram','Suivez-nous et identifiez-nous sur Instagram','Folge uns und markiere uns auf Instagram'],[
@@ -239,10 +242,11 @@ function showGuide() {
           ['Después de la segunda estancia','After your second stay','Après le deuxième séjour','Nach dem zweiten Aufenthalt']);
         const proofs=node('ul','','reward-proofs');
         for (const line of [
-          ['2 tarjetas de bienvenida firmadas','2 signed welcome cards','2 cartes signées','2 unterschriebene Karten'],
-          ['2 reseñas de Airbnb y 1 de Google','2 Airbnb reviews and 1 Google review','2 avis Airbnb et 1 avis Google','2 Airbnb-Bewertungen und 1 Google-Bewertung'],
-          ['2 historias con fecha y etiqueta','2 dated Stories with our tag','2 stories datées avec notre mention','2 Storys mit Datum und Markierung'],
-          ['1 captura que muestre que nos sigues','1 screenshot showing you follow us','1 capture montrant que vous nous suivez','1 Screenshot, der zeigt, dass du uns folgst']
+          ['2 tarjetas de bienvenida firmadas (fotos)','2 signed welcome cards (photos)','2 cartes signées (photos)','2 unterschriebene Karten (Fotos)'],
+          ['1 reseña de Airbnb (captura de pantalla)','1 Airbnb review (screenshot)','1 avis Airbnb (capture d’écran)','1 Airbnb-Bewertung (Screenshot)'],
+          ['1 reseña de Google (captura de pantalla)','1 Google review (screenshot)','1 avis Google (capture d’écran)','1 Google-Bewertung (Screenshot)'],
+          ['2 historias de Instagram con fecha y nuestra etiqueta (captura de pantalla de cada una)','2 Instagram Stories showing the date and our tag (one screenshot each)','2 stories Instagram avec la date et notre mention (une capture d’écran par story)','2 Instagram-Storys mit Datum und unserer Markierung (je ein Screenshot)'],
+          ['1 captura de pantalla que muestre que nos sigues en Instagram','1 screenshot showing you follow us on Instagram','1 capture d’écran montrant que vous nous suivez sur Instagram','1 Screenshot, der zeigt, dass du uns auf Instagram folgst']
         ]) proofs.append(node('li',t(line)));
         const form=node('div','','reward-choose');
         const select=node('select');
@@ -265,22 +269,37 @@ function showGuide() {
         }
         select.addEventListener('change',updateRoom);
         updateRoom();
-        form.append(label,select,wa);
+        form.id='canje';
+        const gallery = link(t(['Ver fotos de las habitaciones','View room photos','Voir les photos des chambres','Zimmerfotos ansehen'])+' →',route('stay')+'&from=promo#habitaciones','reward-rooms');
+        form.append(label,gallery,select,wa);
         claim.append(proofs,form);
         const extra=node('aside','','reward-extra');
-        const note=node('div');
-        note.append(node('h2',t(['¿Te quedas una noche más?','One more night in the mountains?','Une nuit de plus à Jarabacoa ?','Noch eine Nacht in den Bergen?'])),node('p',t([
-          'Al canjear tu noche gratis, añade una noche más a la misma estancia con un 15 % de descuento. Pídelo al confirmar tu reserva.',
-          'Add one more night to the same stay at 15% off when you redeem your free night. Ask us when you confirm your booking.',
-          'Ajoutez une nuit à votre nuit offerte avec 15 % de réduction sur la nuit supplémentaire. Demandez-la lors de la confirmation de votre réservation.',
-          'Verlängere deinen Aufenthalt um eine Nacht und spare 15 % auf diese zusätzliche Nacht. Frag uns bei der Buchungsbestätigung.'])));
-        extra.append(node('strong','−15 %'),note);
+        extra.append(node('h2',t(['¿Te quedas un poco más?','Want to stay a little longer?','Envie de prolonger votre séjour ?','Noch etwas länger bleiben?'])),node('p',t([
+          'Añade una o dos noches seguidas a tu noche gratis. Cada descuento se aplica a la tarifa de esa noche. Solicítalo al confirmar tu reserva.',
+          'Add one or two consecutive nights after your free night. Each discount applies to that night’s rate. Ask when confirming your booking.',
+          'Ajoutez une ou deux nuits consécutives après votre nuit offerte. Chaque remise s’applique au tarif de la nuit correspondante. Demandez-la à la confirmation.',
+          'Verlängere deinen Aufenthalt direkt nach der Gratisnacht um eine oder zwei Nächte. Jeder Rabatt gilt für den jeweiligen Übernachtungspreis. Frag bei der Buchungsbestätigung danach.'])));
+        const rates=node('div','','night-rates');
+        for (const [title,rate] of [
+          [['Noche de canje','Reward night','Nuit de récompense','Prämiennacht'],t(['Gratis','Free','Offerte','Gratis'])],
+          [['1.ª noche adicional','1st extra night','1re nuit en plus','1. Zusatznacht'],'−15 %'],
+          [['2.ª noche adicional','2nd extra night','2e nuit en plus','2. Zusatznacht'],'−10 %']
+        ]) {
+          const tile=node('div');
+          tile.append(node('span',t(title)),node('strong',rate));
+          rates.append(tile);
+        }
+        extra.append(rates,node('p',t([
+          'Por ejemplo, si canjeas el jueves, ahorras un 15 % el viernes y un 10 % el sábado.',
+          'For example, redeem on Thursday and save 15% on Friday and 10% on Saturday.',
+          'Par exemple, si le jeudi est offert, économisez 15 % le vendredi et 10 % le samedi.',
+          'Beispiel: Ist Donnerstag deine Gratisnacht, sparst du am Freitag 15 % und am Samstag 10 %.'])));
         const terms=node('section','','reward-terms');
         const bullets=node('ul');
         for(const line of [
           ['Las tarjetas son personales e intransferibles.','Cards are personal and non-transferable.','Les cartes sont personnelles et non transférables.','Die Karten sind persönlich und nicht übertragbar.'],
           ['Cada tarjeta tiene una vigencia de 12 meses desde su emisión. Ambas deben estar vigentes al canjearlas.','Each card is valid for 12 months from issue. Both must be valid at redemption.','Chaque carte est valable 12 mois à compter de sa date d’émission. Les deux doivent être valides lors de l’échange.','Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein.'],
-          ['La noche gratis se disfruta de domingo a jueves, según disponibilidad.','Free nights are available Sunday through Thursday, subject to availability.','La nuit offerte est valable du dimanche au jeudi, selon les disponibilités.','Die Gratisnacht gilt von Sonntag bis Donnerstag, je nach Verfügbarkeit.'],
+          ['La noche gratis se disfruta de domingo a viernes, según disponibilidad.','Free nights are available Sunday through Friday, subject to availability.','La nuit offerte est valable du dimanche au vendredi, selon les disponibilités.','Die Gratisnacht gilt von Sonntag bis Freitag, je nach Verfügbarkeit.'],
           ['No se puede canjear en temporada alta (julio, agosto y diciembre).','Redemption excludes peak season (July, August and December).','La haute saison est exclue (juillet, août et décembre).','Die Hochsaison ist ausgeschlossen (Juli, August und Dezember).'],
           ['Confirma la fecha y la habitación con nosotros antes de viajar.','Confirm your date and room with us before travelling.','Confirmez la date et la chambre avec nous avant de voyager.','Lass dir vor der Anreise Termin und Zimmer von uns bestätigen.']
         ])bullets.append(node('li',t(line)));
@@ -345,7 +364,12 @@ function showGuide() {
         const bookingNote = node('p');
         bookingNote.append(node('strong', t(roomGuide.privateBath.note)));
         options.append(bookingNote);
-        for (const [file, name] of [['shared', 'A · B · C'], ['sunset', 'Sunset'], ['fresas', 'Fresas']]) {
+        const galleryTitle=node('h4',t(['Nuestras habitaciones','Our rooms','Nos chambres','Unsere Zimmer']));
+        galleryTitle.id='habitaciones';
+        options.append(galleryTitle);
+        const backToClaim = () => link('← '+t(['Volver y elegir habitación','Back to room selection','Retour au choix de la chambre','Zurück zur Zimmerwahl']),route('promo')+'#canje','room-return');
+        if(params.get('from')==='promo') options.append(backToClaim());
+        for (const [file, name] of [['shared', 'A · Twins / B · Japonesa / C · Fresca'], ['sunset', 'Sunset'], ['fresas', 'Breeze']]) {
           const figure = node('figure', '', 'room-photo');
           const image = node('img');
           image.src = './guide/' + file + '.webp';
@@ -358,6 +382,7 @@ function showGuide() {
           figure.append(caption, image);
           options.append(figure);
         }
+        if(params.get('from')==='promo') options.append(backToClaim());
         room.append(options);
         addStop(room, 'dormitorio-y-bano');
         for (const [name, paragraphs, imageFile, shop, activities = []] of stay) {
@@ -530,7 +555,20 @@ function showGuide() {
     offer.append(seal, message, action);
     document.querySelector('#guide footer').prepend(offer);
   }
+  const footer=document.querySelector('#guide footer');
+  const bottom=node('div','','guide-bottom');
+  const social=link('@natureparadisejarabacoa','https://www.instagram.com/natureparadisejarabacoa/','guide-social');
+  social.target='_blank';
+  social.rel='noopener';
+  bottom.append(footer.querySelector(':scope > span'),social);
+  footer.append(bottom);
+  for(const el of document.querySelectorAll('#guide a[href]')){
+    const host=el.hostname;
+    if(host==='www.instagram.com') el.classList.add('brand-ig');
+    if(host==='maps.app.goo.gl'||host==='maps.google.com'||(host==='www.google.com'&&el.pathname.startsWith('/maps'))) el.classList.add('brand-map');
+  }
   get('entry').hidden = true;
   get('guide').hidden = false;
+  if (['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());
 }

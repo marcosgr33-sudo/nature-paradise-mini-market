@@ -338,3 +338,14 @@ h3{font-size:1.18rem}
 .reward-footer .guide-social{margin:0;font-size:.9rem}
 .reward-footer .reward-location{max-width:100%;text-wrap:balance}
 }
+
+.home-rewards{flex:0 0 100%;min-width:0;isolation:isolate;border-radius:20px;background:#103c32;box-shadow:0 6px 16px #173f3012;margin-bottom:.65rem}
+.home-rewards .return-pass{margin:0;border-radius:20px 20px 0 0;box-shadow:none}
+.home-rewards .return-pass::after{border-bottom:0;border-radius:14px 14px 0 0;bottom:0}
+.home-rewards .return-pass:focus-visible{outline-offset:-5px}
+.card-help{display:flex;align-items:center;justify-content:center;gap:1rem 1.5rem;margin:0 7px 7px;padding:1rem 1.3rem;color:#fff9ec;border:1px solid #f3d58e55;border-radius:0 0 14px 14px;background:#0c352e;font-size:.98rem}
+.card-request{flex:none;text-decoration:none;gap:.5rem;padding:.5rem 1rem;border-radius:2rem;color:#fff;background:#146448;border:1px solid #8fc9a9}
+.card-request img{width:21px;height:21px}
+.card-request:hover{background:#1a7755}
+.home-review{font-size:.9rem;text-align:center}
+@media(max-width:800px){.card-help{flex-direction:column;text-align:center;gap:.75rem;padding:1rem}.card-help p{max-width:40ch}}

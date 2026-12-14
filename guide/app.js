@@ -1,7 +1,7 @@
 import {tourCard, tourIntro} from './tours.js?v=whatsapp-es';
 import {reviewLink} from './review.js';
-import * as roomGuide from './room.js?v=xuper-tv';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=portada-clara';
+import * as roomGuide from './room.js?v=dormitorios';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=dormitorios';
 import {renderTransport} from './transport.js?v=whatsapp-es';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -47,7 +47,7 @@ const placePhotos = {
 
 const promoPage = ['promo',
   ['Volver tiene premio', 'A little thank-you for coming back', 'Votre fidélité récompensée', 'Wiederkommen lohnt sich'],
-  ['Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en la habitación que elijas.',
+  ['Hospédate dos veces y disfruta de una noche gratis en tu tercera visita, en el dormitorio que elijas.',
    'Stay twice and enjoy a free night on your third visit in the room of your choice.',
    'Après deux séjours, profitez d’une nuit offerte lors de votre troisième visite dans la chambre de votre choix.',
    'Nach zwei Aufenthalten schenken wir dir bei deinem dritten Besuch eine Nacht im Zimmer deiner Wahl.']
@@ -189,6 +189,23 @@ function showGuide() {
         const cover = node('div', '', 'reward-cover');
         const badge = node('span', '★  Nature Paradise  ★', 'reward-label');
         cover.append(badge, heading.querySelector('h1'), heading.querySelector('p'));
+        const copyBlock=node('div');
+        copyBlock.append(...cover.children);
+        const preview=node('button','','passport-preview');
+        preview.type='button';
+        const back=node('img');
+        back.src='./guide/passport-reverso.svg';
+        back.alt=t(['Reverso de la tarjeta Nature Paradise','Back of the Nature Paradise card','Verso de la carte Nature Paradise','Rückseite der Nature Paradise Karte']);
+        const zoom=t(['Ampliar tarjeta','Enlarge card','Agrandir la carte','Karte vergrößern']);
+        preview.append(back,node('span',zoom+' ↗'));
+        const dialog=node('dialog','','passport-large');
+        dialog.setAttribute('aria-label',back.alt);
+        const close=node('button',t(['Cerrar','Close','Fermer','Schließen'])+' ×');
+        dialog.append(back.cloneNode(),close);
+        close.onclick=()=>dialog.close();
+        dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+        preview.onclick=()=>dialog.showModal();
+        cover.append(copyBlock,preview,dialog);
         heading.append(cover);
         const intro = node('div', '', 'reward-intro');
         intro.append(node('h2',t(['Cómo ganar tu noche gratis','How to earn your free night','Comment obtenir votre nuit offerte','So bekommst du deine Gratisnacht'])),
@@ -234,45 +251,95 @@ function showGuide() {
           'Follow us and post a new Story each time you stay. Tag us and save a screenshot of each Story showing the tag and date. Also save a screenshot showing you follow us.',
           'Suivez-nous et publiez une nouvelle story à chaque séjour. Identifiez-nous et gardez une capture de chaque story avec la mention et la date visibles. Gardez aussi une capture montrant que vous nous suivez.',
           'Folge uns und poste bei jedem Aufenthalt eine neue Story. Markiere uns und speichere von jeder Story einen Screenshot mit Datum und Markierung. Halte auch per Screenshot fest, dass du uns folgst.'],twice).append(insta);
-        const claim = step(['Elige tu habitación y solicita tu noche gratis','Choose your room and request your free night','Choisissez votre chambre et demandez votre nuit offerte','Wähle dein Zimmer und frage deine Gratisnacht an'],[
-          'Elige aquí tu habitación. Abre WhatsApp, dinos qué fecha prefieres y adjunta las fotos y capturas de esta lista. Puedes ocultar datos personales que no sean necesarios.',
-          'Pick a room below. Open WhatsApp, tell us your preferred date and attach the photos and screenshots listed here. You can hide unrelated personal details.',
-          'Choisissez votre chambre ici. Ouvrez WhatsApp, indiquez la date souhaitée et joignez les photos et captures ci-dessous. Vous pouvez masquer les données personnelles inutiles.',
-          'Wähle hier dein Zimmer. Öffne WhatsApp, nenne uns deinen Wunschtermin und füge die folgenden Fotos und Screenshots an. Nicht benötigte persönliche Angaben kannst du ausblenden.'],
-          ['Después de la segunda estancia','After your second stay','Après le deuxième séjour','Nach dem zweiten Aufenthalt']);
+        const claim = step(['Elige tu dormitorio y solicita tu noche gratis','Choose your room and request your free night','Choisissez votre chambre et demandez votre nuit offerte','Wähle dein Zimmer und frage deine Gratisnacht an'],[
+          'Mira las fotos de nuestros dormitorios. Elige el que prefieras, selecciona tus fechas y pulsa «Solicitar por WhatsApp». Adjunta las capturas que se indican abajo.',
+          'View our room photos, choose your room and dates, then tap “Request via WhatsApp”. Attach the screenshots listed below.',
+          'Regardez les photos, choisissez votre chambre et vos dates, puis appuyez sur « Demander sur WhatsApp ». Joignez les captures indiquées ci-dessous.',
+          'Sieh dir unsere Zimmerfotos an, wähle Zimmer und Reisedaten und tippe auf „Per WhatsApp anfragen“. Füge die unten aufgeführten Screenshots hinzu.'],
+          ['Después de la segunda estancia','After your second stay','Après votre deuxième séjour','Nach dem zweiten Aufenthalt']);
+        const originals=node('p',t([
+          'Trae las dos tarjetas de bienvenida originales, con fecha y firma, y entrégalas en recepción al llegar. No envíes fotos de las tarjetas.',
+          'Bring both original, dated and signed welcome cards to reception when you arrive. Do not send photos of the cards.',
+          'Apportez vos deux cartes originales datées et signées à la réception à votre arrivée. N’envoyez pas de photos des cartes.',
+          'Gib beide Originalkarten mit Datum und Unterschrift bei der Ankunft an der Rezeption ab. Schicke keine Fotos der Karten.']),'reward-originals');
+        const proofTitle=node('h4',t(['Envía por WhatsApp','Send via WhatsApp','À envoyer par WhatsApp','Per WhatsApp senden']));
         const proofs=node('ul','','reward-proofs');
         for (const line of [
-          ['2 tarjetas de bienvenida firmadas (fotos)','2 signed welcome cards (photos)','2 cartes signées (photos)','2 unterschriebene Karten (Fotos)'],
           ['1 reseña de Airbnb (captura de pantalla)','1 Airbnb review (screenshot)','1 avis Airbnb (capture d’écran)','1 Airbnb-Bewertung (Screenshot)'],
           ['1 reseña de Google (captura de pantalla)','1 Google review (screenshot)','1 avis Google (capture d’écran)','1 Google-Bewertung (Screenshot)'],
           ['2 historias de Instagram con fecha y nuestra etiqueta (captura de pantalla de cada una)','2 Instagram Stories showing the date and our tag (one screenshot each)','2 stories Instagram avec la date et notre mention (une capture d’écran par story)','2 Instagram-Storys mit Datum und unserer Markierung (je ein Screenshot)'],
           ['1 captura de pantalla que muestre que nos sigues en Instagram','1 screenshot showing you follow us on Instagram','1 capture d’écran montrant que vous nous suivez sur Instagram','1 Screenshot, der zeigt, dass du uns auf Instagram folgst']
         ]) proofs.append(node('li',t(line)));
-        const form=node('div','','reward-choose');
+        const form=node('form','','reward-choose');
         const select=node('select');
+        select.required=true;
         select.id='reward-room';
-        const label=node('label',t(['Habitación de tu elección','Your room of choice','Votre chambre préférée','Dein Wunschzimmer']));
+        const label=node('label',t(['Dormitorio de tu elección','Your room of choice','Votre chambre préférée','Dein Wunschzimmer']));
         label.htmlFor=select.id;
         for (const name of ['', 'Sunset','Breeze','Fresca','Japonesa','Twins']) {
-          const option=node('option',name||t(['Elige una habitación','Choose a room','Choisir une chambre','Zimmer auswählen']));
+          const option=node('option',name||t(['Elige un dormitorio','Choose a room','Choisir une chambre','Zimmer auswählen']));
           option.value=name;
           select.append(option);
         }
-        const wa=link(t(['Solicitar por WhatsApp','Request via WhatsApp','Demander sur WhatsApp','Per WhatsApp anfragen']),'','reward-wa');
+        const gallery = link(t(['Ver fotos de los dormitorios','View room photos','Voir les photos des chambres','Zimmerfotos ansehen'])+' →',route('stay')+'&from=promo#habitaciones','reward-rooms');
+        form.id='canje';
+        const dateField=(id,labels)=>{
+          const field=node('label',t(labels),'reward-date');
+          const input=node('input');
+          input.id=id;
+          input.type='date';
+          input.required=true;
+          field.append(input);
+          return {field,input};
+        };
+        const arrival=dateField('reward-in',['Llegada · noche gratis','Arrival · free night','Arrivée · nuit offerte','Anreise · Gratisnacht']);
+        const departure=dateField('reward-out',['Salida','Departure','Départ','Abreise']);
+        const start=arrival.input, end=departure.input;
+        const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+        const hint=node('small',t(['Llegada de domingo a viernes, excepto julio, agosto y diciembre. Sujeto a confirmación.','Arrive Sunday to Friday, excluding July, August and December. Subject to confirmation.','Arrivée du dimanche au vendredi, sauf en juillet, août et décembre. Sous réserve de confirmation.','Anreise Sonntag bis Freitag, außer im Juli, August und Dezember. Vorbehaltlich Bestätigung.']));
+        const error=node('div','','reward-error');
+        error.setAttribute('role','alert');
+        const wa=node('button',t(['Solicitar por WhatsApp','Request via WhatsApp','Demander sur WhatsApp','Per WhatsApp anfragen']),'reward-wa');
+        wa.type='submit';
         const icon=node('img');
         icon.alt='';icon.src='./guide/whatsapp.svg';wa.prepend(icon);
-        wa.target='_blank';wa.rel='noopener';
-        function updateRoom(){
-          const message=t(['¡Hola! Quiero canjear mi noche gratis.','Hi! I’d like to redeem my free night.','Bonjour, je souhaite profiter de ma nuit offerte.','Hallo, ich möchte meine Gratisnacht einlösen.']);
-          const room=select.value ? ' '+t(['Habitación','Room','Chambre','Zimmer'])+': '+select.value+'.' : '';
-          wa.href='https://wa.me/18497503039?text='+encodeURIComponent(message+room+' '+t(['Fecha preferida','Preferred date','Date souhaitée','Wunschtermin'])+': ');
+        const day=86400000;
+        start.min=today();
+        let autoEnd='';
+        function checkDates(){
+          start.min=today();
+          const d=start.valueAsDate;
+          let message='';
+          if(d){
+            end.min=new Date(+d+day).toISOString().slice(0,10);
+            if((!end.value && document.activeElement!==end)||end.value===autoEnd && autoEnd){end.value=end.min;autoEnd=end.min;}
+            if(start.value<start.min||d.getUTCDay()===6||[6,7,11].includes(d.getUTCMonth())){
+              message=t(['Elige una llegada de domingo a viernes, desde hoy, fuera de julio, agosto y diciembre.','Choose an arrival from today onward, Sunday to Friday, outside July, August and December.','Choisissez une arrivée à partir d’aujourd’hui, du dimanche au vendredi, hors juillet, août et décembre.','Wähle einen Anreisetag ab heute von Sonntag bis Freitag, außer im Juli, August und Dezember.']);
+            }else if(end.value && end.value<=start.value){
+              message=t(['La salida debe ser posterior a la llegada.','Departure must be after arrival.','Le départ doit être après l’arrivée.','Die Abreise muss nach der Anreise liegen.']);
+            }
+          }else end.removeAttribute('min');
+          error.textContent=message;
+          start.setCustomValidity(message && (!end.value || end.value>start.value) ? message : '');
         }
-        select.addEventListener('change',updateRoom);
-        updateRoom();
-        form.id='canje';
-        const gallery = link(t(['Ver fotos de las habitaciones','View room photos','Voir les photos des chambres','Zimmerfotos ansehen'])+' →',route('stay')+'&from=promo#habitaciones','reward-rooms');
-        form.append(label,gallery,select,wa);
-        claim.append(proofs,form);
+        start.addEventListener('change',checkDates);
+        end.addEventListener('change',()=>{autoEnd='';checkDates()});
+        form.onsubmit=e=>{
+          e.preventDefault();
+          checkDates();
+          if(!form.reportValidity())return;
+          const fmt=new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+          const message=[
+            t(['¡Hola! Quisiera solicitar mi noche gratis en Nature Paradise Jarabacoa.','Hello! I’d like to request my free night at Nature Paradise Jarabacoa.','Bonjour, je souhaite demander ma nuit offerte à Nature Paradise Jarabacoa.','Hallo, ich möchte meine Gratisnacht bei Nature Paradise Jarabacoa anfragen.']),
+            t(['Dormitorio','Room','Chambre','Zimmer'])+': '+select.value,
+            t(['Llegada','Arrival','Arrivée','Anreise'])+': '+fmt.format(start.valueAsDate),
+            t(['Salida','Departure','Départ','Abreise'])+': '+fmt.format(end.valueAsDate),
+            t(['¿Me confirman la disponibilidad?','Could you confirm availability?','Pouvez-vous confirmer la disponibilité ?','Ist das Zimmer verfügbar?'])
+          ].join('\\n');
+          window.open('https://wa.me/18497503039?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+        };
+        form.append(gallery,label,select,arrival.field,departure.field,hint,error,wa);
+        claim.append(originals,proofTitle,proofs,form);
         const extra=node('aside','','reward-extra');
         extra.append(node('h2',t(['¿Te quedas un poco más?','Want to stay a little longer?','Envie de prolonger votre séjour ?','Noch etwas länger bleiben?'])),node('p',t([
           'Añade una o dos noches seguidas a tu noche gratis. Cada descuento se aplica a la tarifa de esa noche. Solicítalo al confirmar tu reserva.',
@@ -301,7 +368,7 @@ function showGuide() {
           ['Cada tarjeta tiene una vigencia de 12 meses desde su emisión. Ambas deben estar vigentes al canjearlas.','Each card is valid for 12 months from issue. Both must be valid at redemption.','Chaque carte est valable 12 mois à compter de sa date d’émission. Les deux doivent être valides lors de l’échange.','Jede Karte gilt ab Ausstellung 12 Monate. Beide müssen bei der Einlösung gültig sein.'],
           ['La noche gratis se disfruta de domingo a viernes, según disponibilidad.','Free nights are available Sunday through Friday, subject to availability.','La nuit offerte est valable du dimanche au vendredi, selon les disponibilités.','Die Gratisnacht gilt von Sonntag bis Freitag, je nach Verfügbarkeit.'],
           ['No se puede canjear en temporada alta (julio, agosto y diciembre).','Redemption excludes peak season (July, August and December).','La haute saison est exclue (juillet, août et décembre).','Die Hochsaison ist ausgeschlossen (Juli, August und Dezember).'],
-          ['Confirma la fecha y la habitación con nosotros antes de viajar.','Confirm your date and room with us before travelling.','Confirmez la date et la chambre avec nous avant de voyager.','Lass dir vor der Anreise Termin und Zimmer von uns bestätigen.']
+          ['Confirma la fecha y el dormitorio con nosotros antes de viajar.','Confirm your date and room with us before travelling.','Confirmez la date et la chambre avec nous avant de voyager.','Lass dir vor der Anreise Termin und Zimmer von uns bestätigen.']
         ])bullets.append(node('li',t(line)));
         terms.append(node('h2',t(['Requisitos y condiciones','Terms and conditions','Conditions de participation','Teilnahmebedingungen'])),bullets);
         list.append(extra,terms);
@@ -364,10 +431,10 @@ function showGuide() {
         const bookingNote = node('p');
         bookingNote.append(node('strong', t(roomGuide.privateBath.note)));
         options.append(bookingNote);
-        const galleryTitle=node('h4',t(['Nuestras habitaciones','Our rooms','Nos chambres','Unsere Zimmer']));
+        const galleryTitle=node('h4',t(['Nuestros dormitorios','Our rooms','Nos chambres','Unsere Zimmer']));
         galleryTitle.id='habitaciones';
         options.append(galleryTitle);
-        const backToClaim = () => link('← '+t(['Volver y elegir habitación','Back to room selection','Retour au choix de la chambre','Zurück zur Zimmerwahl']),route('promo')+'#canje','room-return');
+        const backToClaim = () => link('← '+t(['Volver y elegir dormitorio','Back to room selection','Retour au choix de la chambre','Zurück zur Zimmerwahl']),route('promo')+'#canje','room-return');
         if(params.get('from')==='promo') options.append(backToClaim());
         for (const [file, name] of [['shared', 'A · Twins / B · Japonesa / C · Fresca'], ['sunset', 'Sunset'], ['fresas', 'Breeze']]) {
           const figure = node('figure', '', 'room-photo');

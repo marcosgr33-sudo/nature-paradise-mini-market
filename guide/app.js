@@ -54,12 +54,15 @@ const promoPage = ['promo',
 ];
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
+const rooms = params.get('section') === 'stay' && location.hash === '#habitaciones';
 const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
 else if (promo) {
   document.querySelector('.entry-name').textContent = '★ Nature Paradise';
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
+} else if (rooms) {
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
 }
 
 function showGuide() {
@@ -126,6 +129,7 @@ function showGuide() {
   document.title = (section ? t(section[1]) + ' | ' : '') + t(copy.title) + ' | Jarabacoa';
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
+  else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
   for (const [id,title] of [[null,copy.home],...sections]) {
@@ -475,6 +479,10 @@ function showGuide() {
           options.append(figure);
         }
         if(params.get('from')==='promo') options.append(backToClaim());
+        const roomContact = link(t(['Contáctanos por WhatsApp','Contact us on WhatsApp','Contactez-nous sur WhatsApp','Kontaktiere uns per WhatsApp']), 'https://wa.me/18497503039?text='+encodeURIComponent(t(['¡Hola! Me gustaría conocer más sobre sus dormitorios privados.','Hello! I would like to learn more about your private rooms.','Bonjour ! Je souhaite en savoir plus sur vos chambres privées.','Hallo! Ich möchte mehr über eure privaten Zimmer erfahren.'])), 'button');
+        roomContact.target = '_blank';
+        roomContact.rel = 'noopener noreferrer';
+        options.append(roomContact);
         room.append(options);
         addStop(room, 'dormitorio-y-bano');
         for (const [name, paragraphs, imageFile, shop, activities = []] of stay) {

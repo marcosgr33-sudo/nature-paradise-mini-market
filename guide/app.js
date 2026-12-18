@@ -533,7 +533,7 @@ function showGuide() {
             ['Selecciona tu dormitorio actual.','Select your current room.','Sélectionnez votre chambre actuelle.','Wähle dein aktuelles Zimmer.'],
             ['Selecciona el dormitorio que prefieres.','Select your preferred room.','Sélectionnez la chambre souhaitée.','Wähle dein Wunschzimmer.'],
             ['Selecciona las fechas.','Select your dates.','Sélectionnez les dates.','Wähle die gewünschten Daten.'],
-            ['Pulsa «Enviar mensaje por WhatsApp».','Tap “Send message via WhatsApp”.','Appuyez sur « Envoyer un message sur WhatsApp ».','Tippe auf „Nachricht per WhatsApp senden“.']
+            ['Consulta la disponibilidad y el costo del cambio por WhatsApp.','Ask about availability and the cost of changing rooms via WhatsApp.','Demandez la disponibilité et le coût du changement sur WhatsApp.','Frage per WhatsApp nach Verfügbarkeit und den Kosten des Zimmerwechsels.']
           ]) steps.append(node('li',t(step)));
           request.append(steps,node('p',t(['Te confirmaremos por WhatsApp la disponibilidad y cualquier diferencia de precio.','We’ll confirm availability and any price difference via WhatsApp.','Nous vous confirmerons la disponibilité et toute différence de prix sur WhatsApp.','Wir bestätigen die Verfügbarkeit und einen möglichen Preisunterschied per WhatsApp.'])));
 
@@ -585,7 +585,7 @@ function showGuide() {
           arrival.input.min=today();
           const error=node('p','','room-change-error');error.setAttribute('role','alert');
           const notice=node('small',t(['La solicitud no confirma una reserva ni un cambio de dormitorio.','This request does not confirm a booking or room change.','Cette demande ne confirme ni une réservation ni un changement de chambre.','Diese Anfrage bestätigt weder eine Buchung noch einen Zimmerwechsel.']));
-          const submit=node('button',t(['Enviar mensaje por WhatsApp','Send message via WhatsApp','Envoyer un message sur WhatsApp','Nachricht per WhatsApp senden']),'room-change-submit');
+          const submit=node('button',t(['Consultar disponibilidad y costo del cambio','Check availability & room change cost','Consulter la disponibilité et le coût du changement','Verfügbarkeit und Wechselkosten anfragen']),'room-change-submit');
           submit.type='submit';
           const waIcon=node('img');waIcon.src='./guide/whatsapp.svg';waIcon.alt='';submit.prepend(waIcon);
           function check(){

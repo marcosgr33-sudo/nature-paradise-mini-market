@@ -605,13 +605,14 @@ function showGuide() {
             if(!form.reportValidity())return;
             const fmt=new Intl.DateTimeFormat('es-DO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
             const msg=[
-              '¡Hola, Nature Paradise Jarabacoa! Me gustaría solicitar un cambio de dormitorio.',
-              'Dormitorio actual: '+current.select.value,
-              'Dormitorio solicitado: '+desired.select.value,
-              'Entrada al nuevo dormitorio: '+fmt.format(arrival.input.valueAsDate),
-              'Salida: '+fmt.format(departure.input.valueAsDate),
-              '¿Podrían confirmarme si está disponible y cuál sería el costo o diferencia de precio del cambio? Muchas gracias.'
-            ].join('\n');
+              '¡Hola, Nature Paradise Jarabacoa!',
+              'Me gustaría solicitar un cambio de dormitorio.',
+              '*Dormitorio actual:* '+current.select.value,
+              '*Dormitorio solicitado:* '+desired.select.value,
+              '*Fechas del cambio:*\nEntrada al nuevo dormitorio: '+fmt.format(arrival.input.valueAsDate)+'\nSalida: '+fmt.format(departure.input.valueAsDate),
+              '¿Podrían confirmarme si está disponible y cuál sería la diferencia de precio por el cambio?',
+              'Muchas gracias.'
+            ].join('\n\n');
             window.open('https://wa.me/18497503039?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
           });
           form.append(current.field,desired.field,arrival.field,departure.field,error,submit,notice);

@@ -527,14 +527,23 @@ function showGuide() {
         else {
           const request = node('section','','room-change');
           request.id='cambio-dormitorio';
-          request.append(node('h5',t(['¿Te gustaría cambiar de dormitorio?','Would you like to change rooms?','Vous souhaitez changer de chambre ?','Möchtest du das Zimmer wechseln?'])),node('p',t(['Selecciona tu dormitorio actual, el que prefieres y las fechas. Te confirmaremos por WhatsApp la disponibilidad y cualquier diferencia de precio.','Select your current room, preferred room and dates. We’ll confirm availability and any price difference via WhatsApp.','Sélectionnez votre chambre actuelle, la chambre souhaitée et les dates. Nous confirmerons la disponibilité et toute différence de prix sur WhatsApp.','Wähle dein aktuelles Zimmer, dein Wunschzimmer und die Daten. Wir bestätigen die Verfügbarkeit und einen möglichen Preisunterschied per WhatsApp.'])));
+          request.append(node('h5',t(['¿Te gustaría cambiar de dormitorio?','Would you like to change rooms?','Vous souhaitez changer de chambre ?','Möchtest du das Zimmer wechseln?'])));
+          const steps=node('ol','','room-change-steps');
+          for(const step of [
+            ['Selecciona tu dormitorio actual.','Select your current room.','Sélectionnez votre chambre actuelle.','Wähle dein aktuelles Zimmer.'],
+            ['Selecciona el dormitorio que prefieres.','Select your preferred room.','Sélectionnez la chambre souhaitée.','Wähle dein Wunschzimmer.'],
+            ['Selecciona las fechas.','Select your dates.','Sélectionnez les dates.','Wähle die gewünschten Daten.'],
+            ['Pulsa «Enviar mensaje por WhatsApp».','Tap “Send message via WhatsApp”.','Appuyez sur « Envoyer un message sur WhatsApp ».','Tippe auf „Nachricht per WhatsApp senden“.']
+          ]) steps.append(node('li',t(step)));
+          request.append(steps,node('p',t(['Te confirmaremos por WhatsApp la disponibilidad y cualquier diferencia de precio.','We’ll confirm availability and any price difference via WhatsApp.','Nous vous confirmerons la disponibilité et toute différence de prix sur WhatsApp.','Wir bestätigen die Verfügbarkeit und einen möglichen Preisunterschied per WhatsApp.'])));
+
           const form=node('form','','room-change-form');
           const roomGroups=[
             [t(['Piso y baño compartidos','Shared floor and bathroom','Étage et salle de bain partagés','Gemeinschaftsetage und -bad']),[
               ['Twins','Twins '+t(['(dos camas)','(two beds)','(deux lits)','(zwei Betten)'])],
               ['Japonesa','Japonesa'],['Fresca','Fresca '+t(['(aire acondicionado)','(air conditioning)','(climatisation)','(Klimaanlage)'])]]],
             [t(['Entrada y baño privados','Private entrance and bathroom','Entrée et salle de bain privées','Privater Eingang und privates Bad']),[
-              ['Sunset','Sunset'],['Breeze','Breeze'],['Señorita','Señorita · '+t(['próximamente','coming soon','bientôt disponible','demnächst verfügbar'])]]]
+              ['Sunset','Sunset'],['Breeze','Breeze']]]
           ];
           function roomSelect(id,label) {
             const field=node('label',t(label),'room-change-field');
@@ -552,9 +561,19 @@ function showGuide() {
             return {field,select};
           }
           function dateSelect(id,label){
-            const field=node('label',t(label),'room-change-field');
+            const field=node('label',t(label),'room-change-field room-change-date');
+            const shell=node('span','','room-date-shell is-empty');
+            const prompt=node('span',t(['Seleccionar fecha','Select date','Sélectionner une date','Datum auswählen']),'room-date-prompt');
+            prompt.setAttribute('aria-hidden','true');
             const input=node('input');input.type='date';input.id=id;input.name=id;input.required=true;
-            field.htmlFor=id;field.append(input);
+            field.htmlFor=id;
+            const sync=()=>shell.classList.toggle('is-empty',!input.value);
+            input.addEventListener('input',sync);
+            input.addEventListener('change',sync);
+            input.addEventListener('click',()=>{if(typeof input.showPicker==='function'){try{input.showPicker();}catch{ /* native picker remains available */ }}});
+            window.addEventListener('pageshow',sync);
+            shell.append(input,prompt);field.append(shell);
+            sync();
             return {field,input};
           }
           const current=roomSelect('change-current',['¿En qué dormitorio te alojas?','Which room are you staying in?','Dans quelle chambre séjournez-vous ?','In welchem Zimmer wohnst du?']);
@@ -565,8 +584,8 @@ function showGuide() {
           const nextDay=value=>new Date(Date.parse(value+'T00:00:00Z')+86400000).toISOString().slice(0,10);
           arrival.input.min=today();
           const error=node('p','','room-change-error');error.setAttribute('role','alert');
-          const notice=node('small',t(['Esta solicitud no confirma el cambio ni realiza una reserva. Señorita todavía está en preparación.','This request does not confirm a room change or make a reservation. Señorita is still in preparation.','Cette demande ne confirme pas un changement ni une réservation. Señorita est encore en préparation.','Diese Anfrage bestätigt keinen Zimmerwechsel und keine Buchung. Señorita ist noch in Vorbereitung.']));
-          const submit=node('button',t(['Consultar disponibilidad y costo por WhatsApp','Ask about availability & price via WhatsApp','Demander la disponibilité et le tarif sur WhatsApp','Verfügbarkeit und Preis per WhatsApp anfragen']),'room-change-submit');
+          const notice=node('small',t(['La solicitud no confirma una reserva ni un cambio de dormitorio.','This request does not confirm a booking or room change.','Cette demande ne confirme ni une réservation ni un changement de chambre.','Diese Anfrage bestätigt weder eine Buchung noch einen Zimmerwechsel.']));
+          const submit=node('button',t(['Enviar mensaje por WhatsApp','Send message via WhatsApp','Envoyer un message sur WhatsApp','Nachricht per WhatsApp senden']),'room-change-submit');
           submit.type='submit';
           const waIcon=node('img');waIcon.src='./guide/whatsapp.svg';waIcon.alt='';submit.prepend(waIcon);
           function check(){

@@ -403,3 +403,21 @@ h3{font-size:1.18rem}
 .room-change-submit img{width:24px;height:24px;flex:none;filter:brightness(.25)}
 .room-change-form small{grid-column:1/-1;color:#d5e4d7;font-size:.82rem;line-height:1.4}
 @media(max-width:380px){.room-options{padding:.8rem}.room-change-form{grid-template-columns:1fr}.room-amenities{grid-template-columns:1fr}}
+
+/* Room change: clear, full-width date controls, including mobile Safari. */
+.room-change-steps{margin:.9rem 0 .75rem;padding-left:1.6rem;color:#fff;font-size:.95rem;line-height:1.5;display:grid;gap:.4rem}
+.room-change-steps li{padding-left:.2rem}
+.room-change-steps li::marker{font-weight:800;color:#f3d18a}
+.room-change-form{grid-template-columns:minmax(0,1fr)}
+.room-change-form>*{grid-column:1/-1;min-width:0}
+.room-date-shell{position:relative;display:block;min-width:0;width:100%;background:#fffef8;border:1px solid #cfddcf;border-radius:9px;box-sizing:border-box;overflow:hidden}
+.room-date-shell input[type=date]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:50px;margin:0;border:0;border-radius:0;padding:.65rem .75rem;background:transparent;appearance:none;-webkit-appearance:none;color:#17382c;text-align:left;font-size:16px;line-height:1.45}
+.room-date-shell input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.45em}
+.room-date-shell:focus-within{outline:3px solid #e7ca81;outline-offset:2px}
+.room-date-shell input:focus{outline:0}
+.room-date-prompt{display:none;position:absolute;inset:0;align-items:center;justify-content:space-between;gap:.6rem;padding:0 .75rem;color:#17382c;font-size:16px;font-weight:650;pointer-events:none}
+.room-date-prompt::after{content:"";display:block;flex:none;width:16px;height:15px;border:1.8px solid currentColor;border-radius:3px;background:linear-gradient(currentColor,currentColor) 0 4px/100% 1.5px no-repeat}
+.room-date-shell.is-empty input[type=date]{opacity:0}
+.room-date-shell.is-empty .room-date-prompt{display:flex}
+
+.room-date-shell input[type=date]{cursor:pointer}

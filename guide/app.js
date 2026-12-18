@@ -438,53 +438,170 @@ function showGuide() {
         const bookingNote = node('p');
         bookingNote.append(node('strong', t(roomGuide.privateBath.note)));
         options.append(bookingNote);
-        const galleryTitle=node('h4',t(['Nuestros dormitorios','Our rooms','Nos chambres','Unsere Zimmer']));
-        galleryTitle.id='habitaciones';
+        const galleryTitle = node('h4', t(['Nuestros dormitorios','Our rooms','Nos chambres','Unsere Zimmer']), 'room-gallery-title');
+        galleryTitle.id = 'habitaciones';
         options.append(galleryTitle);
+        const fromReward = params.get('from') === 'promo';
         const backToClaim = () => link('← '+t(['Volver y elegir dormitorio','Back to room selection','Retour au choix de la chambre','Zurück zur Zimmerwahl']),route('promo')+'#canje','room-return');
-        if(params.get('from')==='promo') options.append(backToClaim());
-        for (const [file, name, sizes] of [
-          ['shared', 'A · Twins / B · Japonesa / C · Fresca', [[1024,1536]]],
-          ['sunset', 'Sunset', [[1448,1086],[1086,1448],[1448,1086]]],
-          ['breeze', 'Breeze', [[1078,823],[1099,1638]]]
+        if (fromReward) options.append(backToClaim());
+
+        const sharedTitle = t(['Dormitorios con baño compartido','Rooms with a shared bathroom','Chambres avec salle de bain partagée','Zimmer mit Gemeinschaftsbad']);
+        const privateTitle = t(['Dormitorios con más privacidad','Rooms with more privacy','Chambres avec plus d’intimité','Zimmer mit mehr Privatsphäre']);
+        const sharedGroup = node('section','','room-gallery-group');
+        const privateGroup = node('section','','room-gallery-group room-gallery-premium');
+        sharedGroup.append(node('h5',sharedTitle));
+        privateGroup.append(node('h5',privateTitle));
+        const amenities = node('ul','','room-amenities');
+        for (const [symbol, label] of [
+          ['🚪',['Entrada privada','Private entrance','Entrée privée','Privater Eingang']],
+          ['🚿',['Baño privado','Private bathroom','Salle de bain privée','Privates Bad']],
+          ['❄️',['Aire acondicionado','Air conditioning','Climatisation','Klimaanlage']],
+          ['📺',['Televisión inteligente','Smart TV','Smart TV','Smart-TV']]
         ]) {
-          const figure = node('figure', '', 'room-photo');
+          const li = node('li');
+          const marker = node('span',symbol);
+          marker.setAttribute('aria-hidden','true');
+          li.append(marker,node('span',t(label)));
+          amenities.append(li);
+        }
+        privateGroup.append(amenities);
+        const zoom = node('dialog','','room-photo-dialog');
+        zoom.setAttribute('aria-label',t(['Fotografía ampliada','Enlarged photo','Photo agrandie','Vergrößertes Foto']));
+        const zoomClose = node('button','×','room-photo-close');
+        zoomClose.type='button';
+        zoomClose.setAttribute('aria-label',t(['Cerrar fotografía','Close photo','Fermer la photo','Foto schließen']));
+        const zoomImage = node('img');
+        const zoomCaption = node('p');
+        zoom.append(zoomClose,zoomImage,zoomCaption);
+        zoomClose.addEventListener('click',()=>zoom.close());
+        zoom.addEventListener('click',event=>{if(event.target===zoom) zoom.close();});
+        zoom.addEventListener('close',()=>{zoomImage.removeAttribute('src');});
+        for (const [file, name, sizes] of [
+          ['shared','A · Twins / B · Japonesa / C · Fresca',[[1024,1536]]],
+          ['sunset','Sunset',[[1448,1086],[1086,1448],[1448,1086]]],
+          ['breeze','Breeze',[[1078,823],[1099,1638]]]
+        ]) {
+          const figure = node('figure','','room-photo');
           const caption = node('figcaption');
-          caption.append(node('strong', name), node('br'), t(file === 'shared' ? roomGuide.sharedCaption : roomGuide.privateCaption));
+          caption.append(node('strong',name));
+          if (file==='shared') caption.append(node('br'),t(roomGuide.sharedCaption));
           figure.append(caption);
-          const photos = node('div', '', file === 'shared' ? '' : 'private-photos');
-          sizes.forEach(([w,h], i) => {
-            const suffix = file === 'shared' ? '' : [file === 'sunset' ? '-room-ac' : '-room', '-bath', '-balcony-blue'][i];
-            const label = i === 2 ? t(['Vista desde el balcón','View from the balcony','Vue depuis le balcon','Blick vom Balkon']) : i ? t(['Baño privado','Private bathroom','Salle de bain privée','Privatbad']) : t(['Dormitorio','Bedroom','Chambre','Schlafzimmer']);
+          const photos = node('div','',file==='shared'?'room-shared-photo':'private-photos');
+          sizes.forEach(([w,h],i)=>{
+            const suffix = file==='shared'?'':[file==='sunset'?'-room-ac':'-room','-bath','-balcony-blue'][i];
+            const label = file==='shared'?sharedTitle:i===2?t(['Vista desde el balcón','View from the balcony','Vue depuis le balcon','Blick vom Balkon']):i?t(['Baño privado','Private bathroom','Salle de bain privée','Privates Bad']):t(['Dormitorio','Bedroom','Chambre','Zimmer']);
             const image = node('img');
-            image.src = './guide/' + file + suffix + '.webp';
-            image.alt = file === 'shared' ? name : name + ' · ' + label;
-            image.width = w;
-            image.height = h;
-            image.loading = 'lazy';
-            if (file === 'shared') photos.append(image);
-            else {
-              const full = node('a');
-              full.href = image.src;
-              full.append(image);
-              if (suffix === '-balcony-blue') {
-                full.classList.add('balcony-preview');
-                full.setAttribute('aria-label', image.alt);
-                full.append(node('span', label));
-              }
-              photos.append(full);
-            }
+            image.src='./guide/'+file+suffix+'.webp';
+            image.alt=name+' · '+label;
+            image.width=w;
+            image.height=h;
+            image.loading='lazy';
+            const full=link('',image.src,suffix==='-balcony-blue'?'balcony-preview':'');
+            full.setAttribute('aria-label',t(['Ampliar foto','Enlarge photo','Agrandir la photo','Foto vergrößern'])+' · '+image.alt);
+            full.append(image);
+            if(suffix==='-balcony-blue') full.append(node('span',label));
+            full.addEventListener('click',event=>{
+              if(typeof zoom.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+              event.preventDefault();
+              zoomImage.src=image.src;
+              zoomImage.alt=image.alt;
+              zoomCaption.textContent=image.alt;
+              zoom.showModal();
+            });
+            photos.append(full);
           });
           figure.append(photos);
-          options.append(figure);
+          (file==='shared'?sharedGroup:privateGroup).append(figure);
         }
-        if(params.get('from')==='promo') options.append(backToClaim());
-        const roomContact = link(t(['Contáctanos por WhatsApp','Contact us on WhatsApp','Contactez-nous sur WhatsApp','Kontaktiere uns per WhatsApp']), 'https://wa.me/18497503039?text='+encodeURIComponent(t(['¡Hola! Me gustaría conocer más sobre sus dormitorios privados.','Hello! I would like to learn more about your private rooms.','Bonjour ! Je souhaite en savoir plus sur vos chambres privées.','Hallo! Ich möchte mehr über eure privaten Zimmer erfahren.'])), 'button');
-        roomContact.target = '_blank';
-        roomContact.rel = 'noopener noreferrer';
-        options.append(roomContact);
+        const future = node('figure','','room-photo room-future');
+        const futureCaption = node('figcaption');
+        futureCaption.append(node('strong','Señorita'),node('span',t(['Próximamente','Coming soon','Bientôt disponible','Demnächst verfügbar']),'room-future-badge'));
+        const futureArt = node('div','','room-future-art');
+        const futureIcon = node('span','🛏️','room-future-icon');
+        futureIcon.setAttribute('aria-hidden','true');
+        futureArt.append(futureIcon,node('strong',t(['Dormitorio en preparación','Room in preparation','Chambre en préparation','Zimmer in Vorbereitung'])),node('span',t(['Fotografías reales próximamente','Actual photos coming soon','Photos réelles à venir','Echte Fotos folgen'])));
+        future.append(futureCaption,futureArt);
+        privateGroup.append(future);
+        options.append(sharedGroup,privateGroup,zoom);
+        if (fromReward) options.append(backToClaim());
+        else {
+          const request = node('section','','room-change');
+          request.id='cambio-dormitorio';
+          request.append(node('h5',t(['¿Te gustaría cambiar de dormitorio?','Would you like to change rooms?','Vous souhaitez changer de chambre ?','Möchtest du das Zimmer wechseln?'])),node('p',t(['Selecciona tu dormitorio actual, el que prefieres y las fechas. Te confirmaremos por WhatsApp la disponibilidad y cualquier diferencia de precio.','Select your current room, preferred room and dates. We’ll confirm availability and any price difference via WhatsApp.','Sélectionnez votre chambre actuelle, la chambre souhaitée et les dates. Nous confirmerons la disponibilité et toute différence de prix sur WhatsApp.','Wähle dein aktuelles Zimmer, dein Wunschzimmer und die Daten. Wir bestätigen die Verfügbarkeit und einen möglichen Preisunterschied per WhatsApp.'])));
+          const form=node('form','','room-change-form');
+          const roomGroups=[
+            [t(['Piso y baño compartidos','Shared floor and bathroom','Étage et salle de bain partagés','Gemeinschaftsetage und -bad']),[
+              ['Twins','Twins '+t(['(dos camas)','(two beds)','(deux lits)','(zwei Betten)'])],
+              ['Japonesa','Japonesa'],['Fresca','Fresca '+t(['(aire acondicionado)','(air conditioning)','(climatisation)','(Klimaanlage)'])]]],
+            [t(['Entrada y baño privados','Private entrance and bathroom','Entrée et salle de bain privées','Privater Eingang und privates Bad']),[
+              ['Sunset','Sunset'],['Breeze','Breeze'],['Señorita','Señorita · '+t(['próximamente','coming soon','bientôt disponible','demnächst verfügbar'])]]]
+          ];
+          function roomSelect(id,label) {
+            const field=node('label',t(label),'room-change-field');
+            const select=node('select');
+            select.id=id; select.name=id; select.required=true;
+            const empty=node('option',t(['Selecciona un dormitorio','Choose a room','Choisissez une chambre','Zimmer auswählen']));
+            empty.value='';empty.disabled=true;empty.selected=true;
+            select.append(empty);
+            for(const [groupName,entries] of roomGroups){
+              const group=node('optgroup');group.label=groupName;
+              for(const [value,display] of entries){const opt=node('option',display);opt.value=value;group.append(opt);}
+              select.append(group);
+            }
+            field.htmlFor=id;field.append(select);
+            return {field,select};
+          }
+          function dateSelect(id,label){
+            const field=node('label',t(label),'room-change-field');
+            const input=node('input');input.type='date';input.id=id;input.name=id;input.required=true;
+            field.htmlFor=id;field.append(input);
+            return {field,input};
+          }
+          const current=roomSelect('change-current',['¿En qué dormitorio te alojas?','Which room are you staying in?','Dans quelle chambre séjournez-vous ?','In welchem Zimmer wohnst du?']);
+          const desired=roomSelect('change-desired',['¿A cuál te gustaría cambiar?','Which room would you like to move to?','Dans quelle chambre souhaitez-vous séjourner ?','In welches Zimmer möchtest du wechseln?']);
+          const arrival=dateSelect('change-arrival',['Fecha de entrada al nuevo dormitorio','Arrival in the new room','Arrivée dans la nouvelle chambre','Einzug ins neue Zimmer']);
+          const departure=dateSelect('change-departure',['Fecha de salida','Departure date','Date de départ','Abreisedatum']);
+          const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+          const nextDay=value=>new Date(Date.parse(value+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+          arrival.input.min=today();
+          const error=node('p','','room-change-error');error.setAttribute('role','alert');
+          const notice=node('small',t(['Esta solicitud no confirma el cambio ni realiza una reserva. Señorita todavía está en preparación.','This request does not confirm a room change or make a reservation. Señorita is still in preparation.','Cette demande ne confirme pas un changement ni une réservation. Señorita est encore en préparation.','Diese Anfrage bestätigt keinen Zimmerwechsel und keine Buchung. Señorita ist noch in Vorbereitung.']));
+          const submit=node('button',t(['Consultar disponibilidad y costo por WhatsApp','Ask about availability & price via WhatsApp','Demander la disponibilité et le tarif sur WhatsApp','Verfügbarkeit und Preis per WhatsApp anfragen']),'room-change-submit');
+          submit.type='submit';
+          const waIcon=node('img');waIcon.src='./guide/whatsapp.svg';waIcon.alt='';submit.prepend(waIcon);
+          function check(){
+            const c=current.select.value,d=desired.select.value,a=arrival.input.value,b=departure.input.value;
+            arrival.input.min=today();
+            departure.input.min=a?nextDay(a):today();
+            for(const opt of desired.select.options){if(opt.value) opt.disabled=opt.value===c;}
+            let roomError=c&&d&&c===d?t(['Selecciona un dormitorio diferente.','Choose a different room.','Choisissez une autre chambre.','Wähle ein anderes Zimmer.']):'';
+            let dateError=a&&b&&b<=a?t(['La salida debe ser posterior a la entrada.','Departure must be after arrival.','Le départ doit être après l’arrivée.','Die Abreise muss nach der Anreise liegen.']):'';
+            desired.select.setCustomValidity(roomError);
+            departure.input.setCustomValidity(dateError);
+            error.textContent=roomError||dateError;
+          }
+          form.addEventListener('change',check);
+          form.addEventListener('submit',event=>{
+            event.preventDefault();check();
+            if(!form.reportValidity())return;
+            const fmt=new Intl.DateTimeFormat('es-DO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+            const msg=[
+              '¡Hola, Nature Paradise Jarabacoa! Me gustaría solicitar un cambio de dormitorio.',
+              'Dormitorio actual: '+current.select.value,
+              'Dormitorio solicitado: '+desired.select.value,
+              'Entrada al nuevo dormitorio: '+fmt.format(arrival.input.valueAsDate),
+              'Salida: '+fmt.format(departure.input.valueAsDate),
+              '¿Podrían confirmarme si está disponible y cuál sería el costo o diferencia de precio del cambio? Muchas gracias.'
+            ].join('\n');
+            window.open('https://wa.me/18497503039?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+          });
+          form.append(current.field,desired.field,arrival.field,departure.field,error,submit,notice);
+          request.append(form);
+          options.append(request);
+        }
         room.append(options);
         addStop(room, 'dormitorio-y-bano');
+        shortcuts.append(link(t(['Nuestros dormitorios','Our rooms','Nos chambres','Unsere Zimmer']), '#habitaciones'));
         for (const [name, paragraphs, imageFile, shop, activities = []] of stay) {
           const card = row(t(name), paragraphs.map(t));
           if (imageFile) {

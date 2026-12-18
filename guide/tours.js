@@ -1,3 +1,5 @@
+import {hostWhatsApp} from '../guest-messages.js?v=20261218';
+
 export const tourIntro = [
   'En Nature Paradise recomendamos operadores locales que conocemos de primera mano y con quienes nuestros huéspedes han tenido buenas experiencias. Te ayudamos a coordinar tu excursión sin ningún cargo adicional. Te recomendamos consultarnos con dos días de anticipación.',
   'At Nature Paradise, we recommend local operators we know firsthand and our guests have had good experiences with. We help arrange your tour at no extra charge. We recommend getting in touch two days ahead.',
@@ -90,10 +92,14 @@ export function tourCard([titles, descriptions, photo, notice, price, rates], {n
     const day = new Intl.DateTimeFormat('es-DO', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(date.value + 'T12:00:00Z'));
     const n = Number(count.value);
     const guests = n + (n === 1 ? ' persona' : ' personas');
-    const message = price || rates ? `Hola, me gustaría agendar «${titles[0]}» para ${guests} el ${day}. ¿Me confirmas la disponibilidad?` : `Hola, me gustaría saber el precio de «${titles[0]}» para ${guests} el ${day}. ¿Hay disponibilidad?`;
-    const url = new URL('https://wa.me/18497503039');
-    url.searchParams.set('text', (rates ? message + '\n' + form.elements.tourRate.value : message) + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
-    window.open(url.href, '_blank', 'noopener,noreferrer');
+    const paragraphs = [
+      price || rates ? 'Me gustaría agendar una excursión.' : 'Me gustaría consultar el precio de una excursión.',
+      '*Actividad:* '+titles[0],
+      '*Fecha:* '+day,
+      '*Cantidad de personas:* '+guests
+    ];
+    if (rates) paragraphs.push('*Opción y tarifa de referencia:* '+form.elements.tourRate.value);
+    window.open(hostWhatsApp({language,paragraphs,question:price || rates ? '¿Podrían confirmarme la disponibilidad?' : '¿Podrían confirmarme la disponibilidad y el precio?'}), '_blank', 'noopener,noreferrer');
   });
   body.append(node('h3', title), node('p', t(descriptions)));
   if (notice) body.append(node('p', t(timing[notice]), 'time'));

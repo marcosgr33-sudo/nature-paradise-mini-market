@@ -72,6 +72,7 @@
 </div></section></main><footer>Nature Paradise Jarabacoa · <span id="footerCurrency">Precios en pesos dominicanos</span></footer></div><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {translate} from './shop-language.js';
+import {hostWhatsApp} from './guest-messages.js?v=20261218';
 import {categoryLabel,productName,productDescription} from './catalog-translations.js';
 import {setupAccounting} from './accounting.js?v=cantidad-ventas';
 const URL='https://mfsktzahxzobizpviadv.supabase.co';
@@ -121,7 +122,7 @@ function applyLanguage(){
   $('language').setAttribute('aria-label',t('language'));
   for(const [id,key] of [['subtitle','subtitle'],['catalogTab','shop'],['adminTab','admin'],
     ['logout','logout'],['shopContact','buy'],['footerCurrency','footer']])$(id).textContent=t(key);
-  $('shopContact').href='https://wa.me/18497503039?text='+encodeURIComponent('Hola, me gustaría consultar sobre el Mini Market.' + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
+  $('shopContact').href=hostWhatsApp({language,paragraphs:['Me gustaría hacer una consulta sobre el Mini Market.'],question:'¿Podrían ayudarme, por favor?'});
   $('search').placeholder=t('search');
   $('search').setAttribute('aria-label',t('search'));
   renderCategories();
@@ -145,7 +146,7 @@ function card(p,admin=false){
   const equivalent=!admin&&rate
     ? `<p class="muted equivalent">≈ ${money(Number(p.price)/rate.dopPerUsd,'USD')}</p>`
     : '';
-  const orderUrl='https://wa.me/18497503039?text='+encodeURIComponent(translate('es','order')+p.name + '\nIdioma del huésped: ' + ({es:'Español',en:'Inglés',fr:'Francés',de:'Alemán'}[language] || language));
+  const orderUrl=hostWhatsApp({language,paragraphs:['Me interesa comprar un producto del Mini Market.','*Producto:* '+p.name],question:'¿Podrían confirmarme la disponibilidad?' });
   const actions=admin
     ? `<div class="adminrow"><button class="edit">Editar</button>${p.active?`<button class="secondary stock">${available?'Marcar agotado':'Marcar disponible'}</button>`:''}<button class="secondary publish">${p.active?'Retirar del catálogo':'Publicar'}</button><button class="secondary delete-product" type="button">Eliminar producto</button></div>`
     : available

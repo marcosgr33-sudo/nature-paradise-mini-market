@@ -1,8 +1,9 @@
-import {tourCard, tourIntro} from './tours.js?v=whatsapp-es';
+import {hostWhatsApp} from '../guest-messages.js?v=20261218';
+import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
 import * as roomGuide from './room.js?v=dormitorios';
 import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=dormitorios';
-import {renderTransport} from './transport.js?v=whatsapp-es';
+import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
 const atmIntro = ['Descubre los cajeros automáticos (ATMs) ubicados en diferentes puntos de Jarabacoa y conoce su ubicación a través de Google Maps.','Discover ATMs around Jarabacoa and find their locations on Google Maps.','Découvrez les distributeurs automatiques de Jarabacoa et retrouvez leur emplacement sur Google Maps.','Entdecke Geldautomaten in Jarabacoa und finde ihre Standorte auf Google Maps.'];
@@ -334,15 +335,16 @@ function showGuide() {
           e.preventDefault();
           checkDates();
           if(!form.reportValidity())return;
-          const fmt=new Intl.DateTimeFormat(language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-          const message=[
-            t(['¡Hola! Quisiera solicitar mi noche gratis para dos personas en Nature Paradise Jarabacoa.','Hello! I’d like to request my free night for two at Nature Paradise Jarabacoa.','Bonjour, je souhaite demander ma nuit offerte pour deux à Nature Paradise Jarabacoa.','Hallo, ich möchte meine Gratisnacht für zwei Personen bei Nature Paradise Jarabacoa anfragen.']),
-            t(['Dormitorio','Room','Chambre','Zimmer'])+': '+select.value,
-            t(['Llegada','Arrival','Arrivée','Anreise'])+': '+fmt.format(start.valueAsDate),
-            t(['Salida','Departure','Départ','Abreise'])+': '+fmt.format(end.valueAsDate),
-            t(['¿Me confirman la disponibilidad?','Could you confirm availability?','Pouvez-vous confirmer la disponibilité ?','Ist das Zimmer verfügbar?'])
-          ].join('\n');
-          window.open('https://wa.me/18497503039?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+          const fmt=new Intl.DateTimeFormat('es-DO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+          window.open(hostWhatsApp({
+            language,
+            paragraphs: [
+              'Me gustaría solicitar mi noche gratis para dos personas del programa de fidelidad.',
+              '*Dormitorio solicitado:* '+select.value,
+              '*Fechas de la estancia:*\nLlegada: '+fmt.format(start.valueAsDate)+'\nSalida: '+fmt.format(end.valueAsDate)
+            ],
+            question:'¿Podrían confirmarme la disponibilidad?'
+          }),'_blank','noopener,noreferrer');
         };
         form.append(gallery,label,select,arrival.field,departure.field,hint,error,wa);
         claim.append(proofTitle,proofs,form,originals);
@@ -604,16 +606,15 @@ function showGuide() {
             event.preventDefault();check();
             if(!form.reportValidity())return;
             const fmt=new Intl.DateTimeFormat('es-DO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-            const msg=[
-              '¡Hola, Nature Paradise Jarabacoa!',
-              'Me gustaría solicitar un cambio de dormitorio.',
-              '*Dormitorio actual:* '+current.select.value,
-              '*Dormitorio solicitado:* '+desired.select.value,
-              '*Fechas del cambio:*\nEntrada al nuevo dormitorio: '+fmt.format(arrival.input.valueAsDate)+'\nSalida: '+fmt.format(departure.input.valueAsDate),
-              '¿Podrían confirmarme si está disponible y cuál sería la diferencia de precio por el cambio?',
-              'Muchas gracias.'
-            ].join('\n\n');
-            window.open('https://wa.me/18497503039?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+            window.open(hostWhatsApp({
+              paragraphs:[
+                'Me gustaría solicitar un cambio de dormitorio.',
+                '*Dormitorio actual:* '+current.select.value,
+                '*Dormitorio solicitado:* '+desired.select.value,
+                '*Fechas del cambio:*\nEntrada al nuevo dormitorio: '+fmt.format(arrival.input.valueAsDate)+'\nSalida: '+fmt.format(departure.input.valueAsDate)
+              ],
+              question:'¿Podrían confirmarme si está disponible y cuál sería la diferencia de precio por el cambio?'
+            }),'_blank','noopener,noreferrer');
           });
           form.append(current.field,desired.field,arrival.field,departure.field,error,submit,notice);
           request.append(form);
@@ -788,9 +789,8 @@ function showGuide() {
         'Vous avez réservé au moins deux nuits et vous n’avez pas encore reçu votre carte de fidélité ?',
         'Du hast mindestens zwei Nächte gebucht und deine Treuekarte noch nicht erhalten?'
       ]));
-      const requestText = '¡Hola! Mi estancia es de dos noches o más y no recibí mi tarjeta del programa de fidelidad. ¿Podrían entregármela, por favor?';
       const request = link(t(['Solicítala aquí','Request it here','Demandez-la ici','Hier anfordern']),
-        'https://wa.me/18497503039?text='+encodeURIComponent(requestText),'card-request');
+        hostWhatsApp({language,paragraphs:['Mi estancia es de dos noches o más y aún no he recibido mi tarjeta del programa de fidelidad.'],question:'¿Podrían entregármela, por favor?'}),'card-request');
       request.target='_blank';
       request.rel='noopener';
       const icon=node('img');

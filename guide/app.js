@@ -2,7 +2,7 @@ import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
 import * as roomGuide from './room.js?v=dormitorios';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=dormitorios';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=adventure-signs';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -56,6 +56,10 @@ const promoPage = ['promo',
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
 const rooms = params.get('section') === 'stay' && location.hash === '#habitaciones';
+const qrSection = params.get('section');
+const qrAnchors = {tours: ['#rafting', '#pico-duarte'], transport: ['#renta']};
+const qrAnchor = qrAnchors[qrSection]?.includes(location.hash) ? location.hash : '';
+const qrDestination = ['tours', 'transport'].includes(qrSection) ? qrSection : '';
 const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
@@ -64,8 +68,8 @@ else if (promo) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 } else if (rooms) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
-} else if (params.get('section') === 'tours') {
-  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=tours';
+} else if (qrDestination) {
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=' + qrDestination + qrAnchor;
 }
 
 function showGuide() {
@@ -133,7 +137,7 @@ function showGuide() {
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
   else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
-  else if (section?.[0] === 'tours') get('language-link').href = './guia.html?section=tours';
+  else if (qrDestination) get('language-link').href = './guia.html?section=' + qrDestination + qrAnchor;
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
   for (const [id,title] of [[null,copy.home],...sections]) {
@@ -659,9 +663,18 @@ function showGuide() {
         list.append(...places.map(placeCard));
         list.append(node('p', t(['Antes de visitar ríos y cascadas, consulta el clima y confirma que el acceso esté abierto, especialmente en Jimenoa II.', 'Before visiting rivers and waterfalls, check the weather and confirm that access is open, especially at Jimenoa II.', 'Avant de visiter les rivières et les cascades, vérifiez la météo et l’ouverture des accès, surtout à Jimenoa II.', 'Prüfe vor dem Besuch von Flüssen und Wasserfällen das Wetter und ob der Zugang geöffnet ist, besonders bei Jimenoa II.']), 'host-note'));
         break;
-      case 'tours':
-        list.append(node('p', t(tourIntro), 'host-note'), ...tours.map(tour => tourCard(tour, {node, t, language})));
+      case 'tours': {
+        const tourAnchors = {'tour-photos/rafting':'rafting', 'tour-photos/duarte':'pico-duarte'};
+        list.append(node('p', t(tourIntro), 'host-note'), ...tours.map(tour => {
+          const card = tourCard(tour, {node, t, language});
+          if (tourAnchors[tour[2]]) {
+            card.id = tourAnchors[tour[2]];
+            card.classList.add('stay-stop');
+          }
+          return card;
+        }));
         break;
+      }
       case 'transport':
         renderTransport(list, {node, link, row, t, language});
         break;
@@ -833,4 +846,27 @@ function showGuide() {
   get('guide').hidden = false;
   if (['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());
+  if (qrAnchor) {
+    const target = get(qrAnchor.slice(1));
+    if (target) {
+      let interacted = false;
+      const stop = () => { interacted = true; };
+      const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+      for (const event of events) window.addEventListener(event, stop, {once:true, passive:true});
+      const scroll = () => { if (!interacted) target.scrollIntoView({block:'start'}); };
+      requestAnimationFrame(scroll);
+      // Stabilize the destination when earlier lazy photos finish loading.
+      const previousPhotos = [...content.querySelectorAll('img')].filter(img =>
+        img.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+      Promise.allSettled(previousPhotos.map(img => {
+        img.loading = 'eager';
+        return img.decode();
+      })).then(() => {
+        requestAnimationFrame(() => {
+          scroll();
+          for (const event of events) window.removeEventListener(event, stop);
+        });
+      });
+    }
+  }
 }

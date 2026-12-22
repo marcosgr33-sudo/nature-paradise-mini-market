@@ -64,6 +64,8 @@ else if (promo) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 } else if (rooms) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
+} else if (params.get('section') === 'tours') {
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=tours';
 }
 
 function showGuide() {
@@ -131,6 +133,7 @@ function showGuide() {
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
   else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
+  else if (section?.[0] === 'tours') get('language-link').href = './guia.html?section=tours';
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
   for (const [id,title] of [[null,copy.home],...sections]) {

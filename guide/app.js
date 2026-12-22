@@ -57,9 +57,12 @@ const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
 const rooms = params.get('section') === 'stay' && location.hash === '#habitaciones';
 const qrSection = params.get('section');
+const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport']]);
+const qrDestination = qrAliases.get(qrSection) || (['tours', 'transport'].includes(qrSection) ? qrSection : '');
 const qrAnchors = {tours: ['#rafting', '#pico-duarte'], transport: ['#renta']};
-const qrAnchor = qrAnchors[qrSection]?.includes(location.hash) ? location.hash : '';
-const qrDestination = ['tours', 'transport'].includes(qrSection) ? qrSection : '';
+const qrAnchor = qrAliases.has(qrSection) ? '#' + qrSection :
+  (qrAnchors[qrDestination]?.includes(location.hash) ? location.hash : '');
+const qrLinkSection = qrAnchor ? qrAnchor.slice(1) : qrDestination;
 const language = params.get('lang');
 const index = languages.indexOf(language);
 if (index >= 0) showGuide();
@@ -69,13 +72,13 @@ else if (promo) {
 } else if (rooms) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
 } else if (qrDestination) {
-  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=' + qrDestination + qrAnchor;
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=' + qrLinkSection;
 }
 
 function showGuide() {
   const get = id => document.getElementById(id);
   const t = values => values[index];
-  const section = promo ? promoPage : sections.find(([id]) => id === params.get('section') && id !== 'market');
+  const section = promo ? promoPage : sections.find(([id]) => id === (qrDestination || params.get('section')) && id !== 'market');
   const route = id => id === 'market'
     ? './mini-market/?lang=' + language
     : './guia.html?lang=' + language + (id ? '&section=' + id : '');
@@ -137,7 +140,7 @@ function showGuide() {
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
   else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
-  else if (qrDestination) get('language-link').href = './guia.html?section=' + qrDestination + qrAnchor;
+  else if (qrDestination) get('language-link').href = './guia.html?section=' + qrLinkSection;
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
   for (const [id,title] of [[null,copy.home],...sections]) {

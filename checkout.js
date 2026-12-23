@@ -17,7 +17,7 @@ const copy={
  transfer:['Deseo realizar una transferencia','I’d like to pay by bank transfer','Je souhaite faire un virement','Ich möchte per Überweisung bezahlen'],
  cash:['Ya pagué en efectivo al personal','I’ve already paid the staff in cash','J’ai déjà payé le personnel en espèces','Ich habe bereits beim Personal bar bezahlt'],
  send:['Confirmar y notificar compra','Confirm and notify host','Confirmer et prévenir l’hôte','Kauf bestätigen und Gastgeber informieren'],
- note:['Confirma solo lo que retiraste de la tienda. Se registrará la compra. Pulsa Enviar en WhatsApp para notificarnos.','Confirm only what you took. Your purchase will be recorded. Tap Send in WhatsApp to notify us.','Confirmez uniquement les articles emportés. L’achat sera enregistré. Appuyez sur Envoyer dans WhatsApp pour nous prévenir.','Bestätige nur entnommene Artikel. Der Kauf wird erfasst. Tippe in WhatsApp auf Senden, um uns zu informieren.'],
+ note:["Al confirmar, tu compra quedará registrada y se abrirá WhatsApp. Por favor, pulsa «Enviar» para avisarnos. El mensaje ya incluye todos los datos que necesitamos. No tienes que editarlo.","When you confirm, your purchase will be recorded and WhatsApp will open. Please tap “Send” to let us know. The message already includes everything we need. You don’t need to edit it.","Une fois votre achat confirmé, il sera enregistré et WhatsApp s’ouvrira. Appuyez sur « Envoyer » pour nous prévenir. Le message contient déjà toutes les informations nécessaires. Vous n’avez rien à modifier.","Sobald du bestätigst, wird dein Einkauf erfasst und WhatsApp öffnet sich. Tippe bitte auf „Senden“, um uns zu benachrichtigen. Die Nachricht enthält bereits alle nötigen Angaben. Du musst nichts ändern."],
  ok:['Compra registrada','Purchase recorded','Achat enregistré','Kauf erfasst'],
  reopen:['Abrir WhatsApp de nuevo','Reopen WhatsApp','Rouvrir WhatsApp','WhatsApp erneut öffnen'],
  sent:['Pulsa Enviar en WhatsApp. Si no se abrió, usa el botón. Tu compra ya está registrada.','Tap Send in WhatsApp. If it didn’t open, use the button. Your purchase is already recorded.','Appuyez sur Envoyer dans WhatsApp. Si nécessaire, utilisez le bouton. Votre achat est déjà enregistré.','Tippe in WhatsApp auf Senden. Falls nötig, nutze die Schaltfläche. Dein Kauf ist bereits erfasst.'],
@@ -129,6 +129,10 @@ export function setupCheckout(db,language,products,refresh){
     label.append(radio,el('span',t(word)));fields.append(label);
    }
    const submit=el('button',t('send'),'np-submit');submit.type='submit';
+   submit.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 32 32">
+     <path fill="#25D366" stroke="white" stroke-width="1.5" d="M1.6 30.4 3.7 23A14 14 0 1 1 9 28.3Z"/>
+     <path fill="white" d="M11.8 8.3c-.4-.9-.8-.9-1.3-.9h-.9c-.5 0-1 .2-1.4.7-1.1 1.2-1.7 2.5-1.5 4.1.3 3 4 7.9 8.1 10 3.9 2 6.2 2.3 8.1.9 1.1-.8 1.6-2.4 1.4-3.2-.1-.3-.5-.5-.9-.7l-3.3-1.6c-.5-.2-.8-.2-1.1.3l-1.5 1.8c-.3.3-.6.4-1 .2-2.6-1.1-4.2-2.6-5.5-4.8-.3-.4-.1-.7.2-1l1.1-1.3c.3-.4.4-.7.2-1.1z"/>
+   </svg>`);
    form.append(el('p',t('note'),'muted'),notice,submit);
    if(data.pending)notice.textContent=t('retry');
    form.onsubmit=async e=>{

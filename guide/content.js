@@ -1,6 +1,6 @@
 export const languages = ['es','en','fr','de'];
 export const copy = {
-  title: ['Guía de Nature Paradise','Nature Paradise Guest Guide','Guide de Nature Paradise','Gästeführer von Nature Paradise'],
+  title: ['Guía para huéspedes Nature Paradise','Nature Paradise Guest Guide','Guide des hôtes Nature Paradise','Gästehandbuch Nature Paradise'],
   welcome: ["Vive Jarabacoa con Nature Paradise","Experience Jarabacoa with Nature Paradise","Vivez Jarabacoa avec Nature Paradise","Erlebe Jarabacoa mit Nature Paradise"],
   intro: ["Descubre nuestras recomendaciones de excursiones, restaurantes y lugares para visitar en Jarabacoa.","Discover our recommendations for tours, restaurants and places to visit in Jarabacoa.","Découvrez nos recommandations d’excursions, de restaurants et de lieux à visiter à Jarabacoa.","Entdecke unsere Empfehlungen für Ausflüge, Restaurants und Sehenswürdigkeiten in Jarabacoa."],
   home: ['Inicio','Home','Accueil','Start'],

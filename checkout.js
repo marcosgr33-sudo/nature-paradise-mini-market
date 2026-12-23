@@ -34,6 +34,7 @@ const copy={
  valid:['Escribe el nombre de la reserva sin símbolos especiales.','Enter the booking name without special symbols.','Indiquez le nom de réservation sans caractères spéciaux.','Buchungsnamen ohne Sonderzeichen eingeben.']
 };
 const payments={room:'charge',transfer:'transfer',cash:'cash'};
+const roomLabel=r=>({Fresca:'Fresca (C)',Japonesa:'Japonesa (B)',Twins:'Twins (A)'})[r]||r;
 const rooms=['Sunset','Breeze','Fresca','Japonesa','Twins','Piso completo'];
 const rd=n=>'RD$'+Number(n).toLocaleString('es-DO',{maximumFractionDigits:2});
 const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
@@ -115,7 +116,7 @@ export function setupCheckout(db,language,products,refresh){
    const input=el('input'),select=el('select');
    input.required=true;input.maxLength=80;input.minLength=2;input.autocomplete='name';
    select.required=true;select.add(new Option('—',''));
-   rooms.forEach(r=>select.add(new Option(r===rooms.at(-1)?t('floor'):r,r)));
+   rooms.forEach(r=>select.add(new Option(r===rooms.at(-1)?t('floor'):roomLabel(r),r)));
    for(const [field,key,word] of [[input,'guest','name'],[select,'room','room']]){
     const label=el('label',t(word));label.append(field);fields.append(label);
     field.value=data[key]||'';field.oninput=()=>{data[key]=field.value;if(field===input)field.setCustomValidity('')};
@@ -165,7 +166,7 @@ export function setupCheckout(db,language,products,refresh){
      contact=hostWhatsApp({language:language(),paragraphs:[
        '*Mini Market · '+receipt.code+'*\n'+when,
        'Soy '+data.guest+'. He realizado una compra en la tienda.',
-       '*Dormitorio:* '+data.room,
+       '*Dormitorio:* '+roomLabel(data.room),
        '*Detalle de la compra*\n'+receipt.lines.map(x=>'• '+x.units+' × '+x.name+' — '+rd(x.price*x.units)).join('\n'),
        '*Total:* '+rd(receipt.total),
        '*Pago:* '+({room:'Por favor, cárguenlo a mi dormitorio. Pagaré antes de mi salida.',transfer:'Deseo realizar una transferencia. ¿Me envían los datos, por favor?',cash:'Ya pagué en efectivo al personal.'})[data.method]

@@ -26,7 +26,7 @@ const copy={
  err:['No se completó la compra. Consulta al personal.','Purchase not completed. Please ask the staff.','Achat non finalisé. Contactez le personnel.','Kauf nicht abgeschlossen. Bitte das Personal fragen.'],
  retry:['Conexión interrumpida. Reintenta para comprobar esta misma compra.','Connection interrupted. Retry to check the same purchase.','Connexion interrompue. Réessayez pour vérifier ce même achat.','Verbindung unterbrochen. Erneut versuchen, um diesen Kauf zu prüfen.'],
  busy:['Registrando…','Saving…','Enregistrement…','Wird gespeichert…'],
- ask:['Consultar por WhatsApp','Ask via WhatsApp','Question sur WhatsApp','Über WhatsApp fragen'],
+ ask:['¿Dudas sobre la tienda?','Shop questions?','Une question sur la boutique ?','Fragen zum Shop?'],
  total:['Total','Total','Total','Gesamt'],
  limit:['Máximo 20 productos distintos por compra.','Up to 20 different products per purchase.','20 produits différents par achat au maximum.','Maximal 20 verschiedene Artikel pro Einkauf.'],
  qty:['Cantidad','Quantity','Quantité','Menge'],

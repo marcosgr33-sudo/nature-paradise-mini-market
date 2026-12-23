@@ -1,0 +1,33 @@
+.np-actions{display:grid;gap:8px;margin-top:12px}
+#products .product,#products .details{display:flex;flex-direction:column}
+#products .details{flex:1}
+#products .np-actions{margin-top:auto;padding-top:14px}
+.np-count{display:inline-flex;align-items:center;border:1px solid #bad1c1;border-radius:12px;overflow:hidden;justify-self:center;background:#f6faf5}
+.np-count output{min-width:2.5rem;text-align:center;font-weight:700}
+.np-count button{font-size:21px;padding:0;width:44px;height:42px;color:#115938;background:transparent}
+.np-count button:disabled{cursor:default;opacity:.35}
+.np-actions button,.np-submit,.np-bar{font-size:15px;min-height:44px}
+.np-bar{position:fixed;z-index:20;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:min(440px,92%);border-radius:30px;box-shadow:0 4px 24px #05251545;background:#06472e;padding:16px}
+.with-cart{padding-bottom:96px}
+.np-dialog{background:#fffefb;color:#17362b;width:min(490px,96vw);max-height:92dvh;border:0;border-radius:20px;padding:clamp(14px,4vw,26px);overscroll-behavior:contain;overflow-wrap:anywhere}
+.np-dialog::backdrop{background:#06291f96}
+body:has(.np-dialog[open]){overflow:hidden}
+.np-dialog h2{margin:0;font:700 1.55rem Georgia,serif}
+.np-dialog fieldset{padding:0;border:none;margin:0;min-width:0}
+.np-dialog input,.np-dialog select{margin-top:6px;font-weight:400;font-size:16px}
+.np-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.np-line,.np-order{padding:15px 0;border-bottom:1px solid #dce5d9}
+.np-line .np-row+.np-row,.np-order .np-row,.np-orders summary+.np-row{margin-top:12px}
+.np-remove{background:transparent;color:#914530;text-decoration:underline;padding:8px}
+.np-sum{display:block;margin:14px 0;font-size:1.25rem;text-align:right}
+.np-dialog .np-choice{border:1px solid #d4e2d9;padding:12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-weight:500}
+.np-dialog .np-choice:has(:checked){background:#edf8ec;border-color:#126b45}
+.np-dialog .np-choice input{width:19px;height:19px;accent-color:#126b45;margin:0;flex:none}
+.np-submit,.np-dialog>a,.np-dialog>button{width:100%;text-align:center;margin-top:8px}
+.np-dialog .muted{color:#4a6053;line-height:1.45}
+.np-warn{color:#953217;font-weight:600}
+.np-orders summary{font-weight:700;cursor:pointer}
+.np-orders select{flex:1;min-width:145px}
+.np-order{overflow-wrap:anywhere}
+.np-order p{margin:6px 0}
+.np-pending,.np-verify{color:#985000}.np-paid{color:#126b45}.np-void{color:#9e3420}

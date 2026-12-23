@@ -108,6 +108,7 @@ export function setupAccounting(db, getProducts, refreshInventory) {
     for (let offset = 0; ; offset += pageSize) {
       const {data, error} = await db.from('market_sales')
         .select('id,product_id,product_name,sold_on,units,unit_cost,unit_price')
+        .is('voided_at',null)
         .gte('sold_on', start).lte('sold_on', end)
         .order('sold_on', {ascending:false})
         .order('recorded_at', {ascending:false, nullsFirst:false}).order('id')

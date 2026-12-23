@@ -19,7 +19,7 @@
 .sales-history td:nth-child(3){font-weight:700}
 @media(max-width:600px){.sales-history th,.sales-history td{padding:7px;font-size:.85rem}.sales-history td:nth-child(2){min-width:6rem}}
 #accountingPanel summary{cursor:pointer;font-weight:650}
-</style></head><body>
+</style><link rel="stylesheet" href="./checkout.css?v=guest1"></head><body>
 <section id="languageEntry" class="language-entry" aria-labelledby="languageEntryTitle">
   <img class="brand-logo" src="./nature-paradise-logo.webp" width="480" height="480" alt="">
   <p>Nature Paradise Mini Market</p>
@@ -74,7 +74,9 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 import {translate} from './shop-language.js';
 import {hostWhatsApp} from './guest-messages.js?v=20261218';
 import {categoryLabel,productName,productDescription} from './catalog-translations.js';
-import {setupAccounting} from './accounting.js?v=cantidad-ventas';
+import {setupCheckout} from './checkout.js?v=guest1';
+import {ordersPanel} from './orders.js?v=guest1';
+import {setupAccounting} from './accounting.js?v=guest1';
 const URL='https://mfsktzahxzobizpviadv.supabase.co';
 const KEY='sb_publishable_12550i2uB9tMwTbluiVfFA_AteekUYN';
 const db=createClient(URL,KEY);const $=id=>document.getElementById(id);let publicItems=null,editing=null,adminItems=[];
@@ -116,6 +118,11 @@ function renderRate(){
   $('rateSource').href=rate.source;
   $('rateSource').textContent=t('reference')+' · US$1 = RD$'+amount+' · '+date;
 }
+const checkout=setupCheckout(db,()=>language,()=>publicItems||[],loadCatalog);
+const orders=ordersPanel(db,async()=>{
+  await Promise.all([loadCatalog(),loadAdmin()]);
+  if(!$('accountingPanel').classList.contains('hide'))await accounting.open()
+});
 function applyLanguage(){
   document.documentElement.lang=language;
   $('language').value=language;
@@ -123,6 +130,7 @@ function applyLanguage(){
   for(const [id,key] of [['subtitle','subtitle'],['catalogTab','shop'],['adminTab','admin'],
     ['logout','logout'],['shopContact','buy'],['footerCurrency','footer']])$(id).textContent=t(key);
   $('shopContact').href=hostWhatsApp({language,paragraphs:['Me gustaría hacer una consulta sobre el Mini Market.'],question:'¿Podrían ayudarme, por favor?'});
+  checkout.update();
   $('search').placeholder=t('search');
   $('search').setAttribute('aria-label',t('search'));
   renderCategories();
@@ -146,13 +154,11 @@ function card(p,admin=false){
   const equivalent=!admin&&rate
     ? `<p class="muted equivalent">≈ ${money(Number(p.price)/rate.dopPerUsd,'USD')}</p>`
     : '';
-  const orderUrl=hostWhatsApp({language,paragraphs:['Me interesa comprar un producto del Mini Market.','*Producto:* '+p.name],question:'¿Podrían confirmarme la disponibilidad?' });
   const actions=admin
     ? `<div class="adminrow"><button class="edit">Editar</button>${p.active?`<button class="secondary stock">${available?'Marcar agotado':'Marcar disponible'}</button>`:''}<button class="secondary publish">${p.active?'Retirar del catálogo':'Publicar'}</button><button class="secondary delete-product" type="button">Eliminar producto</button></div>`
-    : available
-      ? `<a class="buy" href="${esc(orderUrl)}" target="_blank" rel="noopener noreferrer">${t('buy')}</a>`
-      : '';
+    : '';
   el.innerHTML=`${image}<div class="details"><h3>${esc(name)}</h3><div class="muted">${esc(category)}</div><p>${esc(description)}</p><div class="price">${money(p.price,'DOP',admin?'es-DO':locale())}</div>${equivalent}<div class="muted stock-label">${admin&&!p.active?'Borrador · ':''}${stockLabel}${admin?` · ${Number(p.quantity||0)} en existencia`:''}</div>${actions}</div>`;
+  if(!admin&&available)checkout.attach(el.querySelector('.details'),p);
   if(admin){
     el.querySelector('.edit').onclick=()=>edit(p);
     const stockButton=el.querySelector('.stock');
@@ -263,6 +269,7 @@ async function refreshAuth(){
   if(error||!data){
     adminItems=[];
     $('adminProducts').replaceChildren();
+    orders.clear();
     accounting.clear();
     showAccounting(false);
     message('loginStatus',user?'Tu usuario no está autorizado para administrar la tienda.':'',Boolean(user));

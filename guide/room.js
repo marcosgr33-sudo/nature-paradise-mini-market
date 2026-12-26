@@ -80,45 +80,45 @@ export const directions = {
     "Wie komme ich zu meinem Zimmer?"
   ],
   "intro": [
-  "Busca en tu reserva el nombre de tu dormitorio y selecciónalo aquí para ver cómo llegar a él.",
-  "Find the name of your room in your reservation and select it here to see how to get there.",
-  "Repère le nom de ta chambre dans ta réservation et sélectionne-la ici pour savoir comment y accéder.",
-  "Suche den Namen deines Zimmers in deiner Buchung und wähle ihn hier aus, um den Weg dorthin zu sehen."
-],
+    "Busca en tu reserva el nombre de tu dormitorio y selecciónalo aquí para ver cómo llegar a él.",
+    "Find the name of your room in your reservation and select it here to see how to get there.",
+    "Repère le nom de ta chambre dans ta réservation et sélectionne-la ici pour savoir comment y accéder.",
+    "Suche den Namen deines Zimmers in deiner Buchung und wähle ihn hier aus, um den Weg dorthin zu sehen."
+  ],
   "sharedSign": {
-  "file": "letrero-dormitorios-compartidos.webp",
-  "width": 1535,
-  "height": 1024,
-  "alt": [
-    "Letrero de dormitorios con baño compartido: Twins (A), Japonesa (B) y Fresca (C).",
-    "Shared bathroom rooms sign: Twins (A), Japonesa (B) and Fresca (C).",
-    "Panneau des chambres avec salle de bain partagée : Twins (A), Japonesa (B) et Fresca (C).",
-    "Hinweisschild für Zimmer mit Gemeinschaftsbad: Twins (A), Japonesa (B) und Fresca (C)."
-  ],
-  "caption": [
-    "Busca este letrero para identificar el acceso a los dormitorios con baño compartido.",
-    "Look for this sign to identify the entrance to the rooms with a shared bathroom.",
-    "Repère ce panneau pour identifier l’accès aux chambres avec salle de bain partagée.",
-    "Achte auf dieses Schild, um den Zugang zu den Zimmern mit Gemeinschaftsbad zu finden."
-  ]
-},
+    "file": "letrero-dormitorios-compartidos.webp",
+    "width": 1535,
+    "height": 1024,
+    "alt": [
+      "Letrero de dormitorios con baño compartido: Twins (A), Japonesa (B) y Fresca (C).",
+      "Shared bathroom rooms sign: Twins (A), Japonesa (B) and Fresca (C).",
+      "Panneau des chambres avec salle de bain partagée : Twins (A), Japonesa (B) et Fresca (C).",
+      "Hinweisschild für Zimmer mit Gemeinschaftsbad: Twins (A), Japonesa (B) und Fresca (C)."
+    ],
+    "caption": [
+      "Busca este letrero para identificar el acceso a los dormitorios con baño compartido.",
+      "Look for this sign to identify the entrance to the rooms with a shared bathroom.",
+      "Repère ce panneau pour identifier l’accès aux chambres avec salle de bain partagée.",
+      "Achte auf dieses Schild, um den Zugang zu den Zimmern mit Gemeinschaftsbad zu finden."
+    ]
+  },
   "privateSign": {
-  "file": "letrero-dormitorios-privados.webp",
-  "width": 1024,
-  "height": 1536,
-  "alt": [
-    "Letrero de dormitorios con baño privado: Sunset, segundo piso; Breeze, primer piso; Señorita, primer piso, próxima apertura.",
-    "Private rooms sign: Sunset, upper floor; Breeze, ground floor; Señorita, ground floor, coming soon.",
-    "Panneau des chambres avec salle de bain privative : Sunset à l'étage, Breeze au rez-de-chaussée, Señorita au rez-de-chaussée (bientôt disponible).",
-    "Hinweisschild für Zimmer mit eigenem Bad: Sunset im Obergeschoss, Breeze im Erdgeschoss, Señorita im Erdgeschoss (demnächst verfügbar)."
-  ],
-  "caption": [
-    "Busca este letrero para encontrar Sunset y Breeze. Señorita aún está en preparación.",
-    "Look for this sign to find Sunset and Breeze. Señorita is not yet available.",
-    "Repère ce panneau pour trouver Sunset et Breeze. Señorita est encore en préparation.",
-    "Achte auf dieses Schild, um Sunset und Breeze zu finden. Señorita ist noch in Vorbereitung."
-  ]
-},
+    "file": "letrero-dormitorios-privados.webp",
+    "width": 1024,
+    "height": 1536,
+    "alt": [
+      "Letrero de dormitorios con baño privado: Sunset, segundo piso; Breeze, primer piso; Señorita, primer piso, próxima apertura.",
+      "Private rooms sign: Sunset, upper floor; Breeze, ground floor; Señorita, ground floor, coming soon.",
+      "Panneau des chambres avec salle de bain privative : Sunset à l'étage, Breeze au rez-de-chaussée, Señorita au rez-de-chaussée (bientôt disponible).",
+      "Hinweisschild für Zimmer mit eigenem Bad: Sunset im Obergeschoss, Breeze im Erdgeschoss, Señorita im Erdgeschoss (demnächst verfügbar)."
+    ],
+    "caption": [
+      "Busca este letrero para encontrar Sunset y Breeze. Señorita aún está en preparación.",
+      "Look for this sign to find Sunset and Breeze. Señorita is not yet available.",
+      "Repère ce panneau pour trouver Sunset et Breeze. Señorita est encore en préparation.",
+      "Achte auf dieses Schild, um Sunset und Breeze zu finden. Señorita ist noch in Vorbereitung."
+    ]
+  },
   "sharedTitle": [
     "Dormitorios con baño compartido",
     "Rooms with a shared bathroom",
@@ -133,16 +133,16 @@ export const directions = {
   ],
   "sharedSteps": [
     [
-      "Sube las escaleras al segundo piso y lee el letrero de acceso a los dormitorios.",
-      "Go upstairs to the second floor and read the room access sign.",
-      "Monte les escaliers jusqu’au deuxième niveau et lis le panneau d’accès aux chambres.",
-      "Gehe die Treppe ins zweite Stockwerk hinauf und lies das Hinweisschild zum Zimmerzugang."
+      "Sube al segundo piso y busca el letrero de los dormitorios.",
+      "Go upstairs and look for the room sign.",
+      "Monte à l’étage et repère le panneau des chambres.",
+      "Gehe nach oben und suche das Zimmerschild."
     ],
     [
-      "Abre la puerta principal con el código de cuatro dígitos que recibiste por Airbnb.",
-      "Open the main door using the four-digit code you received on Airbnb.",
-      "Ouvre la porte principale avec le code à quatre chiffres reçu sur Airbnb.",
-      "Öffne die Haupttür mit dem vierstelligen Code aus deiner Airbnb-Nachricht."
+      "Abre la puerta principal con el código de 4 dígitos de Airbnb.",
+      "Open the main door with the 4-digit code from Airbnb.",
+      "Ouvre la porte principale avec le code à 4 chiffres d’Airbnb.",
+      "Öffne die Haupttür mit dem 4-stelligen Code aus Airbnb."
     ]
   ],
   "shared": [
@@ -150,16 +150,16 @@ export const directions = {
       "name": "Twins · A",
       "steps": [
         [
-          "Al abrir la puerta principal, tu dormitorio queda enfrente. Busca la letra A en la parte superior central de la puerta.",
-          "When you open the main door, your room is straight ahead. Look for the letter A at the top center of the door.",
-          "En ouvrant la porte principale, ta chambre se trouve en face. Repère la lettre A en haut au centre de la porte.",
-          "Wenn du die Haupttür öffnest, liegt dein Zimmer direkt gegenüber. Achte auf den Buchstaben A oben in der Mitte der Tür."
+          "Tu dormitorio está enfrente. Busca la letra A en la parte superior de la puerta.",
+          "Your room is straight ahead. Look for A at the top of the door.",
+          "Ta chambre est en face. Repère la lettre A en haut de la porte.",
+          "Dein Zimmer liegt direkt gegenüber. Suche das A oben an der Tür."
         ],
         [
-          "La llave está colgada al lado del baño y tiene una etiqueta con la letra A.",
-          "The key hangs next to the bathroom and has a tag marked A.",
-          "La clé est accrochée à côté de la salle de bain et porte une étiquette A.",
-          "Der Schlüssel hängt neben dem Bad und hat ein Etikett mit dem Buchstaben A."
+          "Recoge tu llave con la letra A, colgada junto al baño.",
+          "Collect your key marked A, hanging beside the bathroom.",
+          "Prends ta clé marquée A, accrochée près de la salle de bain.",
+          "Nimm deinen Schlüssel mit dem Buchstaben A neben dem Bad."
         ]
       ],
       "photos": []
@@ -174,10 +174,10 @@ export const directions = {
           "Dein Zimmer ist das mittlere. Achte auf den Buchstaben B über der Tür."
         ],
         [
-          "La llave está colgada al lado del baño y tiene una etiqueta con la letra B.",
-          "The key hangs next to the bathroom and has a tag marked B.",
-          "La clé est accrochée à côté de la salle de bain et porte une étiquette B.",
-          "Der Schlüssel hängt neben dem Bad und hat ein Etikett mit dem Buchstaben B."
+          "Recoge tu llave con la letra B, colgada junto al baño.",
+          "Collect your key marked B, hanging beside the bathroom.",
+          "Prends ta clé marquée B, accrochée près de la salle de bain.",
+          "Nimm deinen Schlüssel mit dem Buchstaben B neben dem Bad."
         ]
       ],
       "photos": []
@@ -192,10 +192,10 @@ export const directions = {
           "Suche die Tür mit dem Buchstaben C oben."
         ],
         [
-          "La llave está colgada al lado del baño y tiene una etiqueta con la letra C.",
-          "The key hangs next to the bathroom and has a tag marked C.",
-          "La clé est accrochée à côté de la salle de bain et porte une étiquette C.",
-          "Der Schlüssel hängt neben dem Bad und hat ein Etikett mit dem Buchstaben C."
+          "Recoge tu llave con la letra C, colgada junto al baño.",
+          "Collect your key marked C, hanging beside the bathroom.",
+          "Prends ta clé marquée C, accrochée près de la salle de bain.",
+          "Nimm deinen Schlüssel mit dem Buchstaben C neben dem Bad."
         ]
       ],
       "photos": []
@@ -206,16 +206,16 @@ export const directions = {
       "name": "Breeze",
       "steps": [
         [
-          "Dirígete al gazebo. El dormitorio está en el primer piso, debajo de la escalera azul.",
-          "Go toward the gazebo. The room is on the ground level, under the blue staircase.",
-          "Dirige-toi vers le gazebo. La chambre se trouve au rez-de-chaussée, sous l’escalier bleu.",
-          "Gehe zum Pavillon. Das Zimmer liegt im Erdgeschoss unter der blauen Treppe."
+          "Ve al gazebo. Breeze está abajo, debajo de la escalera azul.",
+          "Go to the gazebo. Breeze is downstairs, under the blue staircase.",
+          "Va au gazebo. Breeze est en bas, sous l’escalier bleu.",
+          "Gehe zum Pavillon. Breeze liegt unten unter der blauen Treppe."
         ],
         [
-          "Abre la puerta con el código de cuatro dígitos que recibiste por Airbnb.",
-          "Open the door using the four-digit code you received on Airbnb.",
-          "Ouvre la porte avec le code à quatre chiffres reçu sur Airbnb.",
-          "Öffne die Tür mit dem vierstelligen Code aus deiner Airbnb-Nachricht."
+          "Abre tu puerta con el código de 4 dígitos de Airbnb.",
+          "Open your door with the 4-digit code from Airbnb.",
+          "Ouvre ta porte avec le code à 4 chiffres d’Airbnb.",
+          "Öffne deine Tür mit dem 4-stelligen Code aus Airbnb."
         ]
       ],
       "photos": []
@@ -224,16 +224,16 @@ export const directions = {
       "name": "Sunset",
       "steps": [
         [
-          "Dirígete al gazebo y sube la escalera azul. Sunset está en el segundo piso.",
-          "Go toward the gazebo and up the blue staircase. Sunset is on the upper level.",
-          "Dirige-toi vers le gazebo et monte l’escalier bleu. Sunset se trouve à l’étage supérieur.",
-          "Gehe zum Pavillon und dann die blaue Treppe hinauf. Sunset befindet sich im Obergeschoss."
+          "Ve al gazebo y sube la escalera azul. Sunset está arriba.",
+          "Go to the gazebo and up the blue staircase. Sunset is upstairs.",
+          "Va au gazebo et monte l’escalier bleu. Sunset est à l’étage.",
+          "Gehe zum Pavillon und die blaue Treppe hinauf. Sunset liegt oben."
         ],
         [
-          "Abre la puerta con el código de cuatro dígitos que recibiste por Airbnb.",
-          "Open the door using the four-digit code you received on Airbnb.",
-          "Ouvre la porte avec le code à quatre chiffres reçu sur Airbnb.",
-          "Öffne die Tür mit dem vierstelligen Code aus deiner Airbnb-Nachricht."
+          "Abre tu puerta con el código de 4 dígitos de Airbnb.",
+          "Open your door with the 4-digit code from Airbnb.",
+          "Ouvre ta porte avec le code à 4 chiffres d’Airbnb.",
+          "Öffne deine Tür mit dem 4-stelligen Code aus Airbnb."
         ]
       ],
       "photos": []

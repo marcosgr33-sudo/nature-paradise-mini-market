@@ -56,6 +56,7 @@ const promoPage = ['promo',
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
 const rooms = params.get('section') === 'stay' && location.hash === '#habitaciones';
+const arrivalGuide = params.get('section') === 'stay' && location.hash === '#check-in';
 const qrSection = params.get('section');
 const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport']]);
 const qrDestination = qrAliases.get(qrSection) || (['tours', 'transport'].includes(qrSection) ? qrSection : '');
@@ -71,6 +72,8 @@ else if (promo) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 } else if (rooms) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
+} else if (arrivalGuide) {
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#check-in';
 } else if (qrDestination) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=' + qrLinkSection;
 }
@@ -140,6 +143,7 @@ function showGuide() {
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
   else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
+  else if (arrivalGuide) get('language-link').href = './guia.html?section=stay#check-in';
   else if (qrDestination) get('language-link').href = './guia.html?section=' + qrLinkSection;
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
@@ -847,7 +851,7 @@ function showGuide() {
   }
   get('entry').hidden = true;
   get('guide').hidden = false;
-  if (['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
+  if (arrivalGuide || ['#habitaciones','#canje'].includes(location.hash)) requestAnimationFrame(()=>get(location.hash.slice(1))?.scrollIntoView());
   if (location.hash === '#traslados-aeropuerto') requestAnimationFrame(() => get('traslados-aeropuerto')?.scrollIntoView());
   if (qrAnchor) {
     const target = get(qrAnchor.slice(1));

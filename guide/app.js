@@ -442,6 +442,13 @@ function showGuide() {
           action.append(marker,node('span',t(label)),arrow);
           quick.append(action);
         }
+        function arrivalHelp() {
+          const help=node('aside','','arrival-help');
+          help.append(node('strong',t(['¿Necesitas ayuda?','Need help?','Besoin d’aide ?','Brauchst du Hilfe?'])),
+            node('p',t(['Si no puedes abrir el portón o encontrar tu dormitorio, escríbenos por el chat de tu reserva en Airbnb o llámanos.','If you can’t open the gate or find your room, message us in your Airbnb reservation chat or call us.','Si tu ne parviens pas à ouvrir le portail ou à trouver ta chambre, écris-nous dans le chat de ta réservation Airbnb ou appelle-nous.','Wenn du das Tor nicht öffnen kannst oder dein Zimmer nicht findest, schreib uns im Chat deiner Airbnb-Buchung oder ruf uns an.'])),
+            link('☎ '+t(['Llámanos','Call us','Appelle-nous','Ruf uns an'])+' · +1 849 750 3039','tel:+18497503039','arrival-call'));
+          return help;
+        }
         const checkIn = row(t(arrival.title), [], null,
           link(t(arrival.mapLabel), arrival.location, 'button'));
         const gate = node('img', '', 'arrival-gate');
@@ -454,7 +461,7 @@ function showGuide() {
         checkIn.firstElementChild.id='ubicacion';
         checkIn.firstElementChild.classList.add('stay-stop');
         checkIn.prepend(quick);
-        checkIn.append(gateFigure,orderedSteps(arrival.steps));
+        checkIn.append(gateFigure,orderedSteps(arrival.steps),arrivalHelp());
         addStop(checkIn, 'check-in', 'Check-in');
         const parking = row(t(arrival.parkingTitle), []);
         const photo = node('img', '', 'arrival-gate');
@@ -519,10 +526,7 @@ function showGuide() {
         const privateDirections = routeGroup(directions.privateTitle,directions.private,[],directions.privateSign);
         privateDirections.append(node('p',t(directions.pending),'direction-pending'));
         directionsCard.append(privateDirections);
-        const help=node('aside','','arrival-help');
-        help.append(node('strong',t(['¿No encuentras tu dormitorio?','Can’t find your room?','Tu ne trouves pas ta chambre ?','Du findest dein Zimmer nicht?'])),
-          node('p',t(['Escríbenos por el chat de tu reserva en Airbnb.','Message us in your Airbnb reservation chat.','Écris-nous dans le chat de ta réservation Airbnb.','Schreib uns im Chat deiner Airbnb-Buchung.'])));
-        directionsCard.append(help);
+        directionsCard.append(arrivalHelp());
         addStop(directionsCard,'como-llegar-a-mi-dormitorio',t(directions.title));
 
         const stayNote = node('aside',t(arrival.during),'arrival-stay-note');

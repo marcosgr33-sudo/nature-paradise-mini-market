@@ -38,3 +38,5 @@ Sintaxis frontend y siete pruebas automáticas con servicios simulados comprobad
 - Estos cambios son exclusivamente de prueba, no habilitan el Webhook real ni permiten salir con el enlace fuera de la ventana. Antes de activar el portón, validar el tiempo completo de apertura y cierre, estado físico y protecciones.
 
 - El anfitrión puede introducir los datos de la red exclusiva de huéspedes en el panel para incluirlos antes del enlace en el mensaje de Airbnb; no se guardan ni envían al servidor. La conexión a Wi-Fi es opcional cuando la conexión móvil es buena. Confirmar cobertura desde fuera antes de invitar huéspedes.
+
+- El acceso se genera con primer nombre del huésped, habitación y fecha (hoy por defecto en hora dominicana, editable para futuras llegadas). El mensaje incluye el saludo y la habitación; conserva el aviso de Wi-Fi y el carácter de prueba. Las reservas con el mismo primer nombre en habitaciones distintas no colisionan. Se mantiene la indicación de distancia segura en la página de apertura.

@@ -91,11 +91,23 @@ export const tours = [
 
 export const arrival = {
   roomAccess: [
-    'Para entrar a tu dormitorio, sigue las instrucciones que te enviamos por el chat de Airbnb.',
-    'To enter your room, follow the instructions we sent you in the Airbnb chat.',
-    'Pour entrer dans votre chambre, suivez les instructions que nous vous avons envoyées dans la messagerie Airbnb.',
-    'Um in dein Zimmer zu gelangen, folge den Anweisungen, die wir dir im Airbnb-Chat geschickt haben.'
-  ],
+  "Después de estacionarte, selecciona tu dormitorio más abajo para encontrarlo fácilmente.",
+  "After parking, select your room below for easy directions.",
+  "Après avoir stationné, sélectionne ta chambre ci-dessous pour trouver facilement ton chemin.",
+  "Wähle nach dem Parken unten dein Zimmer, um den Weg einfach zu finden."
+],
+  photoCaption: [
+  "Esta es la entrada principal de Nature Paradise.",
+  "This is the main entrance to Nature Paradise.",
+  "Voici l’entrée principale de Nature Paradise.",
+  "Das ist der Haupteingang von Nature Paradise."
+],
+  during: [
+  "Durante tu estadía, utiliza el control remoto de tu dormitorio para entrar y salir. Guarda el enlace personalizado para tu salida definitiva.",
+  "During your stay, use your room’s remote control to enter and exit. Keep your personalized link for your final departure.",
+  "Pendant ton séjour, utilise la télécommande de ta chambre pour entrer et sortir. Garde ton lien personnalisé pour ton départ définitif.",
+  "Nutze während deines Aufenthalts die Fernbedienung deines Zimmers zum Ein- und Ausfahren. Bewahre deinen persönlichen Link für die endgültige Abreise auf."
+],
   "title": [
     "Cómo hacer el check-in",
     "How to check in",
@@ -103,32 +115,38 @@ export const arrival = {
     "So funktioniert der Check-in"
   ],
   "steps": [
-    [
-      "El check-in está disponible desde la 1:00 p. m. hasta la medianoche.",
-      "Check-in is available from 1:00 p.m. to midnight.",
-      "Le check-in est possible de 13 h à minuit.",
-      "Der Check-in ist von 13 Uhr bis Mitternacht möglich."
-    ],
-    [
-      "Escríbenos por el chat de tu reserva unos 30 minutos antes de llegar para que estemos pendientes.",
-      "Message us in your booking chat about 30 minutes before you arrive so we can be ready.",
-      "Écris-nous dans le chat de ta réservation environ 30 minutes avant ton arrivée pour que nous soyons prêts.",
-      "Schreib uns etwa 30 Minuten vor deiner Ankunft im Buchungschat, damit wir Bescheid wissen."
-    ],
-    [
-      "Cuando estés frente al portón de Nature Paradise, escríbenos nuevamente y te lo abriremos a distancia. En ese primer acceso te ayudamos nosotros. Durante el resto de tu estadía tendrás un control remoto para entrar y salir.",
-      "When you reach the Nature Paradise gate, message us again and we’ll open it remotely. We’ll help you with this first entry. After that, you’ll have a remote to come and go during your stay.",
-      "Une fois devant le portail de Nature Paradise, écris-nous de nouveau et nous l’ouvrirons à distance. Nous t’aidons pour ce premier accès. Ensuite, tu disposeras d’une télécommande pour entrer et sortir pendant ton séjour.",
-      "Schreib uns erneut, sobald du vor dem Tor von Nature Paradise stehst. Wir öffnen es für dich aus der Ferne. Bei dieser ersten Einfahrt helfen wir dir. Danach hast du eine Fernbedienung für die Ein- und Ausfahrt während deines Aufenthalts."
-    ]
+  [
+    "El check-in está disponible desde la 1:00 p. m. hasta la medianoche.",
+    "Check-in is available from 1:00 p.m. to midnight.",
+    "Le check-in est possible de 13 h à minuit.",
+    "Der Check-in ist von 13 Uhr bis Mitternacht möglich."
   ],
+  [
+    "Cuando llegues frente al portón, si tienes buena señal móvil, abre el enlace personalizado que recibiste por Airbnb para abrirlo de manera autónoma.",
+    "When you reach the gate, if you have a good mobile connection, open the personalized link you received on Airbnb to open the gate yourself.",
+    "Lorsque tu arrives devant le portail, si tu as une bonne connexion mobile, ouvre le lien personnalisé reçu sur Airbnb pour ouvrir le portail en toute autonomie.",
+    "Wenn du vor dem Tor bist und guten Mobilfunkempfang hast, öffne den persönlichen Link aus deiner Airbnb-Nachricht, um das Tor selbst zu öffnen."
+  ],
+  [
+    "Si tu señal móvil es débil y recibiste los datos del Wi-Fi de entrada por Airbnb, conéctate a esa red y luego abre el enlace.",
+    "If your mobile signal is weak and you received the entrance Wi-Fi details on Airbnb, connect to that network and then open the link.",
+    "Si le signal mobile est faible et que tu as reçu les identifiants du Wi-Fi d’entrée sur Airbnb, connecte-toi à ce réseau, puis ouvre le lien.",
+    "Wenn dein Mobilfunksignal schwach ist und du die Zugangsdaten für das WLAN am Eingang über Airbnb erhalten hast, verbinde dich damit und öffne dann den Link."
+  ],
+  [
+    "Utiliza el botón únicamente cuando el portón esté completamente cerrado y despejado.",
+    "Use the button only when the gate is completely closed and its path is clear.",
+    "Utilise le bouton uniquement lorsque le portail est entièrement fermé et dégagé.",
+    "Benutze die Schaltfläche nur, wenn das Tor vollständig geschlossen und der Torbereich frei ist."
+  ]
+],
   "mapLabel": [
     "Ver ubicación en Google Maps",
     "View location on Google Maps",
     "Voir l’emplacement sur Google Maps",
     "Standort auf Google Maps ansehen"
   ],
-  "location": "https://maps.app.goo.gl/2qcLoJYxQ11QYH4HA",
+  "location": "https://maps.app.goo.gl/CCG5xuPGhPzsP2ar9",
   "photoAlt": [
     "Portón de entrada de Nature Paradise",
     "Nature Paradise entrance gate",
@@ -353,25 +371,25 @@ export const checkout = {
     "So funktioniert der Check-out"
   ],
   "steps": [
-    [
-      "La hora de salida es a las 11:00 a. m.",
-      "Check-out is at 11:00 a.m.",
-      "Le départ est à 11 h.",
-      "Check-out ist um 11 Uhr."
-    ],
-    [
-      "Abre el portón con el control remoto. Antes de salir, deja el control en la caja de la cocina.",
-      "Open the gate with the remote. Before you leave, return the remote to the box in the kitchen.",
-      "Ouvre le portail avec la télécommande. Avant de partir, dépose-la dans la boîte prévue à cet effet dans la cuisine.",
-      "Öffne das Tor mit der Fernbedienung. Lege sie vor der Abfahrt in die Box in der Küche."
-    ],
-    [
-      "El portón permanece abierto mientras los sensores detectan tu vehículo en el paso.",
-      "The gate stays open while the sensors detect your vehicle in the gateway.",
-      "Le portail reste ouvert tant que les capteurs détectent ton véhicule dans le passage.",
-      "Das Tor bleibt offen, solange die Sensoren dein Fahrzeug in der Durchfahrt erkennen."
-    ]
+  [
+    "La hora de salida es a las 11:00 a. m.",
+    "Check-out is at 11:00 a.m.",
+    "Le départ est à 11 h.",
+    "Check-out ist um 11 Uhr."
+  ],
+  [
+    "Deja el control remoto dentro de tu dormitorio, exactamente donde lo encontraste.",
+    "Leave the remote control in your room, exactly where you found it.",
+    "Laisse la télécommande dans ta chambre, exactement là où tu l’as trouvée.",
+    "Lass die Fernbedienung in deinem Zimmer genau dort, wo du sie gefunden hast."
+  ],
+  [
+    "Conéctate a Internet, dirígete al portón y utiliza el mismo enlace de Airbnb para tu salida definitiva. Pulsa el botón solo cuando el portón esté completamente cerrado y despejado.",
+    "Connect to the internet, go to the gate and use the same Airbnb link for your final departure. Press the button only when the gate is fully closed and the path is clear.",
+    "Connecte-toi à Internet, rends-toi au portail et utilise le même lien Airbnb pour ton départ définitif. Appuie sur le bouton uniquement lorsque le portail est entièrement fermé et dégagé.",
+    "Verbinde dich mit dem Internet, gehe zum Tor und nutze denselben Airbnb-Link für deine endgültige Abreise. Drücke die Schaltfläche nur, wenn das Tor vollständig geschlossen und der Torbereich frei ist."
   ]
+]
 };
 
 export const healthServices = [

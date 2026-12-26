@@ -1,6 +1,6 @@
-# Nature Paradise · Self check-in — piloto no publicado
+# Nature Paradise · Self check-in — piloto de prueba
 
-Este módulo se mantiene en una rama independiente. No abre el portón ni modifica la guía pública, el Mini Market ni la base de datos de producción. No instalar el SQL ni desplegar la función sin validar un entorno de pruebas.
+Este piloto no puede abrir el portón: el backend no ejecuta ninguna petición al proveedor. Usa dos tablas aisladas de prueba dentro del proyecto existente, sin modificar tablas, vistas o página del Mini Market. La guía pública no enlaza estas páginas de prueba.
 
 ## Flujo previsto
 
@@ -12,9 +12,9 @@ Este módulo se mantiene en una rama independiente. No abre el portón ni modifi
 
 ## Antes de habilitar el piloto
 
-1. Probar la migración en una instancia aislada, sin aplicar el esquema a la base productiva. Limitar la función a sus tablas propias; configurar el origen y URL de pruebas.
-2. Autorizar expresamente una cuenta administrativa existente de Supabase en gate_admins. El acceso al Mini Market por sí solo no autoriza a administrar el portón.
-3. Desplegar la función de pruebas con verify_jwt=false: la propia función exige el token de reserva para acciones de huésped, y valida el JWT con Auth y gate_admins para cualquier acción administrativa.
+1. La migración aislada fue aplicada al proyecto existente; se comprobó la actualización de un solo uso en una transacción revertida y que ambos roles de cliente carecen de permisos sobre las tablas.
+2. El propietario autorizó expresamente reutilizar la única cuenta administradora del Mini Market; se registró en gate_admins. El acceso al Mini Market por sí solo no otorga acceso al portón.
+3. Función de pruebas desplegada con verify_jwt=false: la propia función exige el token de reserva para acciones de huésped, y valida el JWT con Auth y gate_admins para cualquier acción administrativa.
 4. Ejecutar pruebas de login no autorizado, acceso fuera de horario, enlace inválido, doble clic, concurrencia, revocación, vencimiento, error del servidor y vista previa del enlace. Verificar en la base que solamente se registra un consumo. Probar en iPhone y Android.
 5. Ajustar el nombre y la contraseña del Wi-Fi de huéspedes, las instrucciones de devolución del control y un medio de contacto de respaldo. No almacenar datos sensibles innecesarios.
 
@@ -28,4 +28,4 @@ Este módulo se mantiene en una rama independiente. No abre el portón ni modifi
 
 ## Estado de este borrador
 
-Sintaxis de los módulos JavaScript del frontend comprobada localmente. Aún faltan pruebas de integración contra Supabase y revisión operativa del portón. No se ha desplegado ni ejecutado ninguna orden real.
+Sintaxis frontend y cuatro pruebas automáticas con servicios simulados comprobadas. La función de prueba está desplegada; se comprobó el consumo único y los permisos de tablas en Supabase. El panel comprueba únicamente la presencia y estructura de la URL de eWeLink sin exponerla o activarla. La prueba presencial de extremo a extremo y la activación física siguen pendientes; esta versión NO ejecuta órdenes reales.

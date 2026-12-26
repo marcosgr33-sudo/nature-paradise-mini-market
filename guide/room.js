@@ -80,11 +80,28 @@ export const directions = {
     "Wie komme ich zu meinem Zimmer?"
   ],
   "intro": [
-    "Selecciona el dormitorio de tu reserva para ver cómo llegar.",
-    "Select the room in your reservation to see how to get there.",
-    "Sélectionne la chambre de ta réservation pour voir comment y accéder.",
-    "Wähle das Zimmer aus deiner Buchung, um den Weg dorthin zu sehen."
+  "Busca en tu reserva el nombre de tu dormitorio y selecciónalo aquí para ver cómo llegar a él.",
+  "Find the name of your room in your reservation and select it here to see how to get there.",
+  "Repère le nom de ta chambre dans ta réservation et sélectionne-la ici pour savoir comment y accéder.",
+  "Suche den Namen deines Zimmers in deiner Buchung und wähle ihn hier aus, um den Weg dorthin zu sehen."
+],
+  "sharedSign": {
+  "file": "letrero-dormitorios-compartidos.webp",
+  "width": 1535,
+  "height": 1024,
+  "alt": [
+    "Letrero de dormitorios con baño compartido: Twins (A), Japonesa (B) y Fresca (C).",
+    "Shared bathroom rooms sign: Twins (A), Japonesa (B) and Fresca (C).",
+    "Panneau des chambres avec salle de bain partagée : Twins (A), Japonesa (B) et Fresca (C).",
+    "Hinweisschild für Zimmer mit Gemeinschaftsbad: Twins (A), Japonesa (B) und Fresca (C)."
   ],
+  "caption": [
+    "Busca este letrero para identificar el acceso a los dormitorios con baño compartido.",
+    "Look for this sign to identify the entrance to the rooms with a shared bathroom.",
+    "Repère ce panneau pour identifier l’accès aux chambres avec salle de bain partagée.",
+    "Achte auf dieses Schild, um den Zugang zu den Zimmern mit Gemeinschaftsbad zu finden."
+  ]
+},
   "sharedTitle": [
     "Dormitorios con baño compartido",
     "Rooms with a shared bathroom",

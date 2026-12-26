@@ -1,7 +1,7 @@
 import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
-import * as roomGuide from './room.js?v=autonomous-arrival-v1';
+import * as roomGuide from './room.js?v=shared-sign-v1';
 import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=autonomous-arrival-v1';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
@@ -435,9 +435,20 @@ function showGuide() {
         const directions = roomGuide.directions;
         const directionsCard = row(t(directions.title), [t(directions.intro)]);
         directionsCard.classList.add('room-directions');
-        function routeGroup(label, entries, sharedSteps = []) {
+        function routeGroup(label, entries, sharedSteps = [], sign = null) {
           const group = node('section','','direction-group');
           group.append(node('h4', t(label)));
+          if (sign) {
+            const figure = node('figure','','arrival-photo');
+            const image = node('img','','arrival-gate');
+            image.src='./guide/'+sign.file;
+            image.alt=t(sign.alt);
+            image.width=sign.width;
+            image.height=sign.height;
+            image.loading='lazy';
+            figure.append(image,node('figcaption',t(sign.caption)));
+            group.append(figure);
+          }
           for (const entry of entries) {
             const details = node('details','','direction-detail');
             const summary = node('summary',entry.name);
@@ -458,7 +469,7 @@ function showGuide() {
           }
           return group;
         }
-        directionsCard.append(routeGroup(directions.sharedTitle,directions.shared,directions.sharedSteps));
+        directionsCard.append(routeGroup(directions.sharedTitle,directions.shared,directions.sharedSteps,directions.sharedSign));
         const privateDirections = routeGroup(directions.privateTitle,directions.private);
         privateDirections.append(node('p',t(directions.pending),'direction-pending'));
         directionsCard.append(privateDirections);

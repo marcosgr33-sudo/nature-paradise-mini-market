@@ -4,7 +4,7 @@
 :root{font-family:system-ui,sans-serif;color:#213c30;background:#f2f5ef}*{box-sizing:border-box}body{margin:0;padding:24px 16px}.page{max-width:480px;margin:auto;background:white;border:1px solid #dce4d9;border-radius:24px;padding:24px;box-shadow:0 10px 32px #203d2910}header{text-align:center}header img{width:112px;height:112px;object-fit:contain}h1{font-size:1.75rem;line-height:1.15;margin:12px 0}p{line-height:1.5}h2{font-size:1.2rem}select,button{font:inherit;border-radius:12px;padding:14px;width:100%}select{background:white;border:1px solid #aab9ad}button{border:none;color:white;background:#205b3c;font-weight:700;cursor:pointer}button:disabled{background:#76897b;cursor:not-allowed}.note{background:#fff4d8;padding:12px;border-radius:12px;color:#62420d;font-size:.9rem}.status{padding:12px 0;font-weight:600}a{color:#205b3c}footer{border-top:1px solid #e3e8e0;margin-top:20px;padding-top:16px;font-size:.95rem;text-align:center}ol{padding-left:22px}li{margin-bottom:8px}
 </style></head>
 <body><main class="page"><header><img src="./nature-paradise-logo.webp" alt="Nature Paradise Jarabacoa"><h1 id="title"></h1><select id="lang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></header>
-<p class="note" id="pilot"></p><p id="welcome"></p><ol><li id="step1"></li><li id="step2"></li><li id="step3"></li></ol><p id="remaining"></p><p id="status" class="status" role="status" aria-live="polite"></p><button id="claim" disabled></button><p id="remote"></p><footer><a id="guide" href="./guia.html"></a></footer></main>
+<p class="note" id="pilot"></p><p id="welcome"></p><ol><li id="step1"></li><li id="step2"></li><li id="step3"></li></ol><p id="remaining"></p><p id="status" class="status" role="status" aria-live="polite"></p><button id="claim" disabled></button><p><button id="recheck" hidden></button></p><p id="remote"></p><footer><a id="guide" href="./guia.html"></a></footer></main>
 <script type="module">
 const dictionaries={
 es:["Llegada autónoma","Modo de prueba: este enlace no mueve el portón.","Bienvenido a Nature Paradise Jarabacoa.","Si tu señal de datos móviles es débil, conéctate al Wi-Fi de huéspedes disponible frente al portón. Si tienes buena conexión, puedes continuar directamente.","Permanece a distancia segura, fuera del recorrido del portón.","Usa tu acceso únicamente cuando estés frente a la entrada.","Probar apertura","Durante la estadía, utiliza el control de tu dormitorio. Consulta las instrucciones para devolverlo al salir.","Abrir guía para huéspedes","Comprobando acceso…","Acceso de prueba válido.","Todos los accesos de este enlace se han utilizado.","Este enlace aún no está activo.","El enlace no es válido o ha vencido.","Prueba registrada. No se ha abierto el portón.","No se pudo comprobar el acceso. Contacta con el anfitrión.","Abre el enlace completo que te envió el anfitrión."],
@@ -14,42 +14,56 @@ de:["Selbstständiger Check-in","Testmodus: Dieser Link bewegt das Tor nicht.","
 const $=id=>document.getElementById(id);
 const token=new URLSearchParams(location.hash.slice(1)).get("access");
 const endpoint="https://mfsktzahxzobizpviadv.supabase.co/functions/v1/gate-checkin";
-let state="checking", busy=false, remaining=null, used=null, max=null, waitUntil=0, timer=null;
+let live=false,state="checking", busy=false, remaining=null, used=null, max=null, waitUntil=0, timer=null;
 const extra={
 es:{left:n=>`Accesos de entrada restantes: ${n}`,wait:n=>`Espera ${n} s antes del segundo intento. Úsalo solo si todavía necesitas entrar.`,stale:"El estado del enlace cambió. Comprueba el acceso otra vez.",second:"Segundo intento de prueba"},
 en:{left:n=>`Entry accesses remaining: ${n}`,wait:n=>`Wait ${n}s before the second attempt. Use it only if you still need to enter.`,stale:"Access status changed. Check again.",second:"Second test attempt"},
 fr:{left:n=>`Accès restants : ${n}`,wait:n=>`Attendez ${n} s avant le deuxième essai. Utilisez-le seulement si vous devez encore entrer.`,stale:"L’état de l’accès a changé. Vérifiez à nouveau.",second:"Deuxième essai"},
 de:{left:n=>`Verbleibende Einfahrten: ${n}`,wait:n=>`Warte ${n} s vor dem zweiten Versuch. Nutze ihn nur, wenn du noch hineinfahren musst.`,stale:"Der Zugangsstatus hat sich geändert. Prüfe ihn erneut.",second:"Zweiter Testversuch"}
 };
+const liveText={
+ es:{note:"Acceso de llegada · úsalo solamente frente al portón cerrado y despejado.",ready:"Acceso válido. Comprueba que el portón esté completamente cerrado y listo para abrir.",open:"Abrir portón",second:"Abrir portón por segunda vez",sent:"Orden de apertura enviada. Comprueba que el portón se abra.",paused:"Acceso temporalmente pausado. Espera o contacta con el anfitrión.",uncertain:"No pudimos confirmar la orden. No vuelvas a pulsar; comprueba el portón y contacta con el anfitrión.",wait:n=>`Espera ${n} s y verifica que el portón esté completamente cerrado antes de otro intento.`,check:"Comprobar acceso"},
+ en:{note:"Arrival access · use only at the closed, clear gate.",ready:"Valid access. Check that the gate is completely closed and clear.",open:"Open gate",second:"Open gate a second time",sent:"Opening command sent. Check that the gate opens.",paused:"Access temporarily paused. Wait or contact your host.",uncertain:"We could not confirm the command. Do not press again; check the gate and contact your host.",wait:n=>`Wait ${n}s and ensure the gate is fully closed before another attempt.`,check:"Check access"},
+ fr:{note:"Accès à l’arrivée · utilisez-le uniquement devant le portail fermé et dégagé.",ready:"Accès valide. Vérifiez que le portail est entièrement fermé et dégagé.",open:"Ouvrir le portail",second:"Ouvrir le portail une deuxième fois",sent:"Commande d’ouverture envoyée. Vérifiez que le portail s’ouvre.",paused:"Accès temporairement suspendu. Attendez ou contactez votre hôte.",uncertain:"Commande non confirmée. Ne réappuyez pas ; vérifiez le portail et contactez votre hôte.",wait:n=>`Attendez ${n} s et vérifiez que le portail est complètement fermé avant un nouvel essai.`,check:"Vérifier l’accès"},
+ de:{note:"Anreisezugang · nur am geschlossenen, freien Tor verwenden.",ready:"Gültiger Zugang. Prüfe, ob das Tor vollständig geschlossen und frei ist.",open:"Tor öffnen",second:"Tor zum zweiten Mal öffnen",sent:"Öffnungsbefehl gesendet. Prüfe, ob sich das Tor öffnet.",paused:"Zugang vorübergehend pausiert. Warte oder kontaktiere den Gastgeber.",uncertain:"Befehl nicht bestätigt. Drücke nicht erneut; prüfe das Tor und kontaktiere den Gastgeber.",wait:n=>`Warte ${n} s und prüfe, ob das Tor vollständig geschlossen ist.`,check:"Zugang prüfen"}
+};
 const stateIndex={checking:9,valid:10,used:11,early:12,invalid:13,recorded:14,error:15,missing:16};
 const langs=Object.keys(dictionaries); const preferred=(new URLSearchParams(location.search).get("lang")||navigator.language.slice(0,2)); $("lang").value=langs.includes(preferred)?preferred:"es";
 function render(){
- const lang=$("lang").value,d=dictionaries[lang],x=extra[lang];document.documentElement.lang=lang;
+ const lang=$("lang").value,d=dictionaries[lang],x=extra[lang],l=liveText[lang];document.documentElement.lang=lang;
  ["title","pilot","welcome","step1","step2","step3","claim","remote","guide"].forEach((id,i)=>$(id).textContent=d[i]);$("guide").href="./guia.html?lang="+lang;
  $("remaining").textContent=remaining===null?"":x.left(remaining);
  const wait=Math.max(0,Math.ceil((waitUntil-Date.now())/1000));
  $("status").textContent=state==="cooldown"?(wait?x.wait(wait):d[9]):state==="stale"?x.stale:d[stateIndex[state]??15];
  if(state==="recorded"&&remaining>0&&wait>0)$("status").textContent=d[14]+" "+x.wait(wait);
  if(used===1&&max===2)$("claim").textContent=x.second;
+ if(live){
+  $("pilot").textContent=l.note;$("claim").textContent=used===1?l.second:l.open;
+  if(state==="valid")$("status").textContent=l.ready;
+  if(state==="sent")$("status").textContent=l.sent+(remaining>0&&wait>0?" "+l.wait(wait):"");
+  if(state==="cooldown")$("status").textContent=wait?l.wait(wait):d[9];
+  if(state==="paused"||state==="uncertain")$("status").textContent=l[state];
+ }
+ $("recheck").hidden=busy||!["paused","error","early"].includes(state);$("recheck").textContent=l.check;
  $("claim").disabled=busy||state!=="valid";
 }
 async function request(action){
- const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_12550i2uB9tMwTbluiVfFA_AteekUYN"},body:JSON.stringify({action,token,...(action==="claim"?{expected_uses:used}:{})}),cache:"no-store",referrerPolicy:"no-referrer"});
+ const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_12550i2uB9tMwTbluiVfFA_AteekUYN"},body:JSON.stringify({action,token,live_ui:1,...(action==="claim"?{expected_uses:used}:{})}),cache:"no-store",referrerPolicy:"no-referrer"});
  if(!r.ok)throw Error("request");const result=await r.json();
- if(result.pilot!==true||(!(result.state in stateIndex)&&!["cooldown","stale"].includes(result.state)))throw Error("unexpected");
+ if(typeof result.pilot!=="boolean"||(!(result.state in stateIndex)&&!["cooldown","stale","paused","sent","uncertain"].includes(result.state)))throw Error("unexpected");
  return result;
 }
 function apply(result){
  clearInterval(timer);timer=null;
- state=result.state;remaining=Number.isInteger(result.remaining)?result.remaining:null;used=Number.isInteger(result.uses_count)?result.uses_count:null;max=Number.isInteger(result.max_uses)?result.max_uses:null;
+ live=result.pilot===false;state=result.state;remaining=Number.isInteger(result.remaining)?result.remaining:null;used=Number.isInteger(result.uses_count)?result.uses_count:null;max=Number.isInteger(result.max_uses)?result.max_uses:null;
  waitUntil=Date.now()+Math.max(0,Number(result.retry_after_seconds)||0)*1000;
- if((state==="cooldown"||state==="recorded")&&remaining>0){
+ if((state==="cooldown"||state==="recorded"||state==="sent")&&remaining>0){
    timer=setInterval(()=>{if(Date.now()>=waitUntil){clearInterval(timer);timer=null;refresh();}else render();},1000);
  }
  if(state==="stale")refresh();else render();
 }
 async function refresh(){busy=true;render();try{apply(await request("status"));}catch{state="error";}finally{busy=false;render();}}
-$("lang").addEventListener("change",render);
-$("claim").addEventListener("click",async()=>{if(busy||state!=="valid")return;busy=true;render();try{apply(await request("claim"));}catch{state="error";}finally{busy=false;render();}});
+$("lang").addEventListener("change",render);$("recheck").addEventListener("click",refresh);
+$("claim").addEventListener("click",async()=>{if(busy||state!=="valid")return;busy=true;render();try{apply(await request("claim"));}catch{state=live?"uncertain":"error";}finally{busy=false;render();}});
 if(!token||!/^[a-f0-9]{64}$/.test(token)){state="missing";render();}else{render();refresh();}
 </script></body></html>

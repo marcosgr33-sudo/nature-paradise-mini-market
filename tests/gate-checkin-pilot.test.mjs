@@ -5,12 +5,21 @@ const token="a".repeat(64);
 const uid="01234567-0123-0123-0123-012345678901";
 const record={id:uid,valid_from:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0};
 let handler,inserted,providerCalls=0,providerError=false,deviceRow=null;
+let audits=[],background=[],auditFailure=false;
+globalThis.EdgeRuntime={waitUntil:p=>background.push(p)};
 const sessionJwt="a."+Buffer.from(JSON.stringify({session_id:uid})).toString("base64url")+".b";
 const hash=async value=>Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))).toString("hex");
 let gate={enabled:false,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:null,cycle_seconds:null};
 globalThis.Deno={env:{get:k=>k==="SUPABASE_URL"?"https://test.invalid":k==="EWELINK_WEBHOOK_URL"?"https://us-apia.coolkit.cc/v2/smartscene2/webhooks/execute?id=mock-not-real":"mock-service"},serve:fn=>{handler=fn;}};
 globalThis.fetch=async(url,options={})=>{
  const u=new URL(url);
+ if(u.pathname==="/rest/v1/gate_attempt_events"){
+   if(options.method==="POST"){if(auditFailure)throw Error("simulated audit unavailable");audits.push(JSON.parse(options.body));return Response.json([audits.at(-1)]);}
+   return Response.json(audits);
+ }
+ if(u.pathname==="/rest/v1/gate_push_subscriptions")return Response.json([]);
+ if(u.pathname==="/rest/v1/gate_live_commands")return Response.json([]);
+
  if(u.pathname==="/auth/v1/user")return ["Bearer authorized","Bearer "+sessionJwt].includes(options.headers.Authorization)?Response.json({id:uid}):Response.json({}, {status:401});
  if(u.pathname==="/rest/v1/gate_device_sessions"){
    if(options.method==="POST"){deviceRow=JSON.parse(options.body);return Response.json([deviceRow]);}
@@ -149,4 +158,22 @@ test("deletion only allows inactive pilot links; real links retain history",asyn
  reset();assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,false);
  record.revoked_at=new Date().toISOString();record.live=true;assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,false);
  record.live=false;assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,true);
+});
+
+
+test("audit and history are isolated from gate dispatch; admin only",async()=>{
+ await Promise.all(background.splice(0));audits=[];reset();record.live=true;record.reservation="Mock guest";record.room="Sunset";gate={enabled:true,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:new Date().toISOString(),cycle_seconds:60};providerError=false;
+ const before=providerCalls;
+ assert.equal((await state("status",{live_ui:1})).state,"valid");
+ assert.equal((await state("claim",{expected_uses:0,live_ui:1})).state,"sent");
+ await Promise.all(background.splice(0));
+ assert.equal(audits.length,1);assert.equal(audits[0].reservation,"Mock guest");assert.equal(audits[0].room,"Sunset");assert.equal(audits[0].result,"sent");assert.equal(audits[0].attempt,1);assert.equal(providerCalls,before+1);
+ assert.equal((await state("claim",{expected_uses:0,live_ui:1})).state,"stale");
+ await Promise.all(background.splice(0));assert.equal(audits.at(-1).result,"stale");assert.equal(providerCalls,before+1);
+ assert.equal((await call("history")).status,403);
+ assert.equal((await call("push_config",{},"authorized")).status,403);
+ assert.equal((await call("push_subscribe",{})).status,403);
+ const history=await (await call("history",{},"authorized")).json();assert.equal(history.history.length,2);
+ auditFailure=true;
+ assert.equal((await state("claim",{expected_uses:1,live_ui:1})).state,"sent");await Promise.all(background.splice(0));assert.equal(providerCalls,before+2);auditFailure=false;
 });

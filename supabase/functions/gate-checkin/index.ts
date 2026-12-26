@@ -90,6 +90,111 @@ function getState(row:any,now:number,cooldown=COOLDOWN_MS){
   if(wait>0)return {state:"cooldown",...base,retry_after_seconds:wait};
   return {state:"valid",...base};
 }
+
+/* Administrative notifications. No provider credentials or access tokens are retained in the audit. */
+const pushStates:Record<string,string>={sent:"Comando aceptado",uncertain:"Resultado incierto",used:"Límite alcanzado",early:"Fuera de horario",invalid:"Enlace no válido",cooldown:"Espera obligatoria",paused:"Acceso pausado",stale:"Intento duplicado",error:"Error de solicitud",valid:"No ejecutado"};
+const base64url=(a:Uint8Array)=>btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function pushKeys(){
+  const rows=await rest("gate_push_keys?id=eq.1&select=public_key,private_key");
+  if(rows.length)return rows[0];
+  const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+  const public_key=base64url(new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)));
+  try{return (await rest("gate_push_keys","POST",{id:1,public_key,private_key:jwk.d}))[0];}
+  catch(e){if(e instanceof DatabaseError&&e.status===409)return (await rest("gate_push_keys?id=eq.1&select=public_key,private_key"))[0];throw e;}
+}
+function validSubscription(s:any){
+  try{
+    const u=new URL(s.endpoint);
+    return typeof s.endpoint==="string"&&s.endpoint.length<=1800&&u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&!u.hash&&
+      (/^[a-z0-9-]+\.push\.apple\.com$/.test(u.hostname)||u.hostname==="web.push.apple.com"||u.hostname==="fcm.googleapis.com"||u.hostname==="updates.push.services.mozilla.com")&&
+      typeof s.keys?.p256dh==="string"&&/^[A-Za-z0-9_-]{87}$/.test(s.keys.p256dh)&&typeof s.keys?.auth==="string"&&/^[A-Za-z0-9_-]{22}$/.test(s.keys.auth);
+  }catch{return false;}
+}
+async function authorizedPushDevice(req:Request,actor:string){
+  const credential=req.headers.get("x-gate-device");
+  if(!credential||!devicePattern.test(credential))return null;
+  const hash=await sha(credential);
+  const rows=await rest("gate_device_sessions?select=token_hash&token_hash=eq."+hash+"&user_id=eq."+actor+"&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString()));
+  return rows.length===1?hash:null;
+}
+async function deliverPush(sub:any,payload:any,keys:any){
+  if(!validSubscription(sub))return false;
+  try{
+    const mod=await import("npm:web-push@3.6.7");
+    const webpush=mod.default;
+    await webpush.sendNotification({endpoint:sub.endpoint,keys:sub.keys},JSON.stringify(payload),{TTL:120,urgency:"high",timeout:5000,vapidDetails:{subject:ORIGIN+"/nature-paradise-mini-market/",publicKey:keys.public_key,privateKey:keys.private_key}});
+    return true;
+  }catch(e:any){
+    if(e?.statusCode===404||e?.statusCode===410){
+      try{await rest("gate_push_subscriptions?device_hash=eq."+sub.device_hash+"&endpoint=eq."+encodeURIComponent(sub.endpoint),"DELETE");}catch{}
+    }
+    return false;
+  }
+}
+async function auditClaim(row:any,response:any,commandId:string|null,at:string){
+  if(!row?.live||!row.id)return;
+  const state=typeof response?.state==="string"&&Object.hasOwn(pushStates,response.state)?response.state:"error";
+  const attempt=state==="sent"||state==="uncertain"?response.uses_count:Math.min(row.max_uses,Number(row.uses_count)+1);
+  const event={access_id:row.id,command_id:commandId,occurred_at:at,reservation:row.reservation,room:row.room,attempt:Number.isInteger(attempt)?attempt:null,max_uses:row.max_uses,result:state};
+  await rest("gate_attempt_events","POST",event);
+  // Keep every attempt in the history; repeated identical rejections are notified at most once per minute in normal use.
+  if(!["sent","uncertain","error"].includes(state)){
+    const recent=await rest("gate_attempt_events?select=id&access_id=eq."+row.id+"&result=eq."+state+"&occurred_at=gte."+encodeURIComponent(new Date(Date.parse(at)-60000).toISOString())+"&limit=2");
+    if(recent.length>1)return;
+  }
+  const subscriptions=await rest("gate_push_subscriptions?select=device_hash,endpoint,keys,gate_device_sessions!inner(expires_at,revoked_at)&gate_device_sessions.revoked_at=is.null&gate_device_sessions.expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&limit=30");
+  if(!subscriptions.length)return;
+  const keys=await pushKeys();
+  const time=new Intl.DateTimeFormat("es-DO",{timeZone:"America/Santo_Domingo",dateStyle:"short",timeStyle:"medium"}).format(new Date(at));
+  const payload={title:pushStates[state],body:row.reservation+" · "+row.room+" · "+time+" · Intento "+attempt+" de "+row.max_uses,tag:"gate-"+crypto.randomUUID()};
+  await Promise.allSettled(subscriptions.map((s:any)=>deliverPush(s,payload,keys)));
+}
+function scheduleAudit(row:any,res:Response,commandId:string|null,at:string){
+  if(!row?.live)return;
+  try{
+    const task=res.clone().json().then(body=>auditClaim(row,body,commandId,at)).catch(()=>{console.warn("Gate audit unavailable");});
+    const runtime=(globalThis as any).EdgeRuntime;
+    if(runtime?.waitUntil)runtime.waitUntil(task);
+  }catch{/* audit must never affect the gate response */}
+}
+async function pushAdmin(req:Request,body:any,actor:string){
+  if(body.action==="history"){
+    const events=await rest("gate_attempt_events?select=id,access_id,command_id,occurred_at,reservation,room,attempt,max_uses,result&order=occurred_at.desc&limit=100");
+    const commands=await rest("gate_live_commands?kind=eq.guest&select=id,created_at,attempt,result,gate_access_pilot(reservation,room,max_uses)&order=created_at.desc&limit=100");
+    const known=new Set(events.map((e:any)=>e.command_id).filter(Boolean));
+    const history=events.concat(commands.filter((c:any)=>!known.has(c.id)).map((c:any)=>({id:c.id,occurred_at:c.created_at,reservation:c.gate_access_pilot?.reservation,room:c.gate_access_pilot?.room,max_uses:c.gate_access_pilot?.max_uses,attempt:c.attempt,result:c.result==="accepted"?"sent":c.result==="unknown"?"uncertain":"pending"}))).sort((a:any,b:any)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at)).slice(0,100);
+    return json({history});
+  }
+  const device_hash=await authorizedPushDevice(req,actor);
+  if(!device_hash)return json({error:"remember_device_required"},403);
+  if(body.action==="push_config"){
+    const keys=await pushKeys();
+    const existing=await rest("gate_push_subscriptions?select=device_hash&device_hash=eq."+device_hash);
+    return json({public_key:keys.public_key,subscribed:existing.length===1});
+  }
+  if(body.action==="push_subscribe"){
+    if(!validSubscription(body.subscription))return json({error:"subscription"},400);
+    const s=body.subscription;
+    // One subscription per remembered device; no arbitrary outbound target is accepted.
+    const existing=await rest("gate_push_subscriptions?select=device_hash&device_hash=eq."+device_hash);
+    const data={endpoint:s.endpoint,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth},updated_at:new Date().toISOString()};
+    if(existing.length)await rest("gate_push_subscriptions?device_hash=eq."+device_hash,"PATCH",data);
+    else await rest("gate_push_subscriptions","POST",{device_hash,...data});
+    return json({subscribed:true});
+  }
+  if(body.action==="push_unsubscribe"){
+    await rest("gate_push_subscriptions?device_hash=eq."+device_hash,"DELETE");return json({subscribed:false});
+  }
+  if(body.action==="push_test"){
+    const sub=(await rest("gate_push_subscriptions?select=device_hash,endpoint,keys&device_hash=eq."+device_hash))[0];
+    if(!sub)return json({error:"subscription"},400);
+    const ok=await deliverPush(sub,{title:"Nature Paradise · Prueba",body:"Notificaciones activas. Esta prueba no acciona el portón.",tag:"gate-test"},await pushKeys());
+    return json({delivered:ok});
+  }
+  return json({error:"action"},400);
+}
+
 Deno.serve(async(req:Request)=>{
   if(req.headers.get("origin")!==ORIGIN)return json({error:"origin"},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:common});
@@ -102,8 +207,10 @@ Deno.serve(async(req:Request)=>{
     if(body.action==="status"||body.action==="claim"){
       if(typeof body.token!=="string"||!tokenPattern.test(body.token))return json({state:"invalid",remaining:0});
       const hash=await sha(body.token), field="gate_access_pilot?token_hash=eq."+hash;
-      const read=async()=>{const rows=await rest(field+"&select=valid_from,expires_at,claimed_at,revoked_at,last_claim_at,max_uses,uses_count,live");return rows[0];};
+      const read=async()=>{const rows=await rest(field+"&select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,last_claim_at,max_uses,uses_count,live");return rows[0];};
       const row=await read(), now=new Date(), current=getState(row,now.getTime(),row?.live?0:COOLDOWN_MS);
+      let commandId:string|null=null;
+      const perform=async()=>{
       if(row?.live){
         if(body.live_ui!==1)return json({state:"paused",pilot:false});
         if(current.state!=="valid")return json({...current,pilot:false});
@@ -115,6 +222,7 @@ Deno.serve(async(req:Request)=>{
         if(!Number.isInteger(body.expected_uses)||body.expected_uses!==row.uses_count)return json({...current,state:"stale",pilot:false});
         const reserved=await rest("rpc/gate_reserve_live_command","POST",{p_kind:"guest",p_hash:hash,p_expected:body.expected_uses,p_actor:null});
         if(reserved.state!=="reserved")return json({...current,...reserved,pilot:false});
+        commandId=reserved.command_id;
         return json(await dispatch(reserved,url));
       }
       if(body.action==="status"||current.state!=="valid")return json(current);
@@ -131,8 +239,14 @@ Deno.serve(async(req:Request)=>{
       if(rows.length!==1)return json(getState(await read(),Date.now()));
       const remaining=row.max_uses-expected-1;
       return json({state:"recorded",remaining,uses_count:expected+1,max_uses:row.max_uses,retry_after_seconds:remaining>0?COOLDOWN_MS/1000:0});
+      };
+      let response:Response;
+      try{response=await perform();}catch{response=json({error:"request failed"},500);}
+      if(body.action==="claim")scheduleAudit(row,response,commandId,now.toISOString());
+      return response;
     }
     const actor=await admin(req);if(!actor)return json({error:"forbidden"},403);
+    if(["history","push_config","push_subscribe","push_unsubscribe","push_test"].includes(body.action))return await pushAdmin(req,body,actor);
     if(body.action==="remember_device"){
       const header=req.headers.get("authorization");
       if(req.headers.has("x-gate-device")||!header)return json({error:"forbidden"},403);
@@ -206,3 +320,4 @@ Deno.serve(async(req:Request)=>{
     return json({error:"action"},400);
   }catch{return json({error:"request failed"},500);}
 });
+

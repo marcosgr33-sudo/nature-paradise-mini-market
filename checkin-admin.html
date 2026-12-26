@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQo02WClrEmbctc/fdxJSvY6xsxcuG4kx/lzQM6Fh4Q='; style-src 'unsafe-inline'; connect-src https://mfsktzahxzobizpviadv.supabase.co; img-src 'self' data:; form-action 'none'; base-uri 'none'"><title>Administrar llegadas | Nature Paradise</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CX1KPtXEWx5mOqrrTaABNDrQuqFZT2Yod0X8QF7oIS0='; style-src 'unsafe-inline'; connect-src https://mfsktzahxzobizpviadv.supabase.co; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'"><link rel="manifest" href="./checkin-admin.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Administrar llegadas | Nature Paradise</title>
 <style>
 :root{font-family:system-ui,sans-serif;background:#edf2ed;color:#213d30}*{box-sizing:border-box}body{padding:16px;margin:0}main{max-width:620px;margin:auto;background:white;border-radius:20px;padding:24px}h1{font-size:1.45rem;margin:0 0 24px}h2{font-size:1.2rem;margin:24px 0 12px}label{display:block;margin:12px 0;font-weight:600}input,select,button{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #a9bcac;border-radius:10px;background:white;color:#213d30}input[type=checkbox]{width:auto;accent-color:#205b3c}button{background:#205b3c;color:white;border:0;font-weight:700;margin-top:8px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e9f1eb;color:#205b3c;border:1px solid #cadbce}button.danger{background:#fff0f0;color:#9c3232;border:1px solid #efc5c5}button.subtle{background:none;color:#52685a;font-weight:500;text-decoration:underline;border:0;padding:8px}p{line-height:1.5}.note{background:#fff1ce;padding:12px;border-radius:12px}.muted{font-size:.88rem;color:#64796b}a{color:#205b3c}article{border-top:1px solid #dbe5dc;padding:12px 0;overflow-wrap:anywhere}article p{font-size:.92rem;margin:5px 0}article button{width:auto;margin-right:6px;font-size:.9rem;padding:8px 14px}textarea{box-sizing:border-box;width:100%;min-height:180px;font:inherit;padding:12px;border:1px solid #a9bcac;border-radius:10px;resize:vertical}details{margin:9px 0;border:1px solid #dbe5dc;border-radius:10px;padding:12px}details summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}footer{border-top:1px solid #dbe5dc;margin-top:24px;padding-top:12px}.status{font-size:.92rem;margin:8px 0}.status:empty{display:none}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}input[type=date],input[type=time]{min-width:0;max-width:100%}[hidden]{display:none!important}@media(max-width:360px){main{padding:16px}.pair{grid-template-columns:1fr;gap:0}}
 </style></head><body><main>
@@ -18,7 +18,7 @@
 <details><summary>Wi-Fi de llegada (opcional)</summary><label>Nombre de la red de huéspedes<input id="guestWifi" maxlength="64" autocomplete="off" placeholder="Nombre de la red cerca del portón"></label><label>Contraseña de la red de huéspedes<input id="guestWifiPassword" type="password" maxlength="128" autocomplete="off" placeholder="Solo si la red requiere contraseña"></label><p class="muted">Se añadirá únicamente al mensaje para Airbnb.</p></details>
 <button id="generate" disabled>Generar enlace de acceso</button></form>
 <section id="result" hidden><h2 id="resultTitle">Enlace de llegada</h2><textarea id="message" readonly></textarea><button id="copy">Copiar mensaje</button><p><a id="openLink" target="_blank" rel="noopener noreferrer">Abrir enlace de acceso</a></p></section>
-<h2>Accesos recientes</h2><button class="secondary" id="refresh">Actualizar lista</button><div id="list"></div>
+<section><h2>Notificaciones del portón</h2><p class="muted" id="pushStatus" role="status">Preparando…</p><button id="pushEnable" disabled>Activar notificaciones en este dispositivo</button><button class="secondary" id="pushTest" hidden>Enviar prueba (sin abrir el portón)</button><button class="subtle" id="pushDisable" hidden>Desactivar notificaciones</button></section><section><h2>Historial de intentos</h2><p class="muted">Hora dominicana. Comando aceptado no confirma apertura física.</p><button class="secondary" id="historyRefresh">Actualizar historial</button><div id="attemptHistory" aria-live="polite"></div></section><h2>Accesos recientes</h2><button class="secondary" id="refresh">Actualizar lista</button><div id="list"></div>
 <footer><p id="mode" class="muted"></p><p id="connection" class="muted"></p><button id="pause" class="danger" hidden>Pausar todos los accesos reales</button><button id="resume" class="secondary" hidden>Reactivar accesos reales</button><p id="pauseInfo" class="muted" hidden>Solo para emergencias: pausa todos los enlaces reales, sin revocarlos ni detener un movimiento ya iniciado.</p>
 <section id="testPanel" hidden><h2>Prueba presencial</h2><p>Úsala solo cuando estés frente al portón completamente cerrado y toda la zona esté despejada.</p><button id="testGate">Probar apertura real (una vez)</button></section>
 <details><summary>Seguridad de sesión</summary><p class="muted">Usa la sesión guardada solo en un dispositivo personal protegido por código o Face ID. Puedes desvincularlo si lo pierdes o cambias de teléfono.</p><button class="subtle" id="logout">Desvincular este dispositivo</button><button class="subtle" id="forgetAll">Desvincular todos los dispositivos recordados</button></details></footer>
@@ -56,7 +56,7 @@ const saveDevice=t=>{try{if(t)localStorage.setItem(storageKey,t);else localStora
 const storedDevice=()=>{try{const v=localStorage.getItem(storageKey);return /^npj_device_[a-f0-9]{64}$/.test(v||"")?v:null;}catch{return null;}};
 function resetSession(){
  jwt=null;device=null;saveDevice(null);show("panel",false);show("login",true);show("retrySession",false);show("result",false);
- $("message").value="";$("openLink").removeAttribute("href");$("list").replaceChildren();$("guestWifiPassword").value="";$("guestWifi").value="";
+ $("message").value="";$("openLink").removeAttribute("href");$("list").replaceChildren();$("attemptHistory").replaceChildren();$("guestWifiPassword").value="";$("guestWifi").value="";
 }
 async function call(action,data={}){
  const headers={"Content-Type":"application/json",apikey:key};
@@ -88,8 +88,37 @@ async function listing(){
  }
  if(!r.rows.length)$("list").textContent="No hay accesos recientes.";
 }
+
+let pushReg=null,pushKey=null;
+const pushState=t=>$("pushStatus").textContent=t;
+async function refreshHistory(){
+ const list=$("attemptHistory");list.textContent="Cargando…";
+ try{
+   const r=await call("history"), labels={sent:"Comando aceptado",uncertain:"Resultado incierto",used:"Límite alcanzado",early:"Fuera de horario",invalid:"Enlace no válido",cooldown:"Espera obligatoria",paused:"Acceso pausado",stale:"Intento duplicado",error:"Error de solicitud",valid:"No ejecutado",pending:"Pendiente"};
+   list.replaceChildren();const format=new Intl.DateTimeFormat("es-DO",{timeZone:zone,dateStyle:"medium",timeStyle:"medium"});
+   for(const item of r.history){const a=document.createElement("article"),h=document.createElement("strong"),p=document.createElement("p"),d=document.createElement("p");h.textContent=(item.reservation||"Huésped")+" · "+(item.room||"Dormitorio");p.textContent=format.format(new Date(item.occurred_at))+" · "+(item.attempt?"Intento "+item.attempt+" de "+(item.max_uses||2):"Intento sin número");d.textContent=labels[item.result]||"Resultado no disponible";a.append(h,p,d);list.append(a);}
+   if(!r.history.length)list.textContent="Todavía no hay intentos registrados.";
+ }catch{list.textContent="No se pudo cargar el historial. Pulsa Actualizar historial.";}
+}
+function decodeKey(key){const b=atob(key.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(key.length/4)*4,"="));return Uint8Array.from(b,c=>c.charCodeAt(0));}
+async function preparePush(){
+ $("pushEnable").disabled=true;show("pushTest",false);show("pushDisable",false);pushKey=null;
+ if(!device){pushState("Inicia sesión con «Mantener sesión en este dispositivo» para activar alertas.");return;}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){pushState("En iPhone, abre Llegadas desde el icono de pantalla de inicio (iOS 16.4 o superior).");return;}
+ if(Notification.permission==="denied"){pushState("Permiso denegado. Revisa Ajustes > Notificaciones.");return;}
+ try{
+   const r=await call("push_config");pushKey=r.public_key;pushReg=await navigator.serviceWorker.register("./gate-admin-sw.js",{scope:"./checkin-admin.html"});
+   if(!pushReg.active){const worker=pushReg.installing||pushReg.waiting;if(worker)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("worker")),10000);const check=()=>{if(worker.state==="activated"){clearTimeout(timer);resolve();}else if(worker.state==="redundant"){clearTimeout(timer);reject(Error("worker"));}};worker.addEventListener("statechange",check);check();});}
+   const sub=await pushReg.pushManager.getSubscription();if(sub&&r.subscribed&&Notification.permission==="granted"){pushState("Notificaciones activadas. Envía una prueba.");show("pushTest",true);show("pushDisable",true);}else{pushState("Activa las alertas en este dispositivo.");$("pushEnable").disabled=false;}
+ }catch{pushState("No se pudieron preparar las notificaciones. Vuelve a abrir la aplicación.");}
+}
+$("historyRefresh").addEventListener("click",refreshHistory);
+$("pushEnable").addEventListener("click",async()=>{if(!pushReg||!pushKey)return;$("pushEnable").disabled=true;try{const permission=await Notification.requestPermission();if(permission!=="granted"){pushState("No se concedió permiso.");return;}let sub=await pushReg.pushManager.getSubscription();if(!sub)sub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(pushKey)});await call("push_subscribe",{subscription:sub.toJSON()});pushState("Notificaciones activadas. Envía una prueba.");show("pushTest",true);show("pushDisable",true);}catch{pushState("No se pudo activar. Comprueba la conexión y reintenta.");$("pushEnable").disabled=false;}});
+$("pushTest").addEventListener("click",async()=>{$("pushTest").disabled=true;try{const r=await call("push_test");pushState(r.delivered?"Prueba aceptada por el servicio Push. Comprueba el iPhone.":"No se pudo entregar. Desactiva y vuelve a activar.");}catch{pushState("No se pudo enviar la prueba.");}finally{$("pushTest").disabled=false;}});
+$("pushDisable").addEventListener("click",async()=>{try{await call("push_unsubscribe");const sub=await pushReg?.pushManager.getSubscription();if(sub)await sub.unsubscribe();await preparePush();}catch{pushState("No se pudieron desactivar. Reintenta.");}});
+
 async function enter(){
- await listing();syncArrivalDate();show("login",false);show("retrySession",false);show("panel",true);
+ await listing();syncArrivalDate();show("login",false);show("retrySession",false);show("panel",true);void refreshHistory();void preparePush();
 }
 async function restore(){
  if(restoreBusy)return;restoreBusy=true;device=storedDevice();
@@ -111,7 +140,7 @@ $("login").addEventListener("submit",async e=>{
        else{const oldJwt=jwt;device=saved.device_token;try{await call("forget_device");}catch{}device=null;jwt=oldJwt;warning="Tu navegador no permite guardar la sesión.";}
      }catch{warning="Sesión iniciada, pero no se pudo recordar el dispositivo.";}
    }else saveDevice(null);
-   status(warning);
+   status(warning);void preparePush();
  }catch(e){jwt=null;status("No se pudo iniciar sesión o la cuenta no tiene autorización.");show("login",true);show("panel",false);}
  finally{$("password").value="";b.disabled=false;}
 });
@@ -150,7 +179,8 @@ $("logout").addEventListener("click",async()=>{
  catch(e){report(e,"No se pudo desvincular. Inténtalo cuando tengas conexión.");}
 });
 $("forgetAll").addEventListener("click",async()=>{if(!confirm("¿Desvincular todos los dispositivos recordados? Tendrás que iniciar sesión de nuevo."))return;try{await call("forget_all_devices");resetSession();status("Dispositivos recordados desvinculados.");}catch(e){report(e,"No se pudo desvincular.");}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncArrivalDate();if(device||jwt)listing().catch(e=>report(e,"No se pudo actualizar el estado."));}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncArrivalDate();if(device||jwt){listing().catch(e=>report(e,"No se pudo actualizar el estado."));void refreshHistory();}}});
 window.addEventListener("pageshow",syncArrivalDate);
 restore();
 </script></body></html>
+

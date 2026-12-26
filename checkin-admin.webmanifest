@@ -1,0 +1,10 @@
+{
+  "id": "./checkin-admin.html",
+  "name": "Nature Paradise Llegadas",
+  "short_name": "Llegadas",
+  "start_url": "./checkin-admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2ed",
+  "theme_color": "#205b3c"
+}

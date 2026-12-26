@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CX1KPtXEWx5mOqrrTaABNDrQuqFZT2Yod0X8QF7oIS0='; style-src 'unsafe-inline'; connect-src https://mfsktzahxzobizpviadv.supabase.co; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'"><link rel="manifest" href="./checkin-admin.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Administrar llegadas | Nature Paradise</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xAdGhGAqQIbZuUXxN5XGByueqPQOZ8+4pBsAEKJXyAI='; style-src 'unsafe-inline'; connect-src https://mfsktzahxzobizpviadv.supabase.co; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'"><link rel="manifest" href="./checkin-admin.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Administrar llegadas | Nature Paradise</title>
 <style>
 :root{font-family:system-ui,sans-serif;background:#edf2ed;color:#213d30}*{box-sizing:border-box}body{padding:16px;margin:0}main{max-width:620px;margin:auto;background:white;border-radius:20px;padding:24px}h1{font-size:1.45rem;margin:0 0 24px}h2{font-size:1.2rem;margin:24px 0 12px}label{display:block;margin:12px 0;font-weight:600}input,select,button{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #a9bcac;border-radius:10px;background:white;color:#213d30}input[type=checkbox]{width:auto;accent-color:#205b3c}button{background:#205b3c;color:white;border:0;font-weight:700;margin-top:8px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e9f1eb;color:#205b3c;border:1px solid #cadbce}button.danger{background:#fff0f0;color:#9c3232;border:1px solid #efc5c5}button.subtle{background:none;color:#52685a;font-weight:500;text-decoration:underline;border:0;padding:8px}p{line-height:1.5}.note{background:#fff1ce;padding:12px;border-radius:12px}.muted{font-size:.88rem;color:#64796b}a{color:#205b3c}article{border-top:1px solid #dbe5dc;padding:12px 0;overflow-wrap:anywhere}article p{font-size:.92rem;margin:5px 0}article button{width:auto;margin-right:6px;font-size:.9rem;padding:8px 14px}textarea{box-sizing:border-box;width:100%;min-height:180px;font:inherit;padding:12px;border:1px solid #a9bcac;border-radius:10px;resize:vertical}details{margin:9px 0;border:1px solid #dbe5dc;border-radius:10px;padding:12px}details summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}footer{border-top:1px solid #dbe5dc;margin-top:24px;padding-top:12px}.status{font-size:.92rem;margin:8px 0}.status:empty{display:none}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}input[type=date],input[type=time]{min-width:0;max-width:100%}[hidden]{display:none!important}@media(max-width:360px){main{padding:16px}.pair{grid-template-columns:1fr;gap:0}}
 </style></head><body><main>
-<h1>Nature Paradise · Llegadas</h1>
+<h1>Nature Paradise · Llegadas y salidas</h1>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <form id="login" hidden><label>Correo electrónico<input type="email" id="email" name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Contraseña<input type="password" id="password" name="password" required autocomplete="current-password"></label><label class="muted"><input type="checkbox" id="remember" checked> Mantener sesión en este dispositivo (30 días)</label><button>Iniciar sesión</button></form>
 <button class="secondary" id="retrySession" hidden>Reintentar conexión</button>
 <section id="panel" hidden>
 <form id="create"><label>Primer nombre del huésped<input id="reservation" required maxlength="80" placeholder="Ej. María" autocomplete="off"></label><label>Habitación<select id="room" required><option value="">Seleccionar habitación</option><option>Fresca</option><option>Twins</option><option>Japonesa</option><option>Sunset</option><option>Breeze</option><option>Señorita</option><option>Prueba</option></select></label>
-<div id="normalDate"><label>Fecha de llegada<input type="date" id="arrival" required></label></div>
+<div id="normalDate"><label>Fecha de llegada<input type="date" id="arrival" required></label></div><label>Fecha de salida<input type="date" id="departure" required></label><label>Hora límite para abrir al salir<input type="time" id="departureCutoff" value="12:00" required></label><p class="muted">Check-out a las 11:00 a. m. · margen de apertura hasta las 12:00 p. m. (ajustable). Dos intentos de entrada y una apertura independiente para la salida.</p>
 <details id="special"><summary>Check-in especial</summary>
-<p class="muted">Elige cuándo comienza y cuándo vence el enlace. Máximo 36 horas; no es el horario de salida de la habitación.</p>
+<p class="muted">Elige cuándo comienza y cuándo vence el enlace. Máximo 36 horas; este horario corresponde exclusivamente a la entrada.</p>
 <div class="pair"><label>Fecha de inicio<input id="startDate" type="date"></label><label>Hora de inicio<input id="startTime" type="time" value="10:00"></label></div>
 <div class="pair"><label>Fecha de vencimiento<input id="endDate" type="date"></label><label>Hora de vencimiento<input id="endTime" type="time" value="00:00"></label></div>
 <p class="muted">Hora dominicana · hasta dos aperturas.</p></details>
@@ -31,11 +31,12 @@ const localDate=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:zone,year:"numeric
 const nextDay=d=>{const t=Date.parse(d+"T00:00:00Z");return Number.isFinite(t)?new Date(t+86400000).toISOString().slice(0,10):""};
 const timestamp=v=>new Intl.DateTimeFormat("es-DO",{timeZone:zone,dateStyle:"short",timeStyle:"short"}).format(new Date(v));
 let previousToday="",specialEndEdited=false,previousSpecialDate="";
+function syncDeparture(){const a=$("special").open?$("startDate").value:$("arrival").value;const minimum=nextDay(a||localDate());$("departure").min=minimum;if(!$("departure").value||$("departure").value<minimum)$("departure").value=minimum;}
 function syncArrivalDate(){
  const today=localDate(),field=$("arrival");field.min=today;
  if(!field.value||field.value===previousToday||field.value<today)field.value=today;
  // Preserve an intentionally selected late arrival beginning yesterday while still valid.
- previousToday=today;
+ previousToday=today;syncDeparture();
 }
 function syncSpecial(){
  const on=$("special").open;
@@ -48,7 +49,8 @@ function syncSpecial(){
  }else if($("startDate").value>=localDate()){$("arrival").value=$("startDate").value;}
 }
 syncArrivalDate();
-$("special").addEventListener("toggle",syncSpecial);
+$("arrival").addEventListener("change",syncDeparture);$("startDate").addEventListener("change",syncDeparture);
+$("special").addEventListener("toggle",()=>{syncSpecial();syncDeparture();});
 $("startDate").addEventListener("change",()=>{const date=$("startDate").value;if(!specialEndEdited||$("endDate").value===nextDay(previousSpecialDate))$("endDate").value=nextDay(date);previousSpecialDate=date;});
 $("endDate").addEventListener("change",()=>specialEndEdited=true);
 const show=(id,on)=>$(id).hidden=!on;const status=text=>$("status").textContent=text;
@@ -78,12 +80,12 @@ async function listing(){
  $("list").replaceChildren();
  for(const row of r.rows){
    const a=document.createElement("article"),h=document.createElement("strong"),p=document.createElement("p");
-   h.textContent=row.reservation+" · "+row.room+(row.live?"":" · Prueba");
+   h.textContent=row.reservation+" · "+row.room+" · "+(row.parent_id?"Check-out":"Check-in")+(row.live?"":" · Prueba");
    const inactive=Boolean(row.revoked_at||row.uses_count>=row.max_uses||Date.parse(row.expires_at)<=Date.now());
    p.textContent=timestamp(row.valid_from)+" – "+timestamp(row.expires_at)+" | "+(row.revoked_at?"Revocado":row.uses_count>=row.max_uses?"Agotado":Date.parse(row.expires_at)<=Date.now()?"Vencido":row.uses_count+" de "+row.max_uses+" usos");
    a.append(h,p);
-   if(!inactive)a.append(actionButton("Revocar","secondary",async()=>{if(row.live&&!confirm("¿Revocar este enlace de llegada?"))return;const result=await call("revoke",{id:row.id});status(result.revoked?"Acceso revocado.":"El acceso cambió; revisa la lista.");await listing();}));
-   if(inactive&&!row.live)a.append(actionButton("Borrar","danger",async()=>{if(!confirm("¿Borrar este enlace de prueba inactivo?"))return;const result=await call("delete_test",{id:row.id});status(result.deleted?"Prueba eliminada.":"No se pudo borrar: revisa su estado.");await listing();}));
+   if(!inactive)a.append(actionButton("Revocar acceso completo","secondary",async()=>{if(!confirm("¿Revocar el acceso de entrada y salida de esta reserva?"))return;const result=await call("revoke_stay",{id:row.id});status(result.revoked?"Acceso revocado.":"El acceso cambió; revisa la lista.");await listing();}));
+   if(inactive&&!row.live&&!row.parent_id&&!r.rows.some(child=>child.parent_id===row.id))a.append(actionButton("Borrar","danger",async()=>{if(!confirm("¿Borrar este enlace de prueba inactivo?"))return;const result=await call("delete_test",{id:row.id});status(result.deleted?"Prueba eliminada.":"No se pudo borrar: revisa su estado.");await listing();}));
    $("list").append(a);
  }
  if(!r.rows.length)$("list").textContent="No hay accesos recientes.";
@@ -96,7 +98,7 @@ async function refreshHistory(){
  try{
    const r=await call("history"), labels={sent:"Comando aceptado",uncertain:"Resultado incierto",used:"Límite alcanzado",early:"Fuera de horario",invalid:"Enlace no válido",cooldown:"Espera obligatoria",paused:"Acceso pausado",stale:"Intento duplicado",error:"Error de solicitud",valid:"No ejecutado",pending:"Pendiente"};
    list.replaceChildren();const format=new Intl.DateTimeFormat("es-DO",{timeZone:zone,dateStyle:"medium",timeStyle:"medium"});
-   for(const item of r.history){const a=document.createElement("article"),h=document.createElement("strong"),p=document.createElement("p"),d=document.createElement("p");h.textContent=(item.reservation||"Huésped")+" · "+(item.room||"Dormitorio");p.textContent=format.format(new Date(item.occurred_at))+" · "+(item.attempt?"Intento "+item.attempt+" de "+(item.max_uses||2):"Intento sin número");d.textContent=labels[item.result]||"Resultado no disponible";a.append(h,p,d);list.append(a);}
+   for(const item of r.history){const a=document.createElement("article"),h=document.createElement("strong"),p=document.createElement("p"),d=document.createElement("p");h.textContent=(item.reservation||"Huésped")+" · "+(item.room||"Dormitorio")+" · "+(item.phase==="checkout"?"Check-out":"Check-in");p.textContent=format.format(new Date(item.occurred_at))+" · "+(item.attempt?"Intento "+item.attempt+" de "+(item.max_uses||2):"Intento sin número");d.textContent=labels[item.result]||"Resultado no disponible";a.append(h,p,d);list.append(a);}
    if(!r.history.length)list.textContent="Todavía no hay intentos registrados.";
  }catch{list.textContent="No se pudo cargar el historial. Pulsa Actualizar historial.";}
 }
@@ -153,18 +155,20 @@ $("create").addEventListener("submit",async e=>{
    const extras=special?{special:true,arrival_time:$("startTime").value,expiration_date:$("endDate").value,expiration_time:$("endTime").value}:{};
    if(special&&(!extras.arrival_time||!extras.expiration_date||!extras.expiration_time))throw Error("arrival_date");
    if(commissioned&&!liveMode)throw Error("live_paused");
-   const r=await call("create",{reservation:name,room,arrival_date:arrival,...extras,live_ui:1,live:liveMode});
-   const link=new URL("./checkin.html",location.href);link.searchParams.set("v","live1");link.hash="access="+r.token;
+   const departure=$("departure").value,departure_cutoff=$("departureCutoff").value;
+   if(!departure||departure<=arrival||!departure_cutoff)throw Error("departure_date");
+   const r=await call("create",{reservation:name,room,arrival_date:arrival,departure_date:departure,departure_cutoff,...extras,live_ui:1,live:liveMode});
+   const link=new URL("./checkin.html",location.href);link.searchParams.set("v","stay2");link.hash="access="+r.token;
    const wifiName=$("guestWifi").value.trim(),wifiPassword=$("guestWifiPassword").value;
    const wifiDetails=wifiName?"\nRed Wi-Fi: "+wifiName+(wifiPassword?"\nContraseña: "+wifiPassword:""):"";
    const schedule=special?"Válido desde: "+timestamp(r.valid_from)+"\nHasta: "+timestamp(r.expires_at)+" (hora dominicana).":"Horario: 1:00 p. m. a medianoche (hora dominicana).";
-   $("message").value=(r.pilot?"Nature Paradise Jarabacoa · Acceso de llegada (PRUEBA: no abre el portón).":"Nature Paradise Jarabacoa · Acceso autónomo de llegada")+"\n\n¡Hola, "+name+"!\n\nHabitación: "+room+"\nFecha de llegada: "+arrival+"\n"+schedule+"\n\n1. Cuando estés frente al portón, si tu señal de datos móviles es débil, conéctate a nuestra red Wi-Fi para huéspedes, disponible en esa zona. Si tienes buena conexión a internet, puedes continuar directamente."+wifiDetails+"\n\n2. Abre tu enlace de acceso cuando estés listo para entrar. Tienes hasta dos intentos; utiliza el segundo únicamente si el primero no te permitió entrar y el portón ya está completamente cerrado.\n\n"+link.href+"\n\nDurante tu estancia, utiliza el control de tu dormitorio. Este enlace es únicamente para la llegada.";
-   $("openLink").href=link.href;$("openLink").textContent=r.pilot?"Abrir enlace de prueba":"Abrir enlace de acceso";$("resultTitle").textContent=r.pilot?"Enlace de prueba":"Enlace de llegada";
+   $("message").value=(r.pilot?"Nature Paradise Jarabacoa · Acceso de prueba (no abre el portón).":"Nature Paradise Jarabacoa · Tu acceso de entrada y salida")+"\n\n¡Hola, "+name+"!\n\nDormitorio: "+room+"\nLlegada: "+arrival+"\n"+schedule+"\nSalida: "+departure+"\n\nCHECK-IN · Llegada\nCuando estés frente al portón cerrado y despejado, abre este enlace y pulsa Abrir portón para entrar. Tienes dos intentos, con 60 segundos de espera entre ellos. Usa el segundo solo si todavía necesitas entrar."+wifiDetails+"\n\nDURANTE TU ESTADÍA\nUtiliza el control remoto de tu dormitorio para entrar y salir.\n\nCHECK-OUT · Salida definitiva\nDeja el control remoto exactamente donde lo encontraste, dentro de tu dormitorio. Conéctate a internet, dirígete al portón y abre este mismo enlace. Pulsa Abrir portón para salir cuando esté completamente cerrado y despejado. Tienes una apertura independiente el día de salida, hasta "+timestamp(r.checkout_until)+" (hora dominicana). Si tienes problemas, escríbenos antes de repetir.\n\nGUARDA ESTE ENLACE HASTA TU SALIDA\n"+link.href;
+   $("openLink").href=link.href;$("openLink").textContent=r.pilot?"Abrir enlace de prueba":"Abrir enlace de acceso";$("resultTitle").textContent=r.pilot?"Enlace de prueba":"Enlace de entrada y salida";
    show("result",true);status(r.pilot?"Acceso de prueba generado.":"Acceso real generado.");
-   $("reservation").value="";$("room").value="";$("arrival").value=localDate();$("startDate").value="";$("endDate").value="";$("startTime").value="10:00";$("endTime").value="00:00";specialEndEdited=false;previousSpecialDate="";$("special").open=false;syncSpecial();
+   $("reservation").value="";$("room").value="";$("arrival").value=localDate();$("startDate").value="";$("endDate").value="";$("startTime").value="10:00";$("endTime").value="00:00";specialEndEdited=false;previousSpecialDate="";$("special").open=false;syncSpecial();$("departure").value="";$("departureCutoff").value="12:00";syncDeparture();
    await listing();
  }catch(e){
-   const errors={live_paused:"El acceso real está pausado. Actualiza la lista.",arrival_date:"Revisa las fechas y horas. El vencimiento debe ser posterior al inicio y el máximo es 36 horas.",expired_date:"El vencimiento ya pasó. Elige otro horario.",duplicate:"Ya existe un enlace para este huésped y habitación con la misma fecha de inicio o un horario que se superpone. Revoca el anterior si necesitas reemplazarlo.",validation:"Revisa el nombre, la habitación y la fecha."};
+   const errors={departure_date:"Revisa la fecha y hora límite de salida. Debe ser posterior al horario de llegada.",live_paused:"El acceso real está pausado. Actualiza la lista.",arrival_date:"Revisa las fechas y horas. El vencimiento debe ser posterior al inicio y el máximo es 36 horas.",expired_date:"El vencimiento ya pasó. Elige otro horario.",duplicate:"Ya existe un enlace para este huésped y habitación con la misma fecha de inicio o un horario que se superpone. Revoca el anterior si necesitas reemplazarlo.",validation:"Revisa el nombre, la habitación y la fecha."};
    report(e,errors[e.message]||"No se pudo generar. Actualiza la página.");
  }finally{b.disabled=commissioned&&!liveMode;}
 });
@@ -183,4 +187,5 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncArriv
 window.addEventListener("pageshow",syncArrivalDate);
 restore();
 </script></body></html>
+
 

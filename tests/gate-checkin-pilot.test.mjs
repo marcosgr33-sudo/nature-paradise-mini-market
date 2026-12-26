@@ -5,7 +5,7 @@ const token="a".repeat(64);
 const uid="01234567-0123-0123-0123-012345678901";
 const record={id:uid,valid_from:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0};
 let handler,inserted,providerCalls=0,providerError=false,deviceRow=null;
-let audits=[],background=[],auditFailure=false;
+let audits=[],background=[],auditFailure=false,pairRecords=null;
 globalThis.EdgeRuntime={waitUntil:p=>background.push(p)};
 const sessionJwt="a."+Buffer.from(JSON.stringify({session_id:uid})).toString("base64url")+".b";
 const hash=async value=>Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))).toString("hex");
@@ -30,6 +30,7 @@ globalThis.fetch=async(url,options={})=>{
  if(u.pathname==="/rest/v1/gate_live_settings")return Response.json([gate]);
  if(u.pathname==="/rest/v1/rpc/gate_reserve_live_command"){
    const b=JSON.parse(options.body);
+   if(pairRecords){const a=pairRecords.find(x=>x.token_hash===b.p_hash);if(!a||a.revoked_at||Date.parse(a.expires_at)<=Date.now())return Response.json({state:"invalid"});if(!gate.enabled||gate.pending_id||gate.blocked)return Response.json({state:"paused"});if(Date.parse(a.valid_from)>Date.now())return Response.json({state:"early"});if(a.uses_count>=a.max_uses)return Response.json({state:"used"});if(b.p_expected!==a.uses_count)return Response.json({state:"stale"});a.uses_count++;gate.pending_id=uid;return Response.json({state:"reserved",command_id:uid,remaining:a.max_uses-a.uses_count,uses_count:a.uses_count,max_uses:a.max_uses});}
    if(!gate.enabled||gate.pending_id||gate.blocked)return Response.json({state:"paused"});
    if(b.p_expected!==record.uses_count)return Response.json({state:"stale"});
    gate.pending_id=uid;record.uses_count++;
@@ -47,7 +48,9 @@ globalThis.fetch=async(url,options={})=>{
  if(u.pathname==="/rest/v1/gate_access_pilot"){
   if(u.searchParams.get("live")==="eq.false"&&record.live)return Response.json([]);
   if(options.method==="DELETE")return Response.json([{id:uid}]);
-  if(options.method==="POST"){inserted=JSON.parse(options.body);return Response.json([{id:uid}]);}
+  if(options.method==="POST"){inserted=JSON.parse(options.body);if(Array.isArray(inserted))pairRecords=inserted.map(x=>({...x,uses_count:0,revoked_at:null}));return Response.json([{id:uid}]);}
+  if(pairRecords){if(options.method==="PATCH"&&u.searchParams.get("or")){const parent=u.searchParams.get("or").match(/id.eq.([^,]+)/)[1];const found=pairRecords.filter(a=>a.id===parent||a.parent_id===parent);found.forEach(a=>Object.assign(a,JSON.parse(options.body)));return Response.json(found);}const target=pairRecords.find(x=>u.searchParams.get("token_hash")==="eq."+x.token_hash||u.searchParams.get("id")==="eq."+x.id);return Response.json(target?[target]:[]);}
+  if(options.method==="PATCH"&&u.searchParams.get("or")){Object.assign(record,JSON.parse(options.body));return Response.json([record]);}
   if(options.method==="PATCH"){
    const patch=JSON.parse(options.body), expected=Number(u.searchParams.get("uses_count")?.slice(3));
    if(record.uses_count!==expected||record.revoked_at)return Response.json([]);
@@ -176,4 +179,25 @@ test("audit and history are isolated from gate dispatch; admin only",async()=>{
  const history=await (await call("history",{},"authorized")).json();assert.equal(history.history.length,2);
  auditFailure=true;
  assert.equal((await state("claim",{expected_uses:1,live_ui:1})).state,"sent");await Promise.all(background.splice(0));assert.equal(providerCalls,before+2);auditFailure=false;
+});
+
+
+test("paired stay has independent two-entry and one-exit permissions, distinct dates and notifications",async()=>{
+ await Promise.all(background.splice(0));audits=[];reset();gate={enabled:true,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:new Date().toISOString(),cycle_seconds:60};providerError=false;
+ const original=Date.now;
+ try{
+  Date.now=()=>Date.parse("2026-12-26T18:00:00Z");
+  const created=await call("create",{reservation:"Mock",room:"Sunset",arrival_date:"2026-12-26",departure_date:"2026-12-29",departure_cutoff:"12:00",live:true,live_ui:1},"authorized");
+  assert.equal(created.status,201);const body=await created.json();assert.equal(pairRecords.length,2);assert.equal(pairRecords[1].token_hash,await hash("checkout:"+body.token));assert.equal(pairRecords[1].parent_id,pairRecords[0].id);assert.equal(pairRecords[1].max_uses,1);assert.equal(pairRecords[1].expires_at,"2026-12-29T16:00:00.000Z");
+  const ask=async(action,phase,expected_uses=0)=>(await (await call(action,{token:body.token,phase,expected_uses,live_ui:1})).json());
+  // Date.now and new Date() use different clocks under this mock, so set windows relative to real clock for dispatch simulation.
+  const now=original();pairRecords[0].valid_from=new Date(now-1000).toISOString();pairRecords[0].expires_at=new Date(now+100000).toISOString();pairRecords[1].valid_from=new Date(now+200000).toISOString();pairRecords[1].expires_at=new Date(now+300000).toISOString();Date.now=original;
+  const before=providerCalls;assert.equal((await ask("status","checkout")).state,"early");assert.equal((await ask("claim","checkout")).state,"early");assert.equal(providerCalls,before);
+  assert.equal((await ask("claim","checkin")).state,"sent");assert.equal((await ask("claim","checkin",1)).state,"sent");assert.equal(pairRecords[0].uses_count,2);assert.equal(pairRecords[1].uses_count,0);
+  pairRecords[1].valid_from=new Date(now-1000).toISOString();pairRecords[0].expires_at=new Date(now-1).toISOString();
+  const exit=await ask("status","checkout");assert.equal(exit.state,"valid");assert.equal(exit.checkout,true);
+  assert.equal((await ask("claim","checkout")).state,"sent");assert.equal((await ask("claim","checkout")).state,"used");assert.equal(providerCalls,before+3);assert.equal(pairRecords[1].uses_count,1);
+  await Promise.all(background.splice(0));assert.ok(audits.some(a=>a.phase==="checkout"&&a.result==="sent"));
+  assert.equal((await call("revoke_stay",{id:pairRecords[0].id},"authorized")).status,200);assert.ok(pairRecords.every(x=>x.revoked_at));
+ }finally{Date.now=original;pairRecords=null;}
 });

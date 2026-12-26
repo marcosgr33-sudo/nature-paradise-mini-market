@@ -136,7 +136,7 @@ async function auditClaim(row:any,response:any,commandId:string|null,at:string){
   if(!row?.live||!row.id)return;
   const state=typeof response?.state==="string"&&Object.hasOwn(pushStates,response.state)?response.state:"error";
   const attempt=state==="sent"||state==="uncertain"?response.uses_count:Math.min(row.max_uses,Number(row.uses_count)+1);
-  const event={access_id:row.id,command_id:commandId,occurred_at:at,reservation:row.reservation,room:row.room,attempt:Number.isInteger(attempt)?attempt:null,max_uses:row.max_uses,result:state};
+  const event={access_id:row.id,command_id:commandId,occurred_at:at,reservation:row.reservation,room:row.room,attempt:Number.isInteger(attempt)?attempt:null,max_uses:row.max_uses,result:state,phase:row.parent_id?"checkout":"checkin"};
   await rest("gate_attempt_events","POST",event);
   // Keep every attempt in the history; repeated identical rejections are notified at most once per minute in normal use.
   if(!["sent","uncertain","error"].includes(state)){
@@ -147,7 +147,7 @@ async function auditClaim(row:any,response:any,commandId:string|null,at:string){
   if(!subscriptions.length)return;
   const keys=await pushKeys();
   const time=new Intl.DateTimeFormat("es-DO",{timeZone:"America/Santo_Domingo",dateStyle:"short",timeStyle:"medium"}).format(new Date(at));
-  const payload={title:pushStates[state],body:row.reservation+" · "+row.room+" · "+time+" · Intento "+attempt+" de "+row.max_uses,tag:"gate-"+crypto.randomUUID()};
+  const payload={title:(row.parent_id?"Check-out · ":"Check-in · ")+pushStates[state],body:row.reservation+" · "+row.room+" · "+time+" · Intento "+attempt+" de "+row.max_uses,tag:"gate-"+crypto.randomUUID()};
   await Promise.allSettled(subscriptions.map((s:any)=>deliverPush(s,payload,keys)));
 }
 function scheduleAudit(row:any,res:Response,commandId:string|null,at:string){
@@ -160,10 +160,10 @@ function scheduleAudit(row:any,res:Response,commandId:string|null,at:string){
 }
 async function pushAdmin(req:Request,body:any,actor:string){
   if(body.action==="history"){
-    const events=await rest("gate_attempt_events?select=id,access_id,command_id,occurred_at,reservation,room,attempt,max_uses,result&order=occurred_at.desc&limit=100");
-    const commands=await rest("gate_live_commands?kind=eq.guest&select=id,created_at,attempt,result,gate_access_pilot(reservation,room,max_uses)&order=created_at.desc&limit=100");
+    const events=await rest("gate_attempt_events?select=id,access_id,command_id,occurred_at,reservation,room,attempt,max_uses,result,phase&order=occurred_at.desc&limit=100");
+    const commands=await rest("gate_live_commands?kind=eq.guest&select=id,created_at,attempt,result,gate_access_pilot(reservation,room,max_uses,parent_id)&order=created_at.desc&limit=100");
     const known=new Set(events.map((e:any)=>e.command_id).filter(Boolean));
-    const history=events.concat(commands.filter((c:any)=>!known.has(c.id)).map((c:any)=>({id:c.id,occurred_at:c.created_at,reservation:c.gate_access_pilot?.reservation,room:c.gate_access_pilot?.room,max_uses:c.gate_access_pilot?.max_uses,attempt:c.attempt,result:c.result==="accepted"?"sent":c.result==="unknown"?"uncertain":"pending"}))).sort((a:any,b:any)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at)).slice(0,100);
+    const history=events.concat(commands.filter((c:any)=>!known.has(c.id)).map((c:any)=>({id:c.id,occurred_at:c.created_at,reservation:c.gate_access_pilot?.reservation,room:c.gate_access_pilot?.room,max_uses:c.gate_access_pilot?.max_uses,phase:c.gate_access_pilot?.parent_id?"checkout":"checkin",attempt:c.attempt,result:c.result==="accepted"?"sent":c.result==="unknown"?"uncertain":"pending"}))).sort((a:any,b:any)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at)).slice(0,100);
     return json({history});
   }
   const device_hash=await authorizedPushDevice(req,actor);
@@ -206,8 +206,10 @@ Deno.serve(async(req:Request)=>{
     const body=JSON.parse(raw);if(!body||typeof body!=="object")return json({error:"request"},400);
     if(body.action==="status"||body.action==="claim"){
       if(typeof body.token!=="string"||!tokenPattern.test(body.token))return json({state:"invalid",remaining:0});
-      const hash=await sha(body.token), field="gate_access_pilot?token_hash=eq."+hash;
-      const read=async()=>{const rows=await rest(field+"&select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,last_claim_at,max_uses,uses_count,live");return rows[0];};
+      const checkout=body.phase==="checkout";
+      if(body.phase!==undefined&&body.phase!=="checkin"&&!checkout)return json({state:"invalid",remaining:0});
+      const hash=await sha(checkout?"checkout:"+body.token:body.token), field="gate_access_pilot?token_hash=eq."+hash;
+      const read=async()=>{const rows=await rest(field+"&select=id,parent_id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,last_claim_at,max_uses,uses_count,live");return rows[0];};
       const row=await read(), now=new Date(), current=getState(row,now.getTime(),row?.live?0:COOLDOWN_MS);
       let commandId:string|null=null;
       const perform=async()=>{
@@ -243,6 +245,10 @@ Deno.serve(async(req:Request)=>{
       let response:Response;
       try{response=await perform();}catch{response=json({error:"request failed"},500);}
       if(body.action==="claim")scheduleAudit(row,response,commandId,now.toISOString());
+      if(body.action==="status"&&checkout&&row?.parent_id){
+        const status=await response.json();
+        return json({...status,valid_from:row.valid_from,expires_at:row.expires_at,checkout:true},response.status);
+      }
       return response;
     }
     const actor=await admin(req);if(!actor)return json({error:"forbidden"},403);
@@ -269,7 +275,7 @@ Deno.serve(async(req:Request)=>{
     }
     if(body.action==="list"){
       const s=await settings();
-      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),commissioned:Boolean(s?.commissioned_at),manually_paused:Boolean(s?.commissioned_at&&!s.enabled&&!s.blocked&&!s.pending_id),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&order=created_at.desc&limit=100")});
+      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),commissioned:Boolean(s?.commissioned_at),manually_paused:Boolean(s?.commissioned_at&&!s.enabled&&!s.blocked&&!s.pending_id),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,parent_id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&order=created_at.desc&limit=100")});
     }
     if(body.action==="pause_live"){
       await rest("gate_live_settings?id=eq.1","PATCH",{enabled:false,test_permitted_until:null});
@@ -295,29 +301,53 @@ Deno.serve(async(req:Request)=>{
       const live=body.live_ui===1&&body.live===true;
       if(live&&!operational(await settings()))return json({error:"live_paused"},409);
       const token=hex(crypto.getRandomValues(new Uint8Array(32)));const token_hash=await sha(token);
+      const departure=body.departure_date;
+      let exitWindow:null|{start:number,end:number}=null;
+      if(departure!==undefined){
+        const cutoff=body.departure_cutoff??"12:00";
+        if(!validDate(departure)||departure<=body.arrival_date||!validTime(cutoff))return json({error:"departure_date"},400);
+        const start=Math.max(Date.parse(departure+"T00:00:00-04:00"),window.end);
+        const end=Date.parse(departure+"T"+cutoff+":00-04:00");
+        if(end<=start)return json({error:"departure_date"},400);
+        exitWindow={start,end};
+      }
+      const entry={reservation,room,token_hash,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),max_uses:2,created_by:actor,live};
       try{
-        await rest("gate_access_pilot","POST",{reservation,room,token_hash,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),max_uses:2,created_by:actor,live});
+        if(exitWindow){
+          const parent=crypto.randomUUID();
+          await rest("gate_access_pilot","POST",[{...entry,id:parent,parent_id:null},{...entry,id:crypto.randomUUID(),parent_id:parent,token_hash:await sha("checkout:"+token),valid_from:new Date(exitWindow.start).toISOString(),expires_at:new Date(exitWindow.end).toISOString(),max_uses:1}]);
+        }else await rest("gate_access_pilot","POST",entry);
       }catch(e){if(e instanceof DatabaseError&&(e.status===409||e.code==="23P01"||e.code==="23505"))return json({error:"duplicate"},409);throw e;}
-      return json({pilot:!live,token,max_uses:2,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString()},201);
+      return json({pilot:!live,token,max_uses:2,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),...(exitWindow?{checkout_from:new Date(exitWindow.start).toISOString(),checkout_until:new Date(exitWindow.end).toISOString()}: {})},201);
     }
     if(body.action==="delete_test"){
       if(typeof body.id!=="string"||!idPattern.test(body.id))return json({error:"validation"},400);
       const field="gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&live=eq.false";
-      const records=await rest(field+"&select=uses_count,max_uses,expires_at,revoked_at");
+      const records=await rest(field+"&select=id,parent_id,uses_count,max_uses,expires_at,revoked_at");
       const row=records[0];
-      if(!row||(!row.revoked_at&&Date.parse(row.expires_at)>Date.now()&&row.uses_count<row.max_uses))return json({deleted:false});
+      if(!row||row.parent_id||(!row.revoked_at&&Date.parse(row.expires_at)>Date.now()&&row.uses_count<row.max_uses))return json({deleted:false});
       const rows=await rest(field+"&uses_count=eq."+row.uses_count+"&max_uses=eq."+row.max_uses+"&select=id","DELETE");
       return json({deleted:rows.length===1});
+    }
+    if(body.action==="revoke_stay"){
+      if(typeof body.id!=="string"||!idPattern.test(body.id))return json({error:"validation"},400);
+      const row=(await rest("gate_access_pilot?select=id,parent_id&id=eq."+body.id))[0];
+      if(!row)return json({revoked:false});
+      const parent=row.parent_id||row.id;
+      const rows=await rest("gate_access_pilot?or=(id.eq."+parent+",parent_id.eq."+parent+")&revoked_at=is.null&select=id","PATCH",{revoked_at:new Date().toISOString()});
+      return json({revoked:rows.length>0});
     }
     if(body.action==="revoke"){
       if(typeof body.id!=="string"||!/^[a-f0-9-]{36}$/.test(body.id))return json({error:"validation"},400);
       // Revocation remains possible after the first use.
-      const list=await rest("gate_access_pilot?select=uses_count,max_uses,revoked_at&id=eq."+encodeURIComponent(body.id));
+      const list=await rest("gate_access_pilot?select=id,parent_id,uses_count,max_uses,revoked_at&id=eq."+encodeURIComponent(body.id));
       const row=list[0];if(!row||row.revoked_at||row.uses_count>=row.max_uses)return json({revoked:false});
-      const rows=await rest("gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&revoked_at=is.null&uses_count=eq."+row.uses_count+"&select=id","PATCH",{revoked_at:new Date().toISOString()});
-      return json({revoked:rows.length===1});
+      const parent=row.parent_id||row.id||body.id;
+      const rows=await rest("gate_access_pilot?or=(id.eq."+parent+",parent_id.eq."+parent+")&revoked_at=is.null&select=id","PATCH",{revoked_at:new Date().toISOString()});
+      return json({revoked:rows.length>0});
     }
     return json({error:"action"},400);
   }catch{return json({error:"request failed"},500);}
 });
+
 

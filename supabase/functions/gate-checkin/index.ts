@@ -1,14 +1,21 @@
 // Pilot only: NO physical action or webhook dispatch exists in this build.
 // Public requests authenticate by a 256-bit bearer token, checked by hash.
 // Admin actions require a valid Supabase access token AND explicit gate_admins membership.
-// Deploy only to a test environment with verify_jwt=false; no live provider hookup.
+// Safe dry run only; verify_jwt=false because each action authenticates itself.
+// The private provider URL may be checked for format, but is never called or returned.
 const ROOT=Deno.env.get("SUPABASE_URL")!;
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+function webhookConfigured(){
+  try{
+    const u=new URL(Deno.env.get("EWELINK_WEBHOOK_URL")||"");
+    return u.protocol==="https:" && /^([a-z]{2})-apia\.coolkit\.cc$/.test(u.hostname) && !u.username && !u.password && !u.port && !u.hash && u.pathname==="/v2/smartscene2/webhooks/execute" && Boolean(u.searchParams.get("id"));
+  }catch{return false;}
+}
 const ORIGIN="https://marcosgr33-sudo.github.io";
 const tokenPattern=/^[a-f0-9]{64}$/;
 const hex=(buf:ArrayBuffer|Uint8Array)=>Array.from(buf instanceof Uint8Array ? buf : new Uint8Array(buf),x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
-const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization, apikey","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
 const json=(body:Record<string,unknown>,status=200)=>Response.json({pilot:true,...body},{status,headers:common});
 async function rest(path:string,method="GET",body?:unknown){
   const res=await fetch(ROOT+"/rest/v1/"+path,{method,headers:{apikey:SERVICE,Authorization:"Bearer "+SERVICE,"Content-Type":"application/json",Prefer:"return=representation"},body:body===undefined?undefined:JSON.stringify(body)});
@@ -46,7 +53,7 @@ Deno.serve(async(req:Request)=>{
       return json({state:rows.length===1?"recorded":await read()});
     }
     const actor=await admin(req);if(!actor)return json({error:"forbidden"},403);
-    if(body.action==="list")return json({rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at&order=created_at.desc&limit=100")});
+    if(body.action==="list")return json({webhook_configured:webhookConfigured(),rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at&order=created_at.desc&limit=100")});
     if(body.action==="create"){
       const reservation=typeof body.reservation==="string"?body.reservation.trim():"",room=typeof body.room==="string"?body.room.trim():"";
       const start=Date.parse(body.valid_from),end=Date.parse(body.expires_at);

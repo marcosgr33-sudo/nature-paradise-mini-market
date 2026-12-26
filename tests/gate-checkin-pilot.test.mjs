@@ -4,12 +4,30 @@ const origin="https://marcosgr33-sudo.github.io";
 const token="a".repeat(64);
 const uid="01234567-0123-0123-0123-012345678901";
 const record={id:uid,valid_from:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0};
-let handler,inserted;
+let handler,inserted,providerCalls=0,providerError=false;
+let gate={enabled:false,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:null,cycle_seconds:null};
 globalThis.Deno={env:{get:k=>k==="SUPABASE_URL"?"https://test.invalid":k==="EWELINK_WEBHOOK_URL"?"https://us-apia.coolkit.cc/v2/smartscene2/webhooks/execute?id=mock-not-real":"mock-service"},serve:fn=>{handler=fn;}};
 globalThis.fetch=async(url,options={})=>{
  const u=new URL(url);
  if(u.pathname==="/auth/v1/user")return options.headers.Authorization==="Bearer authorized"?Response.json({id:uid}):Response.json({}, {status:401});
  if(u.pathname==="/rest/v1/gate_admins")return Response.json([{user_id:uid}]);
+ if(u.pathname==="/rest/v1/gate_live_settings")return Response.json([gate]);
+ if(u.pathname==="/rest/v1/rpc/gate_reserve_live_command"){
+   const b=JSON.parse(options.body);
+   if(!gate.enabled||gate.pending_id||gate.blocked)return Response.json({state:"paused"});
+   if(b.p_expected!==record.uses_count)return Response.json({state:"stale"});
+   gate.pending_id=uid;record.uses_count++;
+   return Response.json({state:"reserved",command_id:uid,remaining:2-record.uses_count,uses_count:record.uses_count,max_uses:2});
+ }
+ if(u.pathname==="/rest/v1/rpc/gate_finish_live_command"){
+   const b=JSON.parse(options.body);gate.pending_id=null;
+   if(b.p_result==="unknown"){gate.blocked=true;gate.enabled=false;}
+   return Response.json({result:b.p_result,retry_after_seconds:120});
+ }
+ if(u.hostname==="us-apia.coolkit.cc"){
+   assert.equal(options.method,"GET");assert.equal(options.redirect,"error");providerCalls++;
+   return Response.json({error:providerError?1:0});
+ }
  if(u.pathname==="/rest/v1/gate_access_pilot"){
   if(options.method==="POST"){inserted=JSON.parse(options.body);return Response.json([{id:uid}]);}
   if(options.method==="PATCH"){
@@ -23,7 +41,7 @@ globalThis.fetch=async(url,options={})=>{
   }
   return Response.json([{...record}]);
  }
- throw Error("Unexpected mock call; physical actions must not exist");
+ throw Error("Unexpected mock call");
 };
 await import("../supabase/functions/gate-checkin/index.ts");
 const call=async(action,body={},auth,requestOrigin=origin)=>{
@@ -31,7 +49,7 @@ const call=async(action,body={},auth,requestOrigin=origin)=>{
  return handler(new Request("https://test.invalid",{method:"POST",headers,body:JSON.stringify({action,...body})}));
 };
 const state=async(action,body={})=>await (await call(action,{token,...body})).json();
-const reset=()=>Object.assign(record,{valid_from:new Date(Date.now()-120000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0});
+const reset=()=>Object.assign(record,{valid_from:new Date(Date.now()-120000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0,live:false});
 test("rejects unauthorized admin, invalid tokens and origins",async()=>{
  assert.equal((await call("list")).status,403);
  assert.equal((await (await call("claim",{token:"weak"})).json()).state,"invalid");
@@ -81,4 +99,17 @@ test("same-day creation is permitted after check-in until midnight",async()=>{
   Date.now=()=>Date.parse("2026-12-26T04:00:00Z");
   assert.equal((await call("create",{reservation:"TEST",room:"Prueba",arrival_date:"2026-12-25"},"authorized")).status,400);
  } finally {Date.now=original;}
+});
+
+test("pilot links never dispatch even when live is enabled; live links require compatible client and operational settings",async()=>{
+ reset();gate={enabled:true,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:new Date().toISOString(),cycle_seconds:120};
+ let r=await state("claim",{expected_uses:0,live_ui:1});assert.equal(r.state,"recorded");assert.equal(providerCalls,0);
+ reset();record.live=true;gate.enabled=false;
+ assert.equal((await state("claim",{expected_uses:0,live_ui:1})).state,"paused");gate.enabled=true;
+ assert.equal((await state("claim",{expected_uses:0})).state,"paused");assert.equal(providerCalls,0);
+ r=await state("claim",{expected_uses:0,live_ui:1});assert.equal(r.state,"sent");assert.equal(r.pilot,false);assert.equal(providerCalls,1);
+ assert.equal((await state("claim",{expected_uses:0,live_ui:1})).state,"stale");assert.equal(providerCalls,1);
+ providerError=true;
+ r=await state("claim",{expected_uses:1,live_ui:1});assert.equal(r.state,"uncertain");assert.equal(providerCalls,2);assert.equal(gate.blocked,true);
+ assert.equal((await state("claim",{expected_uses:1,live_ui:1})).state,"used");assert.equal(providerCalls,2);
 });

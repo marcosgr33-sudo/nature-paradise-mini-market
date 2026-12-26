@@ -4,12 +4,19 @@ const origin="https://marcosgr33-sudo.github.io";
 const token="a".repeat(64);
 const uid="01234567-0123-0123-0123-012345678901";
 const record={id:uid,valid_from:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,last_claim_at:null,revoked_at:null,max_uses:2,uses_count:0};
-let handler,inserted,providerCalls=0,providerError=false;
+let handler,inserted,providerCalls=0,providerError=false,deviceRow=null;
+const sessionJwt="a."+Buffer.from(JSON.stringify({session_id:uid})).toString("base64url")+".b";
+const hash=async value=>Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))).toString("hex");
 let gate={enabled:false,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:null,cycle_seconds:null};
 globalThis.Deno={env:{get:k=>k==="SUPABASE_URL"?"https://test.invalid":k==="EWELINK_WEBHOOK_URL"?"https://us-apia.coolkit.cc/v2/smartscene2/webhooks/execute?id=mock-not-real":"mock-service"},serve:fn=>{handler=fn;}};
 globalThis.fetch=async(url,options={})=>{
  const u=new URL(url);
- if(u.pathname==="/auth/v1/user")return options.headers.Authorization==="Bearer authorized"?Response.json({id:uid}):Response.json({}, {status:401});
+ if(u.pathname==="/auth/v1/user")return ["Bearer authorized","Bearer "+sessionJwt].includes(options.headers.Authorization)?Response.json({id:uid}):Response.json({}, {status:401});
+ if(u.pathname==="/rest/v1/gate_device_sessions"){
+   if(options.method==="POST"){deviceRow=JSON.parse(options.body);return Response.json([deviceRow]);}
+   if(options.method==="PATCH"){if(deviceRow)Object.assign(deviceRow,JSON.parse(options.body));return Response.json(deviceRow?[deviceRow]:[]);}
+   return Response.json(deviceRow&&u.searchParams.get("token_hash")==="eq."+deviceRow.token_hash&&!deviceRow.revoked_at&&Date.parse(deviceRow.expires_at)>Date.now()?[{user_id:uid}]:[]);
+ }
  if(u.pathname==="/rest/v1/gate_admins")return Response.json([{user_id:uid}]);
  if(u.pathname==="/rest/v1/gate_live_settings")return Response.json([gate]);
  if(u.pathname==="/rest/v1/rpc/gate_reserve_live_command"){
@@ -29,6 +36,8 @@ globalThis.fetch=async(url,options={})=>{
    return Response.json({error:providerError?1:0});
  }
  if(u.pathname==="/rest/v1/gate_access_pilot"){
+  if(u.searchParams.get("live")==="eq.false"&&record.live)return Response.json([]);
+  if(options.method==="DELETE")return Response.json([{id:uid}]);
   if(options.method==="POST"){inserted=JSON.parse(options.body);return Response.json([{id:uid}]);}
   if(options.method==="PATCH"){
    const patch=JSON.parse(options.body), expected=Number(u.searchParams.get("uses_count")?.slice(3));
@@ -44,8 +53,8 @@ globalThis.fetch=async(url,options={})=>{
  throw Error("Unexpected mock call");
 };
 await import("../supabase/functions/gate-checkin/index.ts");
-const call=async(action,body={},auth,requestOrigin=origin)=>{
- const headers={origin:requestOrigin,"Content-Type":"application/json"};if(auth)headers.authorization="Bearer "+auth;
+const call=async(action,body={},auth,requestOrigin=origin,deviceToken)=>{
+ const headers={origin:requestOrigin,"Content-Type":"application/json"};if(auth)headers.authorization="Bearer "+auth;if(deviceToken)headers["x-gate-device"]=deviceToken;
  return handler(new Request("https://test.invalid",{method:"POST",headers,body:JSON.stringify({action,...body})}));
 };
 const state=async(action,body={})=>await (await call(action,{token,...body})).json();
@@ -112,4 +121,32 @@ test("pilot links never dispatch even when live is enabled; live links require c
  providerError=true;
  r=await state("claim",{expected_uses:1,live_ui:1});assert.equal(r.state,"uncertain");assert.equal(providerCalls,2);assert.equal(gate.blocked,true);
  assert.equal((await state("claim",{expected_uses:1,live_ui:1})).state,"used");assert.equal(providerCalls,2);
+});
+
+test("special arrival accepts custom dates/times across midnight, enforces 36 hours and future expiry",async()=>{
+ const day=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ const next=new Date(Date.parse(day+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+ const later=new Date(Date.parse(day+"T00:00:00Z")+3*86400000).toISOString().slice(0,10);
+ const spec={reservation:"TEST",room:"Prueba",arrival_date:day,arrival_time:"10:00",special:true,expiration_date:next,expiration_time:"02:00"};
+ const r=await call("create",spec,"authorized");
+ assert.equal(r.status,201);assert.equal(inserted.valid_from,new Date(day+"T10:00:00-04:00").toISOString());assert.equal(inserted.expires_at,new Date(next+"T02:00:00-04:00").toISOString());assert.equal(inserted.max_uses,2);
+ for(const patch of [{expiration_time:"24:00"},{expiration_date:"2026-02-30"},{expiration_date:day,expiration_time:"09:00"},{expiration_date:later}]){
+   assert.equal((await call("create",{...spec,...patch},"authorized")).status,400);
+ }
+});
+test("remember device session is scoped, hashed, expiring and revocable; it cannot mint another session",async()=>{
+ const r=await call("remember_device",{},sessionJwt);
+ assert.equal(r.status,201);
+ const data=await r.json(),device=data.device_token;
+ assert.match(device,/^npj_device_[a-f0-9]{64}$/);assert.equal(deviceRow.token_hash,await hash(device));assert.equal(deviceRow.auth_session_id,uid);
+ assert.equal((await call("list",{},undefined,origin,device)).status,200);
+ assert.equal((await call("remember_device",{},undefined,origin,device)).status,403);
+ assert.equal((await call("list",{},undefined,origin,"npj_device_"+"f".repeat(64))).status,403);
+ assert.equal((await call("forget_device",{},undefined,origin,device)).status,200);
+ assert.equal((await call("list",{},undefined,origin,device)).status,403);
+});
+test("deletion only allows inactive pilot links; real links retain history",async()=>{
+ reset();assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,false);
+ record.revoked_at=new Date().toISOString();record.live=true;assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,false);
+ record.live=false;assert.equal((await (await call("delete_test",{id:uid},"authorized")).json()).deleted,true);
 });

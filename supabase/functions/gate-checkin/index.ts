@@ -4,9 +4,18 @@ const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ORIGIN="https://marcosgr33-sudo.github.io";
 const COOLDOWN_MS=30_000; // Pilot only: prevents a quick duplicate tap from consuming both uses.
 const tokenPattern=/^[a-f0-9]{64}$/;
+const devicePattern=/^npj_device_[a-f0-9]{64}$/;
+const idPattern=/^[a-f0-9-]{36}$/;
+function jwtSession(header:string){
+  try{
+    const encoded=header.slice(7).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    const payload=JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length/4)*4,"=")));
+    return typeof payload.session_id==="string"&&idPattern.test(payload.session_id)?payload.session_id:null;
+  }catch{return null;}
+}
 const hex=(buf:ArrayBuffer|Uint8Array)=>Array.from(buf instanceof Uint8Array?buf:new Uint8Array(buf),x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
-const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization, apikey","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization, apikey, x-gate-device","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
 const json=(body:Record<string,unknown>,status=200)=>Response.json({pilot:true,...body},{status,headers:common});
 function webhookURL(){
   try{
@@ -14,10 +23,10 @@ function webhookURL(){
     return u.protocol==="https:" && /^([a-z]{2})-apia\.coolkit\.cc$/.test(u.hostname) && !u.username && !u.password && !u.port && !u.hash && u.pathname==="/v2/smartscene2/webhooks/execute" && Boolean(u.searchParams.get("id")) ? u : null;
   }catch{return null;}
 }
-class DatabaseError extends Error {status:number; constructor(status:number){super("database");this.status=status;}}
+class DatabaseError extends Error {status:number;code?:string; constructor(status:number,code?:string){super("database");this.status=status;this.code=code;}}
 async function rest(path:string,method="GET",body?:unknown){
   const res=await fetch(ROOT+"/rest/v1/"+path,{method,headers:{apikey:SERVICE,Authorization:"Bearer "+SERVICE,"Content-Type":"application/json",Prefer:"return=representation"},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!res.ok)throw new DatabaseError(res.status);
+  if(!res.ok){let code;try{const error=await res.json();code=typeof error?.code==="string"?error.code:undefined;}catch{}throw new DatabaseError(res.status,code);}
   return await res.json();
 }
 const webhookConfigured=()=>Boolean(webhookURL());
@@ -35,6 +44,13 @@ async function dispatch(reservation:any,url:URL){
   }catch{return {pilot:false,state:"uncertain",remaining:reservation.remaining,uses_count:reservation.uses_count,max_uses:reservation.max_uses};}
 }
 async function admin(req:Request){
+  const credential=req.headers.get("x-gate-device");
+  if(credential!==null){
+    if(!devicePattern.test(credential))return null;
+    const hash=await sha(credential);
+    const rows=await rest("gate_device_sessions?select=user_id&token_hash=eq."+hash+"&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString()));
+    return rows.length===1?rows[0].user_id:null;
+  }
   const header=req.headers.get("authorization");
   if(!header?.startsWith("Bearer "))return null;
   const auth=await fetch(ROOT+"/auth/v1/user",{headers:{apikey:SERVICE,Authorization:header}});
@@ -44,10 +60,22 @@ async function admin(req:Request){
   const rows=await rest("gate_admins?select=user_id&user_id=eq."+encodeURIComponent(id));
   return rows.length===1?id:null;
 }
-function arrivalWindow(date:unknown){
-  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+function validDate(value:unknown){
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const ms=Date.parse(value+"T00:00:00Z");
+  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value;
+}
+function validTime(value:unknown){return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);}
+function arrivalWindow(body:any){
+  const date=body.arrival_date;
+  if(!validDate(date))return null;
+  if(body.special===true){
+    if(!validTime(body.arrival_time)||!validDate(body.expiration_date)||!validTime(body.expiration_time))return null;
+    const start=Date.parse(date+"T"+body.arrival_time+":00-04:00"),end=Date.parse(body.expiration_date+"T"+body.expiration_time+":00-04:00");
+    if(end<=start||end-start>36*3600000)return null;
+    return {start,end};
+  }
   const start=Date.parse(date+"T13:00:00-04:00");
-  if(!Number.isFinite(start)||new Date(start).toISOString().slice(0,10)!==date)return null;
   return {start,end:start+11*3600000};
 }
 function getState(row:any,now:number,cooldown=COOLDOWN_MS){
@@ -105,13 +133,38 @@ Deno.serve(async(req:Request)=>{
       return json({state:"recorded",remaining,uses_count:expected+1,max_uses:row.max_uses,retry_after_seconds:remaining>0?COOLDOWN_MS/1000:0});
     }
     const actor=await admin(req);if(!actor)return json({error:"forbidden"},403);
+    if(body.action==="remember_device"){
+      const header=req.headers.get("authorization");
+      if(req.headers.has("x-gate-device")||!header)return json({error:"forbidden"},403);
+      const session=jwtSession(header);
+      if(!session)return json({error:"session"},400);
+      const token="npj_device_"+hex(crypto.getRandomValues(new Uint8Array(32)));
+      const token_hash=await sha(token), expires_at=new Date(Date.now()+30*86400000).toISOString();
+      await rest("gate_device_sessions","POST",{token_hash,user_id:actor,auth_session_id:session,expires_at});
+      return json({device_token:token,expires_at},201);
+    }
+    if(body.action==="forget_device"){
+      const credential=req.headers.get("x-gate-device");
+      if(!credential||!devicePattern.test(credential))return json({forgotten:false});
+      await rest("gate_device_sessions?token_hash=eq."+await sha(credential)+"&user_id=eq."+actor,"PATCH",{revoked_at:new Date().toISOString()});
+      return json({forgotten:true});
+    }
+    if(body.action==="forget_all_devices"){
+      await rest("gate_device_sessions?user_id=eq."+actor+"&revoked_at=is.null","PATCH",{revoked_at:new Date().toISOString()});
+      return json({forgotten:true});
+    }
     if(body.action==="list"){
       const s=await settings();
-      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&order=created_at.desc&limit=100")});
+      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),commissioned:Boolean(s?.commissioned_at),manually_paused:Boolean(s?.commissioned_at&&!s.enabled&&!s.blocked&&!s.pending_id),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&order=created_at.desc&limit=100")});
     }
     if(body.action==="pause_live"){
       await rest("gate_live_settings?id=eq.1","PATCH",{enabled:false,test_permitted_until:null});
       return json({paused:true});
+    }
+    if(body.action==="resume_live"){
+      if(!webhookConfigured())return json({error:"configuration"},503);
+      const rows=await rest("gate_live_settings?id=eq.1&enabled=eq.false&blocked=eq.false&pending_id=is.null&commissioned_at=not.is.null&cycle_seconds=not.is.null","PATCH",{enabled:true,test_permitted_until:null});
+      return json({resumed:rows.length===1});
     }
     if(body.action==="test_gate"&&body.supervised===true){
       const url=webhookURL();if(!url)return json({error:"configuration"},503);
@@ -121,7 +174,7 @@ Deno.serve(async(req:Request)=>{
     }
     if(body.action==="create"){
       const reservation=typeof body.reservation==="string"?body.reservation.trim():"",room=typeof body.room==="string"?body.room.trim():"";
-      const window=arrivalWindow(body.arrival_date);
+      const window=arrivalWindow(body);
       if(!window)return json({error:"arrival_date"},400);
       if(window.end<=Date.now())return json({error:"expired_date"},400);
       if(!reservation||reservation.length>80||!room||room.length>40)return json({error:"validation"},400);
@@ -130,8 +183,17 @@ Deno.serve(async(req:Request)=>{
       const token=hex(crypto.getRandomValues(new Uint8Array(32)));const token_hash=await sha(token);
       try{
         await rest("gate_access_pilot","POST",{reservation,room,token_hash,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),max_uses:2,created_by:actor,live});
-      }catch(e){if(e instanceof DatabaseError&&e.status===409)return json({error:"duplicate"},409);throw e;}
+      }catch(e){if(e instanceof DatabaseError&&(e.status===409||e.code==="23P01"||e.code==="23505"))return json({error:"duplicate"},409);throw e;}
       return json({pilot:!live,token,max_uses:2,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString()},201);
+    }
+    if(body.action==="delete_test"){
+      if(typeof body.id!=="string"||!idPattern.test(body.id))return json({error:"validation"},400);
+      const field="gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&live=eq.false";
+      const records=await rest(field+"&select=uses_count,max_uses,expires_at,revoked_at");
+      const row=records[0];
+      if(!row||(!row.revoked_at&&Date.parse(row.expires_at)>Date.now()&&row.uses_count<row.max_uses))return json({deleted:false});
+      const rows=await rest(field+"&uses_count=eq."+row.uses_count+"&max_uses=eq."+row.max_uses+"&select=id","DELETE");
+      return json({deleted:rows.length===1});
     }
     if(body.action==="revoke"){
       if(typeof body.id!=="string"||!/^[a-f0-9-]{36}$/.test(body.id))return json({error:"validation"},400);

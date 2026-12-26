@@ -36,3 +36,5 @@ Sintaxis frontend y siete pruebas automáticas con servicios simulados comprobad
 - Máximo dos usos para nuevos enlaces; los antiguos conservan su límite original. El huésped ve los intentos restantes. Una espera provisional de 30 segundos entre usos y el contador esperado impiden consumir ambos con un doble clic o una solicitud repetida. No representa confirmación física de cierre.
 - El administrador puede revocar el acceso restante después del primer uso. Cada referencia puede volver a utilizarse en otra fecha, no duplicarse para la misma llegada.
 - Estos cambios son exclusivamente de prueba, no habilitan el Webhook real ni permiten salir con el enlace fuera de la ventana. Antes de activar el portón, validar el tiempo completo de apertura y cierre, estado físico y protecciones.
+
+- El anfitrión puede introducir los datos de la red exclusiva de huéspedes en el panel para incluirlos antes del enlace en el mensaje de Airbnb; no se guardan ni envían al servidor. La conexión a Wi-Fi es opcional cuando la conexión móvil es buena. Confirmar cobertura desde fuera antes de invitar huéspedes.

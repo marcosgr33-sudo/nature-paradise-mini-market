@@ -5,7 +5,7 @@ const token="a".repeat(64);
 const uid="01234567-0123-0123-0123-012345678901";
 const record={id:uid,valid_from:new Date(Date.now()-10000).toISOString(),expires_at:new Date(Date.now()+600000).toISOString(),claimed_at:null,revoked_at:null};
 let handler;
-globalThis.Deno={env:{get:k=>k==="SUPABASE_URL"?"https://test.invalid":"mock-service"},serve:fn=>{handler=fn;}};
+globalThis.Deno={env:{get:k=>k==="SUPABASE_URL"?"https://test.invalid":k==="EWELINK_WEBHOOK_URL"?"https://us-apia.coolkit.cc/v2/smartscene2/webhooks/execute?id=mock-not-real":"mock-service"},serve:fn=>{handler=fn;}};
 globalThis.fetch=async(url,options={})=>{
   const u=new URL(url);
   if(u.pathname==="/auth/v1/user")return options.headers.Authorization==="Bearer authorized"?Response.json({id:uid}):Response.json({}, {status:401});
@@ -30,7 +30,7 @@ test("rejects unauthorized admin and invalid token, never sends a gate instructi
  assert.equal((await (await call("claim",{token:"weak"})).json()).state,"invalid");
  assert.equal((await call("status",{token},undefined,"https://unknown.invalid")).status,403);
 });
-test("accepts an authorized pilot admin",async()=>{assert.equal((await call("list",{},"authorized")).status,200)});
+test("accepts an authorized pilot admin and checks secret format without leaking it",async()=>{const r=await call("list",{},"authorized");assert.equal(r.status,200);const body=await r.json();assert.equal(body.webhook_configured,true);assert.equal(JSON.stringify(body).includes("mock-not-real"),false);});
 test("allows one recorded pilot claim, never moves a gate",async()=>{
  assert.equal((await (await call("status",{token})).json()).state,"valid");
  const responses=await Promise.all([call("claim",{token}),call("claim",{token})]);

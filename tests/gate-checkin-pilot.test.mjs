@@ -49,7 +49,7 @@ globalThis.fetch=async(url,options={})=>{
   if(u.searchParams.get("live")==="eq.false"&&record.live)return Response.json([]);
   if(options.method==="DELETE")return Response.json([{id:uid}]);
   if(options.method==="POST"){inserted=JSON.parse(options.body);if(Array.isArray(inserted))pairRecords=inserted.map(x=>({...x,uses_count:0,revoked_at:null}));return Response.json([{id:uid}]);}
-  if(pairRecords){if(options.method==="PATCH"&&u.searchParams.get("or")){const parent=u.searchParams.get("or").match(/id.eq.([^,]+)/)[1];const found=pairRecords.filter(a=>a.id===parent||a.parent_id===parent);found.forEach(a=>Object.assign(a,JSON.parse(options.body)));return Response.json(found);}const target=pairRecords.find(x=>u.searchParams.get("token_hash")==="eq."+x.token_hash||u.searchParams.get("id")==="eq."+x.id);return Response.json(target?[target]:[]);}
+  if(pairRecords){if(options.method==="PATCH"&&u.searchParams.get("or")){const parent=u.searchParams.get("or").match(/id.eq.([^,]+)/)[1];const found=pairRecords.filter(a=>(a.id===parent||a.parent_id===parent)&&(!(u.searchParams.get("revoked_at")==="is.null")||!a.revoked_at)&&(!(u.searchParams.get("revoked_at")==="not.is.null")||a.revoked_at)&&(!(u.searchParams.get("archived_at")==="is.null")||!a.archived_at));found.forEach(a=>Object.assign(a,JSON.parse(options.body)));return Response.json(found);}if(u.searchParams.get("archived_at")==="is.null")return Response.json(pairRecords.filter(x=>!x.archived_at));const target=pairRecords.find(x=>u.searchParams.get("token_hash")==="eq."+x.token_hash||u.searchParams.get("id")==="eq."+x.id);return Response.json(target?[target]:[]);}
   if(options.method==="PATCH"&&u.searchParams.get("or")){Object.assign(record,JSON.parse(options.body));return Response.json([record]);}
   if(options.method==="PATCH"){
    const patch=JSON.parse(options.body), expected=Number(u.searchParams.get("uses_count")?.slice(3));
@@ -200,4 +200,22 @@ test("paired stay has independent two-entry and one-exit permissions, distinct d
   await Promise.all(background.splice(0));assert.ok(audits.some(a=>a.phase==="checkout"&&a.result==="sent"));
   assert.equal((await call("revoke_stay",{id:pairRecords[0].id},"authorized")).status,200);assert.ok(pairRecords.every(x=>x.revoked_at));
  }finally{Date.now=original;pairRecords=null;}
+});
+
+
+test("archive is admin-only, revokes and removes both permissions from listing, preserves audit",async()=>{
+ await Promise.all(background.splice(0));audits=[];reset();gate={enabled:true,blocked:false,pending_id:null,next_command_at:"-infinity",commissioned_at:new Date().toISOString(),cycle_seconds:60};providerError=false;
+ const day=new Date(Date.now()+86400000).toISOString().slice(0,10),dep=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+ const created=await call("create",{reservation:"Archive Test",room:"Sunset",arrival_date:day,departure_date:dep,live:true,live_ui:1},"authorized");assert.equal(created.status,201);const data=await created.json();
+ try{
+  const before=providerCalls,entry=pairRecords[0],exit=pairRecords[1],prior=new Date(Date.now()-60000).toISOString();
+  entry.revoked_at=prior;audits=[{id:uid,reservation:"Archive Test",phase:"checkin",result:"sent"}];
+  assert.equal((await call("archive_stay",{id:entry.id})).status,403);
+  assert.equal((await (await call("list",{},"authorized")).json()).rows.length,2);
+  const archived=await (await call("archive_stay",{id:exit.id},"authorized")).json();assert.equal(archived.archived,true);
+  assert.ok(pairRecords.every(x=>x.archived_at&&x.revoked_at));assert.equal(entry.revoked_at,prior);
+  assert.equal((await (await call("list",{},"authorized")).json()).rows.length,0);
+  assert.equal((await (await call("status",{token:data.token,phase:"checkout",live_ui:1})).json()).state,"invalid");
+  assert.equal(providerCalls,before);assert.equal((await (await call("history",{},"authorized")).json()).history[0].reservation,"Archive Test");
+ }finally{pairRecords=null;}
 });

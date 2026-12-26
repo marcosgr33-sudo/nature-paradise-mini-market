@@ -275,7 +275,7 @@ Deno.serve(async(req:Request)=>{
     }
     if(body.action==="list"){
       const s=await settings();
-      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),commissioned:Boolean(s?.commissioned_at),manually_paused:Boolean(s?.commissioned_at&&!s.enabled&&!s.blocked&&!s.pending_id),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,parent_id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&order=created_at.desc&limit=100")});
+      return json({webhook_configured:webhookConfigured(),live_enabled:operational(s),commissioned:Boolean(s?.commissioned_at),manually_paused:Boolean(s?.commissioned_at&&!s.enabled&&!s.blocked&&!s.pending_id),test_armed:Boolean(s?.test_permitted_until&&Date.parse(s.test_permitted_until)>Date.now()&&!s.enabled&&!s.blocked&&!s.pending_id&&webhookConfigured()),live_paused:Boolean(s?.blocked||s?.pending_id),last_result:s?.last_result,rows:await rest("gate_access_pilot?select=id,parent_id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at,live&archived_at=is.null&order=created_at.desc&limit=100")});
     }
     if(body.action==="pause_live"){
       await rest("gate_live_settings?id=eq.1","PATCH",{enabled:false,test_permitted_until:null});
@@ -320,6 +320,19 @@ Deno.serve(async(req:Request)=>{
       }catch(e){if(e instanceof DatabaseError&&(e.status===409||e.code==="23P01"||e.code==="23505"))return json({error:"duplicate"},409);throw e;}
       return json({pilot:!live,token,max_uses:2,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),...(exitWindow?{checkout_from:new Date(exitWindow.start).toISOString(),checkout_until:new Date(exitWindow.end).toISOString()}: {})},201);
     }
+    if(body.action==="archive_stay"){
+      if(typeof body.id!=="string"||!idPattern.test(body.id))return json({error:"validation"},400);
+      const row=(await rest("gate_access_pilot?select=id,parent_id&id=eq."+body.id))[0];
+      if(!row)return json({archived:false});
+      const parent=row.parent_id||row.id;
+      const filter="gate_access_pilot?or=(id.eq."+parent+",parent_id.eq."+parent+")";
+      const now=new Date().toISOString();
+      // Revoke both phases first, preserving any previous revocation timestamp.
+      // If archiving fails, the revoked access remains visible for safe retry.
+      await rest(filter+"&revoked_at=is.null&select=id","PATCH",{revoked_at:now});
+      await rest(filter+"&archived_at=is.null&revoked_at=not.is.null&select=id","PATCH",{archived_at:now});
+      return json({archived:true});
+    }
     if(body.action==="delete_test"){
       if(typeof body.id!=="string"||!idPattern.test(body.id))return json({error:"validation"},400);
       const field="gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&live=eq.false";
@@ -349,5 +362,6 @@ Deno.serve(async(req:Request)=>{
     return json({error:"action"},400);
   }catch{return json({error:"request failed"},500);}
 });
+
 
 

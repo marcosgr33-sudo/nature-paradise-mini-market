@@ -102,6 +102,23 @@ export const directions = {
     "Achte auf dieses Schild, um den Zugang zu den Zimmern mit Gemeinschaftsbad zu finden."
   ]
 },
+  "privateSign": {
+  "file": "letrero-dormitorios-privados.webp",
+  "width": 1024,
+  "height": 1536,
+  "alt": [
+    "Letrero de dormitorios con baño privado: Sunset, segundo piso; Breeze, primer piso; Señorita, primer piso, próxima apertura.",
+    "Private rooms sign: Sunset, upper floor; Breeze, ground floor; Señorita, ground floor, coming soon.",
+    "Panneau des chambres avec salle de bain privative : Sunset à l'étage, Breeze au rez-de-chaussée, Señorita au rez-de-chaussée (bientôt disponible).",
+    "Hinweisschild für Zimmer mit eigenem Bad: Sunset im Obergeschoss, Breeze im Erdgeschoss, Señorita im Erdgeschoss (demnächst verfügbar)."
+  ],
+  "caption": [
+    "Busca este letrero para encontrar Sunset y Breeze. Señorita aún está en preparación.",
+    "Look for this sign to find Sunset and Breeze. Señorita is not yet available.",
+    "Repère ce panneau pour trouver Sunset et Breeze. Señorita est encore en préparation.",
+    "Achte auf dieses Schild, um Sunset und Breeze zu finden. Señorita ist noch in Vorbereitung."
+  ]
+},
   "sharedTitle": [
     "Dormitorios con baño compartido",
     "Rooms with a shared bathroom",

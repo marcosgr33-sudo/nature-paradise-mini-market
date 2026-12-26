@@ -1,7 +1,7 @@
 import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
-import * as roomGuide from './room.js?v=shared-sign-v1';
+import * as roomGuide from './room.js?v=room-signs-v2';
 import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=autonomous-arrival-v1';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
@@ -470,7 +470,7 @@ function showGuide() {
           return group;
         }
         directionsCard.append(routeGroup(directions.sharedTitle,directions.shared,directions.sharedSteps,directions.sharedSign));
-        const privateDirections = routeGroup(directions.privateTitle,directions.private);
+        const privateDirections = routeGroup(directions.privateTitle,directions.private,[],directions.privateSign);
         privateDirections.append(node('p',t(directions.pending),'direction-pending'));
         directionsCard.append(privateDirections);
         addStop(directionsCard,'como-llegar-a-mi-dormitorio',t(directions.title));

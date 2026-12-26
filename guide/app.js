@@ -1,8 +1,8 @@
 import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
-import * as roomGuide from './room.js?v=room-signs-v2';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=autonomous-arrival-v1';
+import * as roomGuide from './room.js?v=arrival-easy-v3';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=arrival-easy-v3';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -56,7 +56,8 @@ const promoPage = ['promo',
 const params = new URLSearchParams(location.search);
 const promo = params.get('section') === 'promo';
 const rooms = params.get('section') === 'stay' && location.hash === '#habitaciones';
-const arrivalGuide = params.get('section') === 'stay' && location.hash === '#check-in';
+const arrivalAnchors = ['#check-in','#ubicacion','#parqueo','#como-llegar-a-mi-dormitorio','#check-out'];
+const arrivalGuide = params.get('section') === 'stay' && arrivalAnchors.includes(location.hash);
 const qrSection = params.get('section');
 const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport']]);
 const qrDestination = qrAliases.get(qrSection) || (['tours', 'transport'].includes(qrSection) ? qrSection : '');
@@ -73,7 +74,7 @@ else if (promo) {
 } else if (rooms) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
 } else if (arrivalGuide) {
-  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#check-in';
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay'+location.hash;
 } else if (qrDestination) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=' + qrLinkSection;
 }
@@ -143,7 +144,7 @@ function showGuide() {
   get('home-link').href = route();
   if (promo) get('language-link').href = './guia.html?section=promo';
   else if (rooms) get('language-link').href = './guia.html?section=stay#habitaciones';
-  else if (arrivalGuide) get('language-link').href = './guia.html?section=stay#check-in';
+  else if (arrivalGuide) get('language-link').href = './guia.html?section=stay'+location.hash;
   else if (qrDestination) get('language-link').href = './guia.html?section=' + qrLinkSection;
   get('language-link').textContent = t(copy.language);
   get('section-label').textContent = t(copy.sections);
@@ -400,18 +401,47 @@ function showGuide() {
       case 'stay': {
         const shortcuts = node('nav', '', 'stay-shortcuts');
         shortcuts.setAttribute('aria-label', t(title));
-        heading.append(shortcuts);
+        const sectionIndex = node('details','','stay-section-index');
+        sectionIndex.append(node('summary',t(['Más secciones de la guía','More guide sections','Autres sections du guide','Weitere Reiseführer-Abschnitte'])),shortcuts);
+        heading.append(sectionIndex);
         function addStop(card, anchor, label) {
           card.id = anchor;
           card.classList.add('stay-stop');
           list.append(card);
           shortcuts.append(link(label || card.firstElementChild.textContent, '#' + anchor));
         }
-        const orderedSteps = steps => {
+        const orderedSteps = (steps, photos = []) => {
           const ol = node('ol','','arrival-steps');
-          for (const step of steps) ol.append(node('li',t(step)));
+          for (const [i,step] of steps.entries()) {
+            const li = node('li',t(step));
+            for (const photoInfo of photos.filter(p=>p.step===i+1)) {
+              const image = node('img','','arrival-gate route-step-photo');
+              image.src='./guide/'+photoInfo.file;
+              image.alt=t(photoInfo.alt);
+              image.loading='lazy';
+              if(photoInfo.width) image.width=photoInfo.width;
+              if(photoInfo.height) image.height=photoInfo.height;
+              li.append(image);
+            }
+            ol.append(li);
+          }
           return ol;
         };
+        const quick = node('nav','','arrival-quick');
+        quick.setAttribute('aria-label',t(['Accesos de llegada','Arrival shortcuts','Accès rapides à l’arrivée','Schnellzugriff zur Anreise']));
+        for(const [symbol,label,anchor] of [
+          ['📍',['Cómo llegar a Nature Paradise','How to get to Nature Paradise','Comment venir à Nature Paradise','Anfahrt zu Nature Paradise'],'#ubicacion'],
+          ['🚗',['Dónde estacionarme','Where to park','Où stationner','Wo kann ich parken?'],'#parqueo'],
+          ['🛏️',['Cómo llegar a mi dormitorio','How to get to my room','Comment rejoindre ma chambre','Wie komme ich zu meinem Zimmer?'],'#como-llegar-a-mi-dormitorio']
+        ]) {
+          const action=link('',anchor);
+          const marker=node('span',symbol,'arrival-icon');
+          marker.setAttribute('aria-hidden','true');
+          const arrow=node('span','›','arrival-chevron');
+          arrow.setAttribute('aria-hidden','true');
+          action.append(marker,node('span',t(label)),arrow);
+          quick.append(action);
+        }
         const checkIn = row(t(arrival.title), [], null,
           link(t(arrival.mapLabel), arrival.location, 'button'));
         const gate = node('img', '', 'arrival-gate');
@@ -421,15 +451,22 @@ function showGuide() {
         gate.height = 654;
         const gateFigure = node('figure','','arrival-photo');
         gateFigure.append(gate,node('figcaption',t(arrival.photoCaption)));
+        checkIn.firstElementChild.id='ubicacion';
+        checkIn.firstElementChild.classList.add('stay-stop');
+        checkIn.prepend(quick);
         checkIn.append(gateFigure,orderedSteps(arrival.steps));
         addStop(checkIn, 'check-in', 'Check-in');
-        const parking = row(t(arrival.parkingTitle), [t(arrival.parkingText)]);
+        const parking = row(t(arrival.parkingTitle), []);
         const photo = node('img', '', 'arrival-gate');
         photo.src = './guide/parqueos.webp';
         photo.alt = t(arrival.parkingAlt);
         photo.width = 1100;
         photo.height = 825;
-        parking.append(photo);
+        parking.append(photo,orderedSteps([
+          ['Estaciona en el espacio 1 si está libre. Si está ocupado, elige cualquier otro espacio libre.','Use space 1 if free. If taken, choose any other free space.','Utilise la place 1 si elle est libre. Sinon, choisis une autre place libre.','Parke auf Platz 1, wenn er frei ist. Sonst wähle einen anderen freien Platz.'],
+          ['Deja siempre el centro despejado para la circulación de vehículos.','Always keep the center clear for vehicles.','Laisse toujours le passage central dégagé pour les véhicules.','Halte die Mitte immer für Fahrzeuge frei.'],
+          ['Si llegas en motocicleta, estaciónala en la marquesina techada.','If arriving by motorcycle, park in the covered carport.','Si tu arrives à moto, gare-la sous l’abri couvert.','Parke dein Motorrad im überdachten Carport.']
+        ]),link('🛏️ '+t(roomGuide.directions.title),'#como-llegar-a-mi-dormitorio','arrival-next'));
         addStop(parking, 'parqueo');
 
         const directions = roomGuide.directions;
@@ -438,34 +475,43 @@ function showGuide() {
         function routeGroup(label, entries, sharedSteps = [], sign = null) {
           const group = node('section','','direction-group');
           group.append(node('h4', t(label)));
-          if (sign) {
-            const figure = node('figure','','arrival-photo');
-            const image = node('img','','arrival-gate');
-            image.src='./guide/'+sign.file;
-            image.alt=t(sign.alt);
-            image.width=sign.width;
-            image.height=sign.height;
-            image.loading='lazy';
-            figure.append(image,node('figcaption',t(sign.caption)));
-            group.append(figure);
-          }
           for (const entry of entries) {
             const details = node('details','','direction-detail');
-            const summary = node('summary',entry.name);
+            const summary = node('summary');
+            const icon = node('span','🛏️','arrival-icon');
+            icon.setAttribute('aria-hidden','true');
+            const [name,letter] = entry.name.split(' · ');
+            const nameLabel=node('span',name,'direction-name');
+            const floor = name==='Breeze'
+              ? t(['Primer piso','Ground floor','Rez-de-chaussée','Erdgeschoss'])
+              : t(['Segundo piso','Upper floor','Étage supérieur','Obergeschoss']);
+            summary.append(icon,nameLabel,node('span',letter?t(['Letra ','Letter ','Lettre ','Buchstabe '])+letter:floor,'direction-badge'));
             const body = node('div','','direction-body');
-            for (const photoInfo of entry.photos || []) {
-              const image = node('img','','arrival-gate');
-              image.src='./guide/'+photoInfo.file;
-              image.alt=t(photoInfo.alt);
-              image.loading='lazy';
-              if(photoInfo.width) image.width=photoInfo.width;
-              if(photoInfo.height) image.height=photoInfo.height;
-              body.append(image);
-            }
-            body.append(orderedSteps([...sharedSteps,...entry.steps]));
+            body.append(orderedSteps([...sharedSteps,...entry.steps],entry.photos || []));
             body.append(link(t(directions.more),'#cocina-y-comedor','direction-more'));
             details.append(summary,body);
             group.append(details);
+          }
+          if (sign) {
+            const signDetails=node('details','','direction-sign');
+            const summary=node('summary');
+            const image=node('img');
+            image.src='./guide/'+sign.file;
+            image.alt='';
+            image.width=sign.width;
+            image.height=sign.height;
+            image.loading='lazy';
+            const thumb=node('span','','sign-thumbnail'+(sign===directions.privateSign?' sign-private':''));
+            thumb.append(image);
+            summary.append(thumb,node('span',t(['Busca este letrero · Toca para ampliar','Look for this sign · Tap to enlarge','Repère ce panneau · Appuie pour agrandir','Achte auf dieses Schild · Zum Vergrößern antippen'])));
+            const figure=node('figure','','arrival-photo');
+            const full=image.cloneNode();
+            full.alt=t(sign.alt);
+            const crop=node('div','','sign-full'+(sign===directions.privateSign?' sign-private':''));
+            crop.append(full);
+            figure.append(crop,node('figcaption',t(sign.caption)));
+            signDetails.append(summary,figure);
+            group.append(signDetails);
           }
           return group;
         }
@@ -473,6 +519,10 @@ function showGuide() {
         const privateDirections = routeGroup(directions.privateTitle,directions.private,[],directions.privateSign);
         privateDirections.append(node('p',t(directions.pending),'direction-pending'));
         directionsCard.append(privateDirections);
+        const help=node('aside','','arrival-help');
+        help.append(node('strong',t(['¿No encuentras tu dormitorio?','Can’t find your room?','Tu ne trouves pas ta chambre ?','Du findest dein Zimmer nicht?'])),
+          node('p',t(['Escríbenos por el chat de tu reserva en Airbnb.','Message us in your Airbnb reservation chat.','Écris-nous dans le chat de ta réservation Airbnb.','Schreib uns im Chat deiner Airbnb-Buchung.'])));
+        directionsCard.append(help);
         addStop(directionsCard,'como-llegar-a-mi-dormitorio',t(directions.title));
 
         const stayNote = node('aside',t(arrival.during),'arrival-stay-note');

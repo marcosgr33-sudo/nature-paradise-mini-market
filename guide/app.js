@@ -1,8 +1,8 @@
 import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
-import * as roomGuide from './room.js?v=dormitorios';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=guest-guide2';
+import * as roomGuide from './room.js?v=autonomous-arrival-v1';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=autonomous-arrival-v1';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -407,16 +407,21 @@ function showGuide() {
           list.append(card);
           shortcuts.append(link(label || card.firstElementChild.textContent, '#' + anchor));
         }
-        const checkIn = row(t(arrival.title), arrival.steps.map(t), null,
+        const orderedSteps = steps => {
+          const ol = node('ol','','arrival-steps');
+          for (const step of steps) ol.append(node('li',t(step)));
+          return ol;
+        };
+        const checkIn = row(t(arrival.title), [], null,
           link(t(arrival.mapLabel), arrival.location, 'button'));
         const gate = node('img', '', 'arrival-gate');
         gate.src = './guide/nature-paradise-gate.webp';
         gate.alt = t(arrival.photoAlt);
         gate.width = 1050;
         gate.height = 654;
-        const roomAccess = node('p');
-        roomAccess.append(node('strong', t(arrival.roomAccess)));
-        checkIn.append(gate, roomAccess);
+        const gateFigure = node('figure','','arrival-photo');
+        gateFigure.append(gate,node('figcaption',t(arrival.photoCaption)));
+        checkIn.append(gateFigure,orderedSteps(arrival.steps));
         addStop(checkIn, 'check-in', 'Check-in');
         const parking = row(t(arrival.parkingTitle), [t(arrival.parkingText)]);
         const photo = node('img', '', 'arrival-gate');
@@ -426,14 +431,43 @@ function showGuide() {
         photo.height = 825;
         parking.append(photo);
         addStop(parking, 'parqueo');
-        const departure = row(t(checkout.title), checkout.steps.map(t));
-        const sign = node('img', '', 'arrival-gate');
-        sign.src = './guide/check-out.webp';
-        sign.alt = '';
-        sign.loading = 'lazy';
-        sign.width = 1216;
-        sign.height = 1293;
-        departure.append(sign);
+
+        const directions = roomGuide.directions;
+        const directionsCard = row(t(directions.title), [t(directions.intro)]);
+        directionsCard.classList.add('room-directions');
+        function routeGroup(label, entries, sharedSteps = []) {
+          const group = node('section','','direction-group');
+          group.append(node('h4', t(label)));
+          for (const entry of entries) {
+            const details = node('details','','direction-detail');
+            const summary = node('summary',entry.name);
+            const body = node('div','','direction-body');
+            for (const photoInfo of entry.photos || []) {
+              const image = node('img','','arrival-gate');
+              image.src='./guide/'+photoInfo.file;
+              image.alt=t(photoInfo.alt);
+              image.loading='lazy';
+              if(photoInfo.width) image.width=photoInfo.width;
+              if(photoInfo.height) image.height=photoInfo.height;
+              body.append(image);
+            }
+            body.append(orderedSteps([...sharedSteps,...entry.steps]));
+            body.append(link(t(directions.more),'#cocina-y-comedor','direction-more'));
+            details.append(summary,body);
+            group.append(details);
+          }
+          return group;
+        }
+        directionsCard.append(routeGroup(directions.sharedTitle,directions.shared,directions.sharedSteps));
+        const privateDirections = routeGroup(directions.privateTitle,directions.private);
+        privateDirections.append(node('p',t(directions.pending),'direction-pending'));
+        directionsCard.append(privateDirections);
+        addStop(directionsCard,'como-llegar-a-mi-dormitorio',t(directions.title));
+
+        const stayNote = node('aside',t(arrival.during),'arrival-stay-note');
+        directionsCard.append(stayNote);
+        const departure = row(t(checkout.title), []);
+        departure.append(orderedSteps(checkout.steps));
         addStop(departure, 'check-out', 'Check-out');
         const room = row(t(roomGuide.title), []);
         for (const group of roomGuide.groups) {

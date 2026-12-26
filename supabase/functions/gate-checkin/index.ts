@@ -1,25 +1,23 @@
-// Pilot only: NO physical action or webhook dispatch exists in this build.
-// Public requests authenticate by a 256-bit bearer token, checked by hash.
-// Admin actions require a valid Supabase access token AND explicit gate_admins membership.
-// Safe dry run only; verify_jwt=false because each action authenticates itself.
-// The private provider URL may be checked for format, but is never called or returned.
+// Dry-run only. Never dispatches a physical gate command or exposes provider credentials.
 const ROOT=Deno.env.get("SUPABASE_URL")!;
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ORIGIN="https://marcosgr33-sudo.github.io";
+const COOLDOWN_MS=30_000; // Pilot only: prevents a quick duplicate tap from consuming both uses.
+const tokenPattern=/^[a-f0-9]{64}$/;
+const hex=(buf:ArrayBuffer|Uint8Array)=>Array.from(buf instanceof Uint8Array?buf:new Uint8Array(buf),x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization, apikey","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+const json=(body:Record<string,unknown>,status=200)=>Response.json({pilot:true,...body},{status,headers:common});
 function webhookConfigured(){
   try{
     const u=new URL(Deno.env.get("EWELINK_WEBHOOK_URL")||"");
     return u.protocol==="https:" && /^([a-z]{2})-apia\.coolkit\.cc$/.test(u.hostname) && !u.username && !u.password && !u.port && !u.hash && u.pathname==="/v2/smartscene2/webhooks/execute" && Boolean(u.searchParams.get("id"));
   }catch{return false;}
 }
-const ORIGIN="https://marcosgr33-sudo.github.io";
-const tokenPattern=/^[a-f0-9]{64}$/;
-const hex=(buf:ArrayBuffer|Uint8Array)=>Array.from(buf instanceof Uint8Array ? buf : new Uint8Array(buf),x=>x.toString(16).padStart(2,"0")).join("");
-const sha=async(s:string)=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
-const common={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"content-type, authorization, apikey","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
-const json=(body:Record<string,unknown>,status=200)=>Response.json({pilot:true,...body},{status,headers:common});
+class DatabaseError extends Error {status:number; constructor(status:number){super("database");this.status=status;}}
 async function rest(path:string,method="GET",body?:unknown){
   const res=await fetch(ROOT+"/rest/v1/"+path,{method,headers:{apikey:SERVICE,Authorization:"Bearer "+SERVICE,"Content-Type":"application/json",Prefer:"return=representation"},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!res.ok)throw Error("database");
+  if(!res.ok)throw new DatabaseError(res.status);
   return await res.json();
 }
 async function admin(req:Request){
@@ -32,7 +30,24 @@ async function admin(req:Request){
   const rows=await rest("gate_admins?select=user_id&user_id=eq."+encodeURIComponent(id));
   return rows.length===1?id:null;
 }
-function getState(row:any,now:number){if(!row||row.revoked_at||Date.parse(row.expires_at)<=now)return "invalid";if(row.claimed_at)return "used";if(Date.parse(row.valid_from)>now)return "early";return "valid";}
+function arrivalWindow(date:unknown){
+  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+  const start=Date.parse(date+"T13:00:00-04:00");
+  if(!Number.isFinite(start)||new Date(start).toISOString().slice(0,10)!==date)return null;
+  return {start,end:start+11*3600000};
+}
+function getState(row:any,now:number){
+  if(!row||row.revoked_at||Date.parse(row.expires_at)<=now)return {state:"invalid",remaining:0};
+  const used=row.uses_count, max=row.max_uses;
+  if(!Number.isInteger(used)||!Number.isInteger(max)||max<1||max>2||used<0||used>max)return {state:"invalid",remaining:0};
+  const remaining=max-used;
+  const base={remaining,uses_count:used,max_uses:max};
+  if(remaining===0)return {state:"used",...base};
+  if(Date.parse(row.valid_from)>now)return {state:"early",...base};
+  const wait=used>0?Math.max(0,Math.ceil((Date.parse(row.last_claim_at)+COOLDOWN_MS-now)/1000)):0;
+  if(wait>0)return {state:"cooldown",...base,retry_after_seconds:wait};
+  return {state:"valid",...base};
+}
 Deno.serve(async(req:Request)=>{
   if(req.headers.get("origin")!==ORIGIN)return json({error:"origin"},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:common});
@@ -43,28 +58,45 @@ Deno.serve(async(req:Request)=>{
     const raw=await req.text();if(raw.length>4096)return json({error:"request"},413);
     const body=JSON.parse(raw);if(!body||typeof body!=="object")return json({error:"request"},400);
     if(body.action==="status"||body.action==="claim"){
-      if(typeof body.token!=="string"||!tokenPattern.test(body.token))return json({state:"invalid"});
-      const hash=await sha(body.token), now=new Date(), iso=encodeURIComponent(now.toISOString());
-      const field="gate_access_pilot?token_hash=eq."+hash;
-      const read=async()=>{const rows=await rest(field+"&select=valid_from,expires_at,claimed_at,revoked_at");return getState(rows[0],Date.now());};
-      if(body.action==="status")return json({state:await read()});
-      // One atomic guarded update; exactly one caller can claim the token.
-      const rows=await rest(field+"&claimed_at=is.null&revoked_at=is.null&valid_from=lte."+iso+"&expires_at=gt."+iso+"&select=id","PATCH",{claimed_at:now.toISOString()});
-      return json({state:rows.length===1?"recorded":await read()});
+      if(typeof body.token!=="string"||!tokenPattern.test(body.token))return json({state:"invalid",remaining:0});
+      const hash=await sha(body.token), field="gate_access_pilot?token_hash=eq."+hash;
+      const read=async()=>{const rows=await rest(field+"&select=valid_from,expires_at,claimed_at,revoked_at,last_claim_at,max_uses,uses_count");return rows[0];};
+      const row=await read(), now=new Date(), current=getState(row,now.getTime());
+      if(body.action==="status"||current.state!=="valid")return json(current);
+      // Compare-and-swap AND expected count: a stale retry can never consume the next use.
+      // Older pilot links had 1 use. Their old client may omit expected_uses, but not 2-use links.
+      const expected=body.expected_uses===undefined&&row.max_uses===1?0:body.expected_uses;
+      if(!Number.isInteger(expected)||expected!==row.uses_count)return json({...current,state:"stale"});
+      const iso=encodeURIComponent(now.toISOString());
+      let guard=field+"&uses_count=eq."+expected+"&max_uses=eq."+row.max_uses+"&revoked_at=is.null&valid_from=lte."+iso+"&expires_at=gt."+iso;
+      if(expected>0)guard+="&last_claim_at=lte."+encodeURIComponent(new Date(now.getTime()-COOLDOWN_MS).toISOString());
+      const patch:Record<string,unknown>={uses_count:expected+1,last_claim_at:now.toISOString()};
+      if(expected===0)patch.claimed_at=now.toISOString();
+      const rows=await rest(guard+"&select=id","PATCH",patch);
+      if(rows.length!==1)return json(getState(await read(),Date.now()));
+      const remaining=row.max_uses-expected-1;
+      return json({state:"recorded",remaining,uses_count:expected+1,max_uses:row.max_uses,retry_after_seconds:remaining>0?COOLDOWN_MS/1000:0});
     }
     const actor=await admin(req);if(!actor)return json({error:"forbidden"},403);
-    if(body.action==="list")return json({webhook_configured:webhookConfigured(),rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at&order=created_at.desc&limit=100")});
+    if(body.action==="list")return json({webhook_configured:webhookConfigured(),rows:await rest("gate_access_pilot?select=id,reservation,room,valid_from,expires_at,claimed_at,revoked_at,max_uses,uses_count,last_claim_at&order=created_at.desc&limit=100")});
     if(body.action==="create"){
       const reservation=typeof body.reservation==="string"?body.reservation.trim():"",room=typeof body.room==="string"?body.room.trim():"";
-      const start=Date.parse(body.valid_from),end=Date.parse(body.expires_at);
-      if(!reservation||reservation.length>80||!room||room.length>40||!Number.isFinite(start)||!Number.isFinite(end)||end<=Date.now()||end<=start||end-start>36*3600000||start<Date.now()-3600000||start>Date.now()+7*86400000)return json({error:"validation"},400);
+      const window=arrivalWindow(body.arrival_date);
+      if(!window)return json({error:"arrival_date"},400);
+      if(window.end<=Date.now())return json({error:"expired_date"},400);
+      if(!reservation||reservation.length>80||!room||room.length>40)return json({error:"validation"},400);
       const token=hex(crypto.getRandomValues(new Uint8Array(32)));const token_hash=await sha(token);
-      await rest("gate_access_pilot","POST",{reservation,room,token_hash,valid_from:new Date(start).toISOString(),expires_at:new Date(end).toISOString(),created_by:actor});
-      return json({token},201);
+      try{
+        await rest("gate_access_pilot","POST",{reservation,room,token_hash,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString(),max_uses:2,created_by:actor});
+      }catch(e){if(e instanceof DatabaseError&&e.status===409)return json({error:"duplicate"},409);throw e;}
+      return json({token,max_uses:2,valid_from:new Date(window.start).toISOString(),expires_at:new Date(window.end).toISOString()},201);
     }
     if(body.action==="revoke"){
       if(typeof body.id!=="string"||!/^[a-f0-9-]{36}$/.test(body.id))return json({error:"validation"},400);
-      const rows=await rest("gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&revoked_at=is.null&claimed_at=is.null&select=id","PATCH",{revoked_at:new Date().toISOString()});
+      // Revocation remains possible after the first use.
+      const list=await rest("gate_access_pilot?select=uses_count,max_uses,revoked_at&id=eq."+encodeURIComponent(body.id));
+      const row=list[0];if(!row||row.revoked_at||row.uses_count>=row.max_uses)return json({revoked:false});
+      const rows=await rest("gate_access_pilot?id=eq."+encodeURIComponent(body.id)+"&revoked_at=is.null&uses_count=eq."+row.uses_count+"&select=id","PATCH",{revoked_at:new Date().toISOString()});
       return json({revoked:rows.length===1});
     }
     return json({error:"action"},400);

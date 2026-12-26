@@ -4,10 +4,10 @@ Este piloto no puede abrir el portón: el backend no ejecuta ninguna petición a
 
 ## Flujo previsto
 
-- Los huéspedes reciben su enlace privado en Airbnb el día anterior (o el día de llegada). El anfitrión genera una referencia de reserva, dormitorio y ventana de validez en checkin-admin.html. El mensaje de prueba no se usa con huéspedes reales.
+- Los huéspedes reciben su enlace privado en Airbnb el día anterior (o el día de llegada). El anfitrión genera una referencia de reserva, dormitorio y fecha de llegada en checkin-admin.html. El mensaje de prueba no se usa con huéspedes reales.
 - checkin.html muestra español, inglés, francés y alemán y enlaza a la guía existente.
 - El token de 256 bits viaja en el fragmento de la URL; la validación y el consumo se realizan por POST, nunca por carga de la página o una vista previa de Airbnb. La base conserva únicamente su hash.
-- La función comprueba la ventana de validez y ejecuta una única actualización condicional para registrar el uso. Revocación previa al uso solo por administradores expresamente autorizados.
+- La función comprueba la ventana de validez y ejecuta una actualización condicional por intento, hasta dos en la fecha de llegada. Revocación de cualquier uso restante solo por administradores expresamente autorizados.
 - El resultado es una simulación registrada, nunca una confirmación del movimiento del portón. Las páginas usan la URL del proyecto y su llave **publicable** existente; no hay credenciales privadas en este repositorio.
 
 ## Antes de habilitar el piloto
@@ -15,7 +15,7 @@ Este piloto no puede abrir el portón: el backend no ejecuta ninguna petición a
 1. La migración aislada fue aplicada al proyecto existente; se comprobó la actualización de un solo uso en una transacción revertida y que ambos roles de cliente carecen de permisos sobre las tablas.
 2. El propietario autorizó expresamente reutilizar la única cuenta administradora del Mini Market; se registró en gate_admins. El acceso al Mini Market por sí solo no otorga acceso al portón.
 3. Función de pruebas desplegada con verify_jwt=false: la propia función exige el token de reserva para acciones de huésped, y valida el JWT con Auth y gate_admins para cualquier acción administrativa.
-4. Ejecutar pruebas de login no autorizado, acceso fuera de horario, enlace inválido, doble clic, concurrencia, revocación, vencimiento, error del servidor y vista previa del enlace. Verificar en la base que solamente se registra un consumo. Probar en iPhone y Android.
+4. Ejecutar pruebas de login no autorizado, acceso fuera de horario, enlace inválido, doble clic, concurrencia, revocación, vencimiento, error del servidor y vista previa del enlace. Verificar que se registran como máximo dos consumos distintos, que un doble toque no consume ambos y que el tercero queda bloqueado. Probar en iPhone y Android.
 5. Ajustar el nombre y la contraseña del Wi-Fi de huéspedes, las instrucciones de devolución del control y un medio de contacto de respaldo. No almacenar datos sensibles innecesarios.
 
 ## Antes de cualquier conexión física
@@ -28,4 +28,11 @@ Este piloto no puede abrir el portón: el backend no ejecuta ninguna petición a
 
 ## Estado de este borrador
 
-Sintaxis frontend y cuatro pruebas automáticas con servicios simulados comprobadas. La función de prueba está desplegada; se comprobó el consumo único y los permisos de tablas en Supabase. El panel comprueba únicamente la presencia y estructura de la URL de eWeLink sin exponerla o activarla. La prueba presencial de extremo a extremo y la activación física siguen pendientes; esta versión NO ejecuta órdenes reales.
+Sintaxis frontend y siete pruebas automáticas con servicios simulados comprobadas. La función de prueba está desplegada; se comprobó el consumo único y los permisos de tablas en Supabase. El panel comprueba únicamente la presencia y estructura de la URL de eWeLink sin exponerla o activarla. La prueba presencial de extremo a extremo y la activación física siguen pendientes; esta versión NO ejecuta órdenes reales.
+
+## Revisión: dos accesos de llegada
+
+- Selección de una sola fecha. La función calcula 13:00 del día elegido a 00:00 del siguiente día, hora de República Dominicana, con final exclusivo. Se permite crear un enlace el mismo día aunque ya hayan pasado las 13:00, siempre que no haya vencido.
+- Máximo dos usos para nuevos enlaces; los antiguos conservan su límite original. El huésped ve los intentos restantes. Una espera provisional de 30 segundos entre usos y el contador esperado impiden consumir ambos con un doble clic o una solicitud repetida. No representa confirmación física de cierre.
+- El administrador puede revocar el acceso restante después del primer uso. Cada referencia puede volver a utilizarse en otra fecha, no duplicarse para la misma llegada.
+- Estos cambios son exclusivamente de prueba, no habilitan el Webhook real ni permiten salir con el enlace fuera de la ventana. Antes de activar el portón, validar el tiempo completo de apertura y cierre, estado físico y protecciones.

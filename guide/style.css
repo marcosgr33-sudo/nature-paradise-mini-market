@@ -458,3 +458,5 @@ h3{font-size:1.18rem}
 .arrival-help{margin:1.5rem 0 0;padding:1rem;border:1px solid #b7cebb;border-radius:12px;background:#f2f7f1;color:#214831;font-size:1.1rem}
 .arrival-help p{margin:.45rem 0 0}
 @media(max-width:360px){.direction-detail summary{gap:.4rem;padding:.8rem .6rem}.direction-badge{font-size:.79rem}.direction-name{font-size:1.05rem}.arrival-quick a{padding:.8rem .65rem}}
+
+.arrival-call{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem .8rem;margin-top:.8rem;border:1px solid #a8c4b0;background:white;border-radius:10px;color:#17482e;font-weight:700;text-align:center;text-decoration:none;line-height:1.4;overflow-wrap:anywhere}.arrival-call:focus-visible{outline:3px solid #205b3c;outline-offset:2px}

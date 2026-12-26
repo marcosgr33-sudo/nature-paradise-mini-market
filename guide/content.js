@@ -146,7 +146,7 @@ export const arrival = {
     "Voir l’emplacement sur Google Maps",
     "Standort auf Google Maps ansehen"
   ],
-  "location": "https://maps.app.goo.gl/CCG5xuPGhPzsP2ar9",
+  "location": "https://maps.app.goo.gl/rpLdi6qvpgrgZnDz9",
   "photoAlt": [
     "Portón de entrada de Nature Paradise",
     "Nature Paradise entrance gate",

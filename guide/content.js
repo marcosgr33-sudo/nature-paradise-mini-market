@@ -310,24 +310,24 @@ export const stay = [
         "Nur für das Personal"
       ],
       [
-        "Los huéspedes no pueden operar la lavadora ni la secadora. Solicita el servicio con al menos un día de anticipación; nuestro equipo se encargará de todo.",
-        "Guests are not permitted to operate the washer or dryer. Request laundry service at least one day in advance; our team will take care of everything.",
-        "Les voyageurs ne sont pas autorisés à utiliser le lave-linge ni le sèche-linge. Demandez le service au moins un jour à l’avance ; notre équipe s’occupe de tout.",
-        "Gäste dürfen weder Waschmaschine noch Trockner bedienen. Bitte fordere den Service mindestens einen Tag im Voraus an; unser Team kümmert sich um alles."
+        "Los huéspedes no pueden operar la lavadora ni la secadora. Solicita el servicio con al menos un día de anticipación. Sujeto a disponibilidad y confirmación del personal.",
+        "Guests must not operate the washer or dryer. Request service at least one day in advance. Subject to availability and staff confirmation.",
+        "Les voyageurs ne doivent pas utiliser le lave-linge ni le sèche-linge. Demandez le service au moins un jour à l’avance. Sous réserve de disponibilité et de confirmation par le personnel.",
+        "Gäste dürfen Waschmaschine und Trockner nicht bedienen. Bitte fordere den Service mindestens einen Tag im Voraus an. Vorbehaltlich Verfügbarkeit und Bestätigung durch das Personal."
       ]
     ],
     [
       [
-        "Según la duración de tu estadía",
-        "What your stay includes",
-        "Selon la durée du séjour",
-        "Je nach Aufenthaltsdauer"
+        "Prendas delicadas y cuidados especiales",
+        "Delicates and special care",
+        "Textiles délicats et soins particuliers",
+        "Empfindliche Kleidung und besondere Pflege"
       ],
       [
-        "Con tres noches o más, tienes un servicio de lavado y secado gratuito por estancia. Para una o dos noches, y para servicios adicionales, consulta el costo por WhatsApp antes de solicitarlo.",
-        "Stays of three nights or more include one free wash and dry per stay. For one or two nights, and for additional services, ask us for a quote via WhatsApp before requesting the service.",
-        "À partir de trois nuits, un lavage et séchage gratuits sont inclus par séjour. Pour une ou deux nuits, ainsi que pour les services supplémentaires, demandez-nous le tarif par WhatsApp avant de réserver.",
-        "Ab drei Nächten ist einmal Waschen und Trocknen pro Aufenthalt kostenlos. Bei einer oder zwei Nächten sowie für zusätzliche Leistungen frage uns bitte vorab per WhatsApp nach dem Preis."
+        "Si tienes prendas delicadas, manchas difíciles o ropa que requiera un tratamiento especial, consúltanos antes de entregar la ropa. Confirmaremos si podemos atenderla y si corresponde algún costo adicional.",
+        "If you have delicate garments, difficult stains or items requiring special care, ask us before handing them over. We will confirm whether we can handle them and whether any extra charge applies.",
+        "Si vous avez des vêtements délicats, des taches difficiles ou des textiles nécessitant un traitement particulier, consultez-nous avant de nous les confier. Nous confirmerons si nous pouvons les traiter et si un supplément s’applique.",
+        "Wenn du empfindliche Kleidung, hartnäckige Flecken oder Textilien mit besonderem Pflegebedarf hast, frage uns bitte vor der Übergabe. Wir klären, ob wir sie behandeln können und ob Zusatzkosten anfallen."
       ]
     ]
   ]

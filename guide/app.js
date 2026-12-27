@@ -2,7 +2,7 @@ import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
 import * as roomGuide from './room.js?v=arrival-easy-v3';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=laundry-service-v2';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=laundry-layout-v4';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -738,24 +738,52 @@ function showGuide() {
         shortcuts.append(link(t(['Nuestros dormitorios','Our rooms','Nos chambres','Unsere Zimmer']), '#habitaciones'));
         for (const [name, paragraphs, imageFile, shop, activities = []] of stay) {
           const card = row(t(name), paragraphs.map(t));
+          const cardId = name[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
+          const isLaundry = cardId === 'servicio-de-lavanderia';
+          let photo = null;
           if (imageFile) {
-            const photo = node('img', '', 'arrival-gate');
+            photo = node('img', '', 'arrival-gate');
             photo.src = './guide/' + imageFile;
             photo.alt = t(name);
             photo.loading = 'lazy';
             photo.width = 1200;
             photo.height = 900;
-            card.firstElementChild.after(photo);
+            if (!isLaundry) card.firstElementChild.after(photo);
           }
           if (shop) {
             card.append(node('p', t(shop.text)), link(t(shop.label), route('market'), 'button'));
           }
-          for (const [heading, detail] of activities) {
-            card.append(node('h4', t(heading)), node('p', t(detail)));
+          if (!isLaundry) {
+            for (const [heading, detail] of activities) {
+              card.append(node('h4', t(heading)), node('p', t(detail)));
+            }
           }
-          const cardId = name[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
-          if (cardId === 'servicio-de-lavanderia') {
+          if (isLaundry) {
+            card.classList.add('laundry-section');
+            const warning = node('div', '', 'laundry-warning');
+            warning.append(node('h4', t(activities[0][0])), node('p', t(activities[0][1])));
+            card.append(warning);
             const actions = node('div', '', 'laundry-actions');
+            const freeOption = node('section', '', 'laundry-option laundry-option-free');
+            freeOption.append(
+              node('h4', t(['¿Te hospedas 3 noches o más?', 'Staying 3 nights or more?', 'Vous séjournez 3 nuits ou plus ?', 'Bleibst du 3 Nächte oder länger?'])),
+              node('p', t([
+                'Incluye un lavado y secado gratuito de una carga estándar de ropa por estancia.',
+                'One free standard load of washing and drying is included per stay.',
+                'Un lavage et séchage gratuits d’une charge standard sont inclus par séjour.',
+                'Eine Standardladung Waschen und Trocknen ist pro Aufenthalt kostenlos enthalten.'
+              ]))
+            );
+            const paidOption = node('section', '', 'laundry-option laundry-option-paid');
+            paidOption.append(
+              node('h4', t(['¿Necesitas lavar tu ropa?', 'Need to wash your clothes?', 'Besoin de laver votre linge ?', 'Möchtest du deine Wäsche waschen lassen?'])),
+              node('p', t([
+                'Para una o dos noches y para cargas adicionales, solicita una cotización según la cantidad de ropa y el servicio requerido.',
+                'For one- or two-night stays and additional loads, request a quote based on the amount of laundry and service needed.',
+                'Pour un séjour d’une ou deux nuits et les charges supplémentaires, demandez un devis selon la quantité de linge et le service souhaité.',
+                'Bei ein oder zwei Nächten sowie weiteren Ladungen frage nach einem Angebot, abhängig von der Wäschemenge und der benötigten Leistung.'
+              ]))
+            );
             const withWhatsAppIcon = control => {
               const icon = node('img');
               icon.src = './guide/whatsapp.svg';
@@ -765,7 +793,7 @@ function showGuide() {
               return control;
             };
             const claim = withWhatsAppIcon(node('button', t([
-              'Reclamar mi servicio de lavandería gratuito',
+              'Reclamar mi servicio gratuito',
               'Claim my free laundry service',
               'Demander mon service de blanchisserie gratuit',
               'Meinen kostenlosen Wäscheservice anfordern'
@@ -836,10 +864,10 @@ function showGuide() {
             form.append(guestLabel, roomLabel, submit);
 
             const request = withWhatsAppIcon(link(t([
-              'Consultar precio y solicitar lavandería por WhatsApp',
-              'Ask for a quote and request laundry on WhatsApp',
-              'Demander un tarif et le service de blanchisserie sur WhatsApp',
-              'Preis erfragen und Wäscheservice per WhatsApp anfordern'
+              'Consultar precio por WhatsApp',
+              'Ask for a quote on WhatsApp',
+              'Demander un devis sur WhatsApp',
+              'Preis per WhatsApp erfragen'
             ]), hostWhatsApp({
               language,
               paragraphs: ['Me gustaría solicitar el servicio de lavandería (lavado y secado).'],
@@ -847,8 +875,18 @@ function showGuide() {
             }), 'laundry-action laundry-paid'));
             request.target = '_blank';
             request.rel = 'noopener noreferrer';
-            actions.append(claim, form, request);
+            freeOption.append(claim, form);
+            paidOption.append(request);
+            actions.append(freeOption, paidOption);
             card.append(actions);
+            const care = node('aside', '', 'laundry-care');
+            care.append(node('h4', t(activities[1][0])), node('p', t(activities[1][1])));
+            card.append(care);
+            if (photo) {
+              photo.classList.add('laundry-photo');
+              photo.alt = t(['Lavadora de Nature Paradise', 'Nature Paradise washing machine', 'Lave-linge de Nature Paradise', 'Waschmaschine von Nature Paradise']);
+              card.append(photo);
+            }
           }
           addStop(card, cardId);
         }

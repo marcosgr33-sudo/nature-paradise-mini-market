@@ -2,7 +2,7 @@ import {hostWhatsApp} from '../guest-messages.js?v=20261218';
 import {tourCard, tourIntro} from './tours.js?v=guest-message-format';
 import {reviewLink} from './review.js';
 import * as roomGuide from './room.js?v=arrival-easy-v3';
-import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=official-location-v5';
+import {languages,copy,sections,restaurants,places,tours,stay,checkout,arrival,locations,healthServices,nearbyShops} from './content.js?v=laundry-service-v2';
 import {renderTransport} from './transport.js?v=guest-message-format';
 
 const atmTitle = ['Cajeros automáticos (ATM)','Cash machines (ATM)','Distributeurs automatiques (ATM)','Geldautomaten (ATM)'];
@@ -753,7 +753,27 @@ function showGuide() {
           for (const [heading, detail] of activities) {
             card.append(node('h4', t(heading)), node('p', t(detail)));
           }
-          addStop(card, name[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-'));
+          const cardId = name[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
+          if (cardId === 'servicio-de-lavanderia') {
+            const request = link(t([
+              'Solicitar lavandería por WhatsApp',
+              'Request laundry service on WhatsApp',
+              'Demander la blanchisserie sur WhatsApp',
+              'Wäscheservice per WhatsApp anfragen'
+            ]), hostWhatsApp({
+              language,
+              paragraphs: ['Me gustaría solicitar el servicio de lavandería (lavado y secado).'],
+              question: '¿Podrían indicarme la disponibilidad y el costo del servicio, si corresponde a mi estancia?'
+            }), 'card-request');
+            request.target = '_blank';
+            request.rel = 'noopener noreferrer';
+            const icon = node('img');
+            icon.src = './guide/whatsapp.svg';
+            icon.alt = '';
+            request.prepend(icon);
+            card.append(request);
+          }
+          addStop(card, cardId);
         }
         const [, marketTitle, marketDescription] = sections.find(([id]) => id === 'market');
         addStop(row(t(marketTitle), [t(marketDescription)], null,

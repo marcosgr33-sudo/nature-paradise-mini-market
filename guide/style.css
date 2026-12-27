@@ -460,3 +460,16 @@ h3{font-size:1.18rem}
 @media(max-width:360px){.direction-detail summary{gap:.4rem;padding:.8rem .6rem}.direction-badge{font-size:.79rem}.direction-name{font-size:1.05rem}.arrival-quick a{padding:.8rem .65rem}}
 
 .arrival-call{display:flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem .8rem;margin-top:.8rem;border:1px solid #a8c4b0;background:white;border-radius:10px;color:#17482e;font-weight:700;text-align:center;text-decoration:none;line-height:1.4;overflow-wrap:anywhere}.arrival-call:focus-visible{outline:3px solid #205b3c;outline-offset:2px}
+
+/* Laundry requests: separate the free benefit from paid enquiries. */
+.laundry-actions{display:grid;gap:.75rem;margin-top:1.25rem}
+.laundry-action{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.8rem 1rem;border:1px solid #146448;border-radius:10px;font:inherit;font-size:1rem;font-weight:750;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer;width:100%;box-sizing:border-box;white-space:normal}
+.laundry-action img{width:24px;height:24px;flex:none}
+.laundry-claim,.laundry-send{background:#146448;color:#fff}
+.laundry-claim:hover,.laundry-send:hover{background:#1a7755}
+.laundry-paid{background:#fff;color:#146448}
+.laundry-paid:hover{background:#eef7f0}
+.laundry-form{display:grid;gap:.85rem;padding:1rem;background:#f2f7f1;border:1px solid #cbdcce;border-radius:12px}
+.laundry-form label{display:grid;gap:.35rem;font-weight:650;color:#193d2e}
+.laundry-form input,.laundry-form select{min-height:48px;width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #9fbea9;border-radius:8px;background:#fff;color:#193d2e;font:inherit;font-size:16px}
+.laundry-form input:focus,.laundry-form select:focus,.laundry-action:focus-visible{outline:3px solid #d3ab52;outline-offset:2px}

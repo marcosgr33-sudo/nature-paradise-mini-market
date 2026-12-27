@@ -755,23 +755,100 @@ function showGuide() {
           }
           const cardId = name[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
           if (cardId === 'servicio-de-lavanderia') {
-            const request = link(t([
-              'Solicitar lavandería por WhatsApp',
-              'Request laundry service on WhatsApp',
-              'Demander la blanchisserie sur WhatsApp',
-              'Wäscheservice per WhatsApp anfragen'
+            const actions = node('div', '', 'laundry-actions');
+            const withWhatsAppIcon = control => {
+              const icon = node('img');
+              icon.src = './guide/whatsapp.svg';
+              icon.alt = '';
+              icon.width = icon.height = 24;
+              control.prepend(icon);
+              return control;
+            };
+            const claim = withWhatsAppIcon(node('button', t([
+              'Reclamar mi servicio de lavandería gratuito',
+              'Claim my free laundry service',
+              'Demander mon service de blanchisserie gratuit',
+              'Meinen kostenlosen Wäscheservice anfordern'
+            ]), 'laundry-action laundry-claim'));
+            claim.type = 'button';
+            claim.setAttribute('aria-expanded', 'false');
+            claim.setAttribute('aria-controls', 'laundry-claim-form');
+
+            const form = node('form', '', 'laundry-form');
+            form.id = 'laundry-claim-form';
+            form.hidden = true;
+
+            const guestLabel = node('label', t(['Nombre en la reserva', 'Name on the reservation', 'Nom de la réservation', 'Name auf der Buchung']));
+            const guest = node('input');
+            guest.id = 'laundry-guest-name';
+            guest.name = 'guest-name';
+            guest.type = 'text';
+            guest.autocomplete = 'name';
+            guest.required = true;
+            guest.maxLength = 100;
+            guestLabel.htmlFor = guest.id;
+            guestLabel.append(guest);
+
+            const roomLabel = node('label', t(['Dormitorio actual', 'Current room', 'Chambre actuelle', 'Aktuelles Zimmer']));
+            const bedroom = node('select');
+            bedroom.id = 'laundry-room';
+            bedroom.name = 'room';
+            bedroom.required = true;
+            const emptyOption = node('option', t(['Selecciona tu dormitorio', 'Select your room', 'Choisissez votre chambre', 'Zimmer auswählen']));
+            emptyOption.value = '';
+            emptyOption.disabled = true;
+            emptyOption.selected = true;
+            bedroom.append(emptyOption);
+            for (const name of ['Twins','Japonesa','Fresca','Sunset','Breeze','Señorita']) {
+              const option = node('option', name);
+              option.value = name;
+              bedroom.append(option);
+            }
+            roomLabel.htmlFor = bedroom.id;
+            roomLabel.append(bedroom);
+
+            const submit = withWhatsAppIcon(node('button', t([
+              'Enviar solicitud por WhatsApp', 'Send request on WhatsApp',
+              'Envoyer la demande sur WhatsApp', 'Anfrage per WhatsApp senden'
+            ]), 'laundry-action laundry-send'));
+            submit.type = 'submit';
+            claim.addEventListener('click', () => {
+              form.hidden = !form.hidden;
+              claim.setAttribute('aria-expanded', String(!form.hidden));
+              if (!form.hidden) guest.focus();
+            });
+            guest.addEventListener('input', () => guest.setCustomValidity(''));
+            form.addEventListener('submit', event => {
+              event.preventDefault();
+              const name = guest.value.trim().replace(/\s+/g, ' ');
+              guest.setCustomValidity(name ? '' : t(['Escribe tu nombre.', 'Enter your name.', 'Saisissez votre nom.', 'Gib deinen Namen ein.']));
+              if (!form.reportValidity()) return;
+              window.open(hostWhatsApp({
+                language,
+                paragraphs: [
+                  'Me gustaría reclamar mi servicio de lavandería gratuito (lavado y secado).',
+                  '*Nombre en la reserva:* ' + name,
+                  '*Dormitorio actual:* ' + bedroom.value
+                ],
+                question: '¿Podrían confirmar mi beneficio y coordinar el servicio?'
+              }), '_blank', 'noopener,noreferrer');
+            });
+            form.append(guestLabel, roomLabel, submit);
+
+            const request = withWhatsAppIcon(link(t([
+              'Consultar precio y solicitar lavandería por WhatsApp',
+              'Ask for a quote and request laundry on WhatsApp',
+              'Demander un tarif et le service de blanchisserie sur WhatsApp',
+              'Preis erfragen und Wäscheservice per WhatsApp anfordern'
             ]), hostWhatsApp({
               language,
               paragraphs: ['Me gustaría solicitar el servicio de lavandería (lavado y secado).'],
-              question: '¿Podrían indicarme la disponibilidad y el costo del servicio, si corresponde a mi estancia?'
-            }), 'card-request');
+              question: '¿Podrían indicarme la disponibilidad y el costo del servicio?'
+            }), 'laundry-action laundry-paid'));
             request.target = '_blank';
             request.rel = 'noopener noreferrer';
-            const icon = node('img');
-            icon.src = './guide/whatsapp.svg';
-            icon.alt = '';
-            request.prepend(icon);
-            card.append(request);
+            actions.append(claim, form, request);
+            card.append(actions);
           }
           addStop(card, cardId);
         }

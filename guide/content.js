@@ -304,16 +304,16 @@ export const stay = [
   [
     [
       [
-        "Solo nuestro equipo opera la lavadora",
-        "Only our team operates the washing machine",
-        "Seule notre équipe utilise le lave-linge",
-        "Nur unser Team bedient die Waschmaschine"
+        "Uso exclusivo del personal",
+        "Staff use only",
+        "Réservé au personnel",
+        "Nur für das Personal"
       ],
       [
-        "Para solicitar una lavada, habla con nosotros en persona o escríbenos por WhatsApp o Airbnb. Nosotros coordinamos el servicio y nos encargamos del lavado.",
-        "To arrange a wash, speak to us in person or message us on WhatsApp or Airbnb. We coordinate the service and wash your clothes.",
-        "Pour organiser une lessive, adressez-vous à nous sur place ou écrivez-nous sur WhatsApp ou Airbnb. Nous nous occupons du lavage.",
-        "Sprich uns vor Ort an oder schreib uns über WhatsApp oder Airbnb. Wir vereinbaren alles mit dir und waschen deine Wäsche."
+        "Los huéspedes no pueden operar la lavadora ni la secadora. Solicita el servicio con al menos un día de anticipación; nuestro equipo se encargará de todo.",
+        "Guests are not permitted to operate the washer or dryer. Request laundry service at least one day in advance; our team will take care of everything.",
+        "Les voyageurs ne sont pas autorisés à utiliser le lave-linge ni le sèche-linge. Demandez le service au moins un jour à l’avance ; notre équipe s’occupe de tout.",
+        "Gäste dürfen weder Waschmaschine noch Trockner bedienen. Bitte fordere den Service mindestens einen Tag im Voraus an; unser Team kümmert sich um alles."
       ]
     ],
     [
@@ -324,10 +324,10 @@ export const stay = [
         "Je nach Aufenthaltsdauer"
       ],
       [
-        "Si reservas tres noches o más, tienes una lavada incluida sin costo adicional. Para estadías de una o dos noches, el servicio tiene un costo que varía según la cantidad de ropa y el ciclo de lavado. Consúltanos al coordinarlo.",
-        "Stays of three nights or more include one wash at no extra charge. For one- or two-night stays, the service fee depends on the amount of laundry and the wash cycle. Ask us when arranging your wash.",
-        "À partir de trois nuits, une lessive est incluse sans supplément. Pour une ou deux nuits, le tarif dépend de la quantité de linge et du cycle de lavage. Demandez-nous le tarif en réservant le service.",
-        "Ab drei Nächten ist eine Wäsche ohne Aufpreis inbegriffen. Bei einer oder zwei Nächten richtet sich der Preis nach der Wäschemenge und dem Waschprogramm. Frag uns bei der Vereinbarung nach dem Preis."
+        "Con tres noches o más, tienes un servicio de lavado y secado gratuito por estancia. Para una o dos noches, y para servicios adicionales, consulta el costo por WhatsApp antes de solicitarlo.",
+        "Stays of three nights or more include one free wash and dry per stay. For one or two nights, and for additional services, ask us for a quote via WhatsApp before requesting the service.",
+        "À partir de trois nuits, un lavage et séchage gratuits sont inclus par séjour. Pour une ou deux nuits, ainsi que pour les services supplémentaires, demandez-nous le tarif par WhatsApp avant de réserver.",
+        "Ab drei Nächten ist einmal Waschen und Trocknen pro Aufenthalt kostenlos. Bei einer oder zwei Nächten sowie für zusätzliche Leistungen frage uns bitte vorab per WhatsApp nach dem Preis."
       ]
     ]
   ]

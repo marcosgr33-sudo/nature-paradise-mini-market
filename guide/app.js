@@ -59,7 +59,7 @@ const rooms = params.get('section') === 'stay' && location.hash === '#habitacion
 const arrivalAnchors = ['#check-in','#ubicacion','#parqueo','#como-llegar-a-mi-dormitorio','#check-out'];
 const arrivalGuide = params.get('section') === 'stay' && arrivalAnchors.includes(location.hash);
 const qrSection = params.get('section');
-const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport']]);
+const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport'], ['servicio-de-lavanderia','stay']]);
 const qrDestination = qrAliases.get(qrSection) || (['tours', 'transport'].includes(qrSection) ? qrSection : '');
 const qrAnchors = {tours: ['#rafting', '#pico-duarte'], transport: ['#renta']};
 const qrAnchor = qrAliases.has(qrSection) ? '#' + qrSection :

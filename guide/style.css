@@ -473,3 +473,21 @@ h3{font-size:1.18rem}
 .laundry-form label{display:grid;gap:.35rem;font-weight:650;color:#193d2e}
 .laundry-form input,.laundry-form select{min-height:48px;width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #9fbea9;border-radius:8px;background:#fff;color:#193d2e;font:inherit;font-size:16px}
 .laundry-form input:focus,.laundry-form select:focus,.laundry-action:focus-visible{outline:3px solid #d3ab52;outline-offset:2px}
+
+/* Laundry: conditions and requests first, compact mobile-friendly cards. */
+.laundry-section{padding:clamp(1rem,2.5vw,1.5rem)}
+.laundry-section>h3{font-size:clamp(1.25rem,2.3vw,1.65rem);line-height:1.25;margin-bottom:.85rem;color:#183b2c}
+.laundry-warning{padding:.9rem 1rem;background:#fbf3dc;border-left:4px solid #d5aa46;border-radius:10px}
+.laundry-section .laundry-warning h4,.laundry-section .laundry-option h4,.laundry-section .laundry-care h4{margin:0;color:#193d2e;font-size:1.08rem;line-height:1.35}
+.laundry-section .laundry-warning p,.laundry-section .laundry-option p,.laundry-section .laundry-care p{margin:.4rem 0 0;color:#3b5448;font-size:1rem;line-height:1.5}
+.laundry-section .laundry-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.9rem;margin-top:1rem}
+.laundry-option{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border:1px solid #c5d8c8;border-radius:13px;min-width:0}
+.laundry-option-free{background:#eaf3e9}
+.laundry-option-paid{background:#fcf5e6;border-color:#e3d7ba}
+.laundry-option .laundry-action{margin-top:.25rem;min-height:54px}
+.laundry-option .laundry-form{margin-top:.15rem;background:#fff;padding:.8rem}
+.laundry-section .laundry-care{margin-top:1rem;padding:.85rem 0;border-top:1px solid #dce4da}
+.laundry-section .laundry-care h4{font-size:1rem}
+.laundry-section .laundry-care p{font-size:.94rem}
+.laundry-section .laundry-photo{display:block;width:100%;max-width:320px;height:auto;margin:.85rem auto 0;border-radius:12px}
+@media(max-width:680px){.laundry-section .laundry-actions{grid-template-columns:1fr;gap:.75rem}.laundry-section .laundry-option{padding:.85rem}.laundry-section .laundry-warning{padding:.75rem .85rem}.laundry-section .laundry-action{font-size:1rem}.laundry-section .laundry-photo{max-width:270px}}

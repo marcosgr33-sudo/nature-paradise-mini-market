@@ -59,7 +59,7 @@ const rooms = params.get('section') === 'stay' && location.hash === '#habitacion
 const arrivalAnchors = ['#check-in','#ubicacion','#parqueo','#como-llegar-a-mi-dormitorio','#check-out'];
 const arrivalGuide = params.get('section') === 'stay' && arrivalAnchors.includes(location.hash);
 const qrSection = params.get('section');
-const qrAliases = new Map([['rafting','tours'], ['pico-duarte','tours'], ['renta','transport'], ['servicio-de-lavanderia','stay']]);
+const qrAliases = new Map([['private-rooms','stay'], ['rafting','tours'], ['pico-duarte','tours'], ['renta','transport'], ['servicio-de-lavanderia','stay']]);
 const qrDestination = qrAliases.get(qrSection) || (['tours', 'transport'].includes(qrSection) ? qrSection : '');
 const qrAnchors = {tours: ['#rafting', '#pico-duarte'], transport: ['#renta']};
 const qrAnchor = qrAliases.has(qrSection) ? '#' + qrSection :
@@ -72,7 +72,7 @@ else if (promo) {
   document.querySelector('.entry-name').textContent = '★ Nature Paradise';
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=promo';
 } else if (rooms) {
-  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay#habitaciones';
+  for (const a of document.querySelectorAll('.languages a')) a.href += '&section=private-rooms';
 } else if (arrivalGuide) {
   for (const a of document.querySelectorAll('.languages a')) a.href += '&section=stay'+location.hash;
 } else if (qrDestination) {
@@ -615,6 +615,8 @@ function showGuide() {
         const sharedGroup = node('section','','room-gallery-group');
         const privateGroup = node('section','','room-gallery-group room-gallery-premium');
         sharedGroup.append(node('h5',sharedTitle));
+        privateGroup.id = 'private-rooms';
+        privateGroup.classList.add('stay-stop');
         privateGroup.append(node('h5',privateTitle));
         const amenities = node('ul','','room-amenities');
         for (const [symbol, label] of [
@@ -687,7 +689,8 @@ function showGuide() {
         futureArt.append(futureIcon,node('strong',t(['Dormitorio en preparación','Room in preparation','Chambre en préparation','Zimmer in Vorbereitung'])),node('span',t(['Fotografías reales próximamente','Actual photos coming soon','Photos réelles à venir','Echte Fotos folgen'])));
         future.append(futureCaption,futureArt);
         privateGroup.append(future);
-        options.append(sharedGroup,privateGroup,zoom);
+        if (qrSection === 'private-rooms') options.append(privateGroup,sharedGroup,zoom);
+        else options.append(sharedGroup,privateGroup,zoom);
         if (fromReward) options.append(backToClaim());
         else {
           const request = node('section','','room-change');

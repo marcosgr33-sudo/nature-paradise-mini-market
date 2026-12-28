@@ -491,3 +491,20 @@ h3{font-size:1.18rem}
 .laundry-section .laundry-care p{font-size:.94rem}
 .laundry-section .laundry-photo{display:block;width:100%;max-width:320px;height:auto;margin:.85rem auto 0;border-radius:12px}
 @media(max-width:680px){.laundry-section .laundry-actions{grid-template-columns:1fr;gap:.75rem}.laundry-section .laundry-option{padding:.85rem}.laundry-section .laundry-warning{padding:.75rem .85rem}.laundry-section .laundry-action{font-size:1rem}.laundry-section .laundry-photo{max-width:270px}}
+
+/* Compact welcome assistance accordion (guide home only). */
+.guest-comfort{margin-top:1rem;background:#eff4ec;border:1px solid #c5d4c3;border-radius:14px}
+.guest-comfort-summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem;cursor:pointer;list-style:none;padding:1rem;min-height:64px}
+.guest-comfort-summary::-webkit-details-marker{display:none}
+.guest-comfort-summary::after{content:'';width:.6rem;height:.6rem;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin:.25rem}
+.guest-comfort[open]>.guest-comfort-summary::after{transform:rotate(225deg)}
+.guest-comfort-icon{display:grid;place-items:center;width:2.65rem;height:2.65rem;border-radius:10px;background:#dce9dc;color:var(--green);font-size:1.8rem;line-height:1}
+.guest-comfort-heading{display:grid;gap:.2rem;min-width:0;overflow-wrap:anywhere}
+.guest-comfort-heading strong{font-size:1rem;line-height:1.3;color:var(--dark)}
+.guest-comfort-heading>span{font-size:.875rem;color:#425b4d}
+.guest-comfort-body{border-top:1px solid #c5d4c3;padding:1rem;display:grid;gap:.85rem;font-size:1rem;color:#284d3a;overflow-wrap:anywhere}
+.guest-comfort-body ul{margin:0;padding-left:1.3rem;display:grid;gap:.35rem}
+.guest-comfort-emphasis{font-weight:650;color:var(--dark)}
+.guest-comfort-contact{gap:.6rem;justify-self:start;text-align:center}
+.guest-comfort-contact img{width:1.2rem;height:1.2rem;flex:none}
+@media(max-width:480px){.guest-comfort-summary{padding:.85rem;gap:.6rem}.guest-comfort-body{padding:.9rem}.guest-comfort-contact{width:100%}}

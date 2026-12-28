@@ -195,7 +195,57 @@ function showGuide() {
       cards.append(card);
     }
     list.append(cards);
-    content.append(hero,list);
+    const comfort = node('details', '', 'frame guest-comfort');
+    const comfortSummary = node('summary', '', 'guest-comfort-summary');
+    const comfortIcon = node('span', '♡', 'guest-comfort-icon');
+    comfortIcon.setAttribute('aria-hidden', 'true');
+    const comfortHeading = node('span', '', 'guest-comfort-heading');
+    comfortHeading.append(
+      node('strong', t(['Queremos que te sientas como en casa','We want you to feel at home','Nous voulons que vous vous sentiez comme chez vous','Wir möchten, dass du dich wie zu Hause fühlst'])),
+      node('span', t(['Conoce cómo podemos ayudarte','Find out how we can help','Découvrez comment nous pouvons vous aider','Erfahre, wie wir dir helfen können'])));
+    comfortSummary.append(comfortIcon, comfortHeading);
+    const comfortBody = node('div', '', 'guest-comfort-body');
+    comfortBody.append(node('p', t([
+      'Tu comodidad es importante para nosotros. Sabemos que cada huésped tiene necesidades y preferencias diferentes.',
+      'Your comfort matters to us. We know every guest has different needs and preferences.',
+      'Votre confort est important pour nous. Nous savons que chaque hôte a des besoins et des préférences différents.',
+      'Dein Wohlbefinden ist uns wichtig. Wir wissen, dass jeder Gast unterschiedliche Bedürfnisse und Vorlieben hat.'
+    ])), node('p', t([
+      'Ten plena confianza en comunicarte con nosotros si necesitas:',
+      'Please feel free to get in touch if you need:',
+      'N’hésitez pas à nous contacter si vous avez besoin :',
+      'Wende dich gerne vertrauensvoll an uns, wenn du Folgendes brauchst:'
+    ])));
+    const comfortNeeds = node('ul');
+    for (const labels of [
+      ['Algún ajuste para descansar mejor.','An adjustment to help you rest better.','Un aménagement pour mieux vous reposer.','Eine Anpassung, damit du besser schlafen kannst.'],
+      ['Toallas u otros artículos adicionales.','Extra towels or other items.','Des serviettes ou d’autres articles supplémentaires.','Zusätzliche Handtücher oder andere Dinge.'],
+      ['Consultar un posible cambio de habitación.','To ask about a possible room change.','Vous renseigner sur un éventuel changement de chambre.','Informationen zu einem möglichen Zimmerwechsel.'],
+      ['Cualquier otra ayuda durante tu estancia.','Any other help during your stay.','Toute autre aide pendant votre séjour.','Sonstige Unterstützung während deines Aufenthalts.']
+    ]) comfortNeeds.append(node('li', t(labels)));
+    comfortBody.append(comfortNeeds, node('p', t([
+      'No pienses que nos molestas. Estamos encantados de buscar alternativas según nuestras posibilidades y disponibilidad.',
+      'Please don’t worry about bothering us. We’re happy to explore alternatives whenever possible and subject to availability.',
+      'Ne craignez pas de nous déranger. Nous serons ravis de chercher des solutions selon nos possibilités et les disponibilités.',
+      'Mach dir keine Sorgen, dass du uns störst. Wir suchen gerne nach Alternativen, je nach unseren Möglichkeiten und der Verfügbarkeit.'
+    ])), node('p', t([
+      'Permítenos ayudarte desde el primer día. Queremos que disfrutes cada momento de tu estancia.',
+      'Let us help you from day one. We want you to enjoy every moment of your stay.',
+      'Permettez-nous de vous aider dès le premier jour. Nous voulons que vous profitiez de chaque moment de votre séjour.',
+      'Lass uns dir vom ersten Tag an helfen. Wir möchten, dass du jeden Moment deines Aufenthalts genießt.'
+    ]), 'guest-comfort-emphasis'));
+    const comfortContact = link(t(['Habla con nosotros por WhatsApp','Chat with us on WhatsApp','Contactez-nous sur WhatsApp','Schreib uns auf WhatsApp']), hostWhatsApp({
+      language, paragraphs: ['Estoy hospedado en Nature Paradise Jarabacoa y me gustaría consultar algo relacionado con mi estancia.']
+    }), 'button guest-comfort-contact');
+    const comfortWaIcon = node('img');
+    comfortWaIcon.src = './guide/whatsapp.svg';
+    comfortWaIcon.alt = '';
+    comfortContact.prepend(comfortWaIcon);
+    comfortContact.target = '_blank';
+    comfortContact.rel = 'noopener noreferrer';
+    comfortBody.append(comfortContact);
+    comfort.append(comfortSummary, comfortBody);
+    content.append(hero,comfort,list);
   } else {
     const [id,title,description] = section;
     const heading = node('div', '', 'frame subhead');
